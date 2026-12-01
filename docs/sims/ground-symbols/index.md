@@ -2,9 +2,9 @@
 title: Ground Symbol Reference Guide
 description: Interactive reference guide for identifying and distinguishing between different ground symbols used in circuit schematics
 quality_score: 85
-image: /sims/ground-symbols/ground-symbols.png
-og:image: /sims/ground-symbols/ground-symbols.png
-twitter:image: /sims/ground-symbols/ground-symbols.png
+image: sims/ground-symbols/ground-symbols.png
+og:image: sims/ground-symbols/ground-symbols.png
+twitter:image: sims/ground-symbols/ground-symbols.png
 social:
    cards: false
 ---

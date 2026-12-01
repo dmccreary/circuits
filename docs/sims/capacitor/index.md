@@ -2,8 +2,8 @@
 title: Capacitor Drawing MicroSim
 description: Interactive simulation showing capacitor symbols with different values in horizontal and vertical orientations.
 quality_score: 85
-image: /sims/capacitor/capacitor.png
-og:image: /sims/capacitor/capacitor.png
+image: sims/capacitor/capacitor.png
+og:image: sims/capacitor/capacitor.png
 ---
 
 # Capacitor Drawing MicroSim

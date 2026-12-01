@@ -2,8 +2,8 @@
 title: Circuit Similarity Map
 description: Interactive 2D visualization of electrical circuits based on content similarity using D3.js.
 quality_score: 85
-image: /sims/circuit-similarity/circuit-similarity.png
-og:image: /sims/circuit-similarity/circuit-similarity.png
+image: sims/circuit-similarity/circuit-similarity.png
+og:image: sims/circuit-similarity/circuit-similarity.png
 ---
 
 # Circuit Similarity Map

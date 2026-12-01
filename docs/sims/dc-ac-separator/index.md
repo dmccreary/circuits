@@ -1,9 +1,9 @@
 ---
 title: DC and AC Component Separator
 description: Interactive p5.js MicroSim that splits a composite signal into its constant DC component and its oscillating AC component on three stacked plots that share one voltage scale.
-image: /sims/dc-ac-separator/dc-ac-separator.png
-og:image: /sims/dc-ac-separator/dc-ac-separator.png
-twitter:image: /sims/dc-ac-separator/dc-ac-separator.png
+image: sims/dc-ac-separator/dc-ac-separator.png
+og:image: sims/dc-ac-separator/dc-ac-separator.png
+twitter:image: sims/dc-ac-separator/dc-ac-separator.png
 social:
    cards: false
 quality_score: 100

@@ -2,8 +2,8 @@
 title: Switch Drawing MicroSim
 description: Interactive simulation demonstrating on/off switch symbols in horizontal and vertical orientations.
 quality_score: 85
-image: /sims/switch/switch.png
-og:image: /sims/switch/switch.png
+image: sims/switch/switch.png
+og:image: sims/switch/switch.png
 ---
 
 # Switch Drawing MicroSim

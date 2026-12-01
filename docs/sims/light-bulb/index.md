@@ -2,8 +2,8 @@
 title: Light Bulb Circuit MicroSim
 description: Interactive circuit simulation with a switch-controlled light bulb showing animated current flow.
 quality_score: 85
-image: /sims/light-bulb/light-bulb.png
-og:image: /sims/light-bulb/light-bulb.png
+image: sims/light-bulb/light-bulb.png
+og:image: sims/light-bulb/light-bulb.png
 ---
 
 # Light Bulb Circuit MicroSim

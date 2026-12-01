@@ -1,8 +1,8 @@
 ---
 title: RC Charging Circuit MicroSim
 description: Interactive simulation of an RC charging circuit with animated electron flow and real-time voltage and current graphs.
-image: /sims/rc-charging/rc-charging.png
-og:image: /sims/rc-charging/rc-charging.png
+image: sims/rc-charging/rc-charging.png
+og:image: sims/rc-charging/rc-charging.png
 ---
 
 # RC Charging Circuit MicroSim

@@ -2,8 +2,8 @@
 title: Battery Drawing MicroSim
 description: Interactive simulation demonstrating battery symbols in horizontal and vertical orientations.
 quality_score: 85
-image: /sims/battery/battery.png
-og:image: /sims/battery/battery.png
+image: sims/battery/battery.png
+og:image: sims/battery/battery.png
 ---
 
 # Battery Drawing MicroSim

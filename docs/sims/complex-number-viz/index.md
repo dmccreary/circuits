@@ -1,9 +1,9 @@
 ---
 title: Complex Number Visualizer
 description: Interactive p5.js MicroSim that plots a complex number on the complex plane and shows the worked conversion between rectangular form a + jb and polar form r at angle theta, with a quiz mode for practice.
-image: /sims/complex-number-viz/complex-number-viz.png
-og:image: /sims/complex-number-viz/complex-number-viz.png
-twitter:image: /sims/complex-number-viz/complex-number-viz.png
+image: sims/complex-number-viz/complex-number-viz.png
+og:image: sims/complex-number-viz/complex-number-viz.png
+twitter:image: sims/complex-number-viz/complex-number-viz.png
 social:
    cards: false
 quality_score: 100

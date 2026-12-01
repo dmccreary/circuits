@@ -2,8 +2,8 @@
 title: Animated Switches MicroSim
 description: Interactive circuit simulation with horizontal and vertical switches controlling animated current flow.
 quality_score: 85
-image: /sims/animated-switches/animated-switches.png
-og:image: /sims/animated-switches/animated-switches.png
+image: sims/animated-switches/animated-switches.png
+og:image: sims/animated-switches/animated-switches.png
 ---
 
 # Animated Switches MicroSim

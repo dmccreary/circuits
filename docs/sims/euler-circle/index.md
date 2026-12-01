@@ -1,9 +1,9 @@
 ---
 title: Euler's Formula on the Unit Circle
 description: Interactive p5.js MicroSim that steps or rotates a unit phasor around the complex plane and shows its real-axis projection tracing cos(theta) and its imaginary-axis projection tracing sin(theta).
-image: /sims/euler-circle/euler-circle.png
-og:image: /sims/euler-circle/euler-circle.png
-twitter:image: /sims/euler-circle/euler-circle.png
+image: sims/euler-circle/euler-circle.png
+og:image: sims/euler-circle/euler-circle.png
+twitter:image: sims/euler-circle/euler-circle.png
 social:
    cards: false
 quality_score: 100

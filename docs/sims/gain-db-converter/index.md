@@ -1,9 +1,9 @@
 ---
 title: Gain and Decibel Converter
 description: Interactive p5.js MicroSim that converts between linear gain and decibels for voltage and power gains, shows the effect of the gain on an input signal, and places the gain on a logarithmic scale.
-image: /sims/gain-db-converter/gain-db-converter.png
-og:image: /sims/gain-db-converter/gain-db-converter.png
-twitter:image: /sims/gain-db-converter/gain-db-converter.png
+image: sims/gain-db-converter/gain-db-converter.png
+og:image: sims/gain-db-converter/gain-db-converter.png
+twitter:image: sims/gain-db-converter/gain-db-converter.png
 social:
    cards: false
 quality_score: 100

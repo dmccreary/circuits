@@ -2,8 +2,8 @@
 title: Water Flow Analogy MicroSim
 description: Interactive simulation comparing water flow in pipes to electric current in wires, demonstrating voltage-pressure and current-flow rate analogies.
 quality_score: 90
-image: /sims/water-flow-analogy/water-flow-analogy.png
-og:image: /sims/water-flow-analogy/water-flow-analogy.png
+image: sims/water-flow-analogy/water-flow-analogy.png
+og:image: sims/water-flow-analogy/water-flow-analogy.png
 ---
 
 # Water Flow Analogy MicroSim

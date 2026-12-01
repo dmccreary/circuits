@@ -2,8 +2,8 @@
 title: Wire MicroSim
 description: Basic wire visualization demonstration for circuit simulations.
 quality_score: 85
-image: /sims/wire/wire.png
-og:image: /sims/wire/wire.png
+image: sims/wire/wire.png
+og:image: sims/wire/wire.png
 ---
 
 # Wire MicroSim

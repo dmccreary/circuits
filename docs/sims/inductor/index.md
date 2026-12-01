@@ -2,8 +2,8 @@
 title: Inductor Drawing MicroSim
 description: Interactive simulation showing inductor symbols with different values in horizontal and vertical orientations.
 quality_score: 85
-image: /sims/inductor/inductor.png
-og:image: /sims/inductor/inductor.png
+image: sims/inductor/inductor.png
+og:image: sims/inductor/inductor.png
 ---
 
 # Inductor Drawing MicroSim

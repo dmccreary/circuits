@@ -2,8 +2,8 @@
 title: Resistor Drawing MicroSim
 description: Interactive simulation showing resistor symbols with different values in horizontal and vertical orientations.
 quality_score: 85
-image: /sims/resistor/resistor.png
-og:image: /sims/resistor/resistor.png
+image: sims/resistor/resistor.png
+og:image: sims/resistor/resistor.png
 ---
 
 # Resistor Drawing MicroSim

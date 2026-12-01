@@ -2,8 +2,8 @@
 title: Animated Wire MicroSim
 description: Interactive simulation showing electron flow through a wire circuit with adjustable speed and spacing.
 quality_score: 85
-image: /sims/animated-wire/animated-wire.png
-og:image: /sims/animated-wire/animated-wire.png
+image: sims/animated-wire/animated-wire.png
+og:image: sims/animated-wire/animated-wire.png
 ---
 
 # Animated Wire MicroSim

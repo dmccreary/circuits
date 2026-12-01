@@ -2,9 +2,9 @@
 title: Power Triangle Visualization
 description: Interactive power triangle for learning power, voltage, current, and resistance relationships using P=VI and Ohm's Law
 quality_score: 85
-image: /sims/power-triangle/power-triangle.png
-og:image: /sims/power-triangle/power-triangle.png
-twitter:image: /sims/power-triangle/power-triangle.png
+image: sims/power-triangle/power-triangle.png
+og:image: sims/power-triangle/power-triangle.png
+twitter:image: sims/power-triangle/power-triangle.png
 social:
    cards: false
 ---

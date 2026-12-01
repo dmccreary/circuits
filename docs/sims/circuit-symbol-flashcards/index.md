@@ -1,9 +1,9 @@
 ---
 title: Circuit Symbol Flashcards
 description: Interactive flashcard trainer for learning circuit schematic symbols with flip animation and quiz mode
-image: /sims/circuit-symbol-flashcards/circuit-symbol-flashcards.png
-og:image: /sims/circuit-symbol-flashcards/circuit-symbol-flashcards.png
-twitter:image: /sims/circuit-symbol-flashcards/circuit-symbol-flashcards.png
+image: sims/circuit-symbol-flashcards/circuit-symbol-flashcards.png
+og:image: sims/circuit-symbol-flashcards/circuit-symbol-flashcards.png
+twitter:image: sims/circuit-symbol-flashcards/circuit-symbol-flashcards.png
 quality_score: 85
 social:
    cards: false

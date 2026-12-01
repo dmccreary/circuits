@@ -2,8 +2,8 @@
 title: Circuit Component Library Test
 description: Interactive test demonstration of the p5.js circuit component drawing library.
 quality_score: 85
-image: /sims/circuit-lib/circuit-lib.png
-og:image: /sims/circuit-lib/circuit-lib.png
+image: sims/circuit-lib/circuit-lib.png
+og:image: sims/circuit-lib/circuit-lib.png
 ---
 
 # Circuit Component Library Test

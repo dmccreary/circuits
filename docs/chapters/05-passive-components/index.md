@@ -1,5 +1,5 @@
 ---
-title: Chapter 5 — Passive Components: Resistors, Capacitors, and Inductors
+title: 'Chapter 5 — Passive Components: Resistors, Capacitors, and Inductors'
 description: Master energy storage elements and signal fundamentals for dynamic circuit analysis
 generated_by: claude skill chapter-content-generator
 date: 2026-01-30

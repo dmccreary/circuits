@@ -1,9 +1,9 @@
 ---
 title: A title under 60 characters.
 description: A description under 110 characters.
-image: /img/cover-preview.png
-og:image: /img/cover-preview.png
-twitter:image: /img/cover-preview.png
+image: img/cover-preview.png
+og:image: img/cover-preview.png
+twitter:image: img/cover-preview.png
 social:
    cards: false
 hide:

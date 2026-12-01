@@ -252,7 +252,7 @@ nav:
       - Wire: sims/wire/index.md
 
   - FAQ:
-    - General FAQ: faq.md
+    - General FAQ: faq-general.md
     - Circuits FAQ: faq/index.md
     - Series and Parallel: faq/series-and-parallel/index.md
 
@@ -287,6 +287,8 @@ nav:
 
 theme:
   name: material
+  variant: classic
+  custom_dir: overrides
   # use sparky the mascot neutral pose as the logo for the site
   logo: img/mascots/neutral.png
   favicon: img/favicon.ico
@@ -317,6 +319,19 @@ plugins:
   # leave these commented out until we figure out the watcher bug that prevents live rebuilds
   # - social
   # - social_override
+
+# MkDocs-only guard that warns on `mkdocs serve` (Zensical never loads
+# `hooks:` entries, so this is silent there; see hooks/mkdocs_serve_warning.py)
+hooks:
+  - hooks/mkdocs_serve_warning.py
+
+# Scratch/author-only files that should never ship in the built site.
+# Globs are substring-match, not prefix-anchored, so they catch any filename
+# containing these patterns regardless of location.
+exclude_docs: |
+  **/*TODO*.md
+  **/*image-prompt*.md
+  **/*cover-prompt*.md
 
 markdown_extensions:
   - meta

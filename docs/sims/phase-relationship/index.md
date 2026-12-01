@@ -1,9 +1,9 @@
 ---
 title: Phase Relationship Visualizer
 description: Interactive p5.js MicroSim that compares two sinusoids of the same frequency on a waveform plot and a phasor diagram and states whether the second signal leads or lags the first.
-image: /sims/phase-relationship/phase-relationship.png
-og:image: /sims/phase-relationship/phase-relationship.png
-twitter:image: /sims/phase-relationship/phase-relationship.png
+image: sims/phase-relationship/phase-relationship.png
+og:image: sims/phase-relationship/phase-relationship.png
+twitter:image: sims/phase-relationship/phase-relationship.png
 social:
    cards: false
 quality_score: 100

@@ -1,9 +1,9 @@
 ---
 title: Sinusoidal Waveform Anatomy
 description: Interactive p5.js MicroSim that labels the peak, peak-to-peak, RMS level, period, zero crossings and phase shift of a sinusoidal voltage while sliders change amplitude, frequency and phase.
-image: /sims/sinusoid-anatomy/sinusoid-anatomy.png
-og:image: /sims/sinusoid-anatomy/sinusoid-anatomy.png
-twitter:image: /sims/sinusoid-anatomy/sinusoid-anatomy.png
+image: sims/sinusoid-anatomy/sinusoid-anatomy.png
+og:image: sims/sinusoid-anatomy/sinusoid-anatomy.png
+twitter:image: sims/sinusoid-anatomy/sinusoid-anatomy.png
 social:
    cards: false
 quality_score: 100

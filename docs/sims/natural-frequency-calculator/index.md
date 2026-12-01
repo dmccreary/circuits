@@ -1,9 +1,9 @@
 ---
 title: Natural Frequency Calculator
 description: An interactive calculator MicroSim that computes the natural frequency of an LC circuit from inductance and capacitance values, showing the inverse square root relationship on a log-log plot.
-image: /sims/natural-frequency-calculator/natural-frequency-calculator.png
-og:image: /sims/natural-frequency-calculator/natural-frequency-calculator.png
-twitter:image: /sims/natural-frequency-calculator/natural-frequency-calculator.png
+image: sims/natural-frequency-calculator/natural-frequency-calculator.png
+og:image: sims/natural-frequency-calculator/natural-frequency-calculator.png
+twitter:image: sims/natural-frequency-calculator/natural-frequency-calculator.png
 social:
    cards: false
 quality_score: 72
