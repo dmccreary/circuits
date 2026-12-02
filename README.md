@@ -4,6 +4,7 @@
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![Built with MkDocs](https://img.shields.io/badge/Built%20with-MkDocs-blue)](https://www.mkdocs.org/)
 [![Material Theme](https://img.shields.io/badge/Theme-Material-orange)](https://squidfunk.github.io/mkdocs-material/)
+[![Zensical](https://img.shields.io/badge/Also%20builds%20with-Zensical-1a1a2e)](https://zensical.org)
 
 Learn electronic circuits with the help of generative AI tools. This interactive course combines traditional circuit theory with modern AI-powered learning tools, including circuit simulations, knowledge graphs, and AI-generated educational content.
 
@@ -46,12 +47,14 @@ track what tasks are:
 
 2. Install MkDocs and dependencies:
    ```bash
-   pip install mkdocs mkdocs-material
+   pip install mkdocs mkdocs-material   # the established builder
+   pip install zensical                 # the new one
    ```
 
 3. Serve the site locally:
    ```bash
    mkdocs serve
+   # or: zensical serve
    ```
 
 4. Open your browser to `http://localhost:8000`
@@ -61,10 +64,14 @@ track what tasks are:
 ```bash
 # Build static site
 mkdocs build
-
-# Deploy to GitHub Pages
-mkdocs gh-deploy
+# or: zensical build -s
 ```
+
+### Deployment
+
+Every push to `main` builds and deploys automatically via
+[`.github/workflows/docs.yml`](.github/workflows/docs.yml) (GitHub Actions →
+GitHub Pages). There is no manual deploy step.
 
 ## Project Structure
 
@@ -143,6 +150,7 @@ This project is built with and grateful for these open source technologies:
 
 - **[MkDocs](https://www.mkdocs.org/)** - Static site generator for project documentation
 - **[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)** - Modern documentation theme
+- **[Zensical](https://zensical.org)** — the Rust-based successor to MkDocs, built by the Material for MkDocs team, which this project also builds with
 - **[MathJax](https://www.mathjax.org/)** - Mathematical notation rendering
 - **[Python](https://www.python.org/)** - Programming language for data processing tools
 - **[D3.js](https://d3js.org/)** - Data visualization library for interactive graphs
