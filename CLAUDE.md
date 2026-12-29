@@ -141,6 +141,16 @@ drawSliderTicks(sliderX, sliderY + 8, sliderWidth, ["Narrow", "Medium", "Wide"])
 - KaTeX for equation rendering (see Math Equations section below)
 - Google Analytics integration
 
+### Images
+
+Never use an HTML `<img>` tag when Markdown image syntax can be used. Add classes or sizes with attribute lists, and write the path relative to the Markdown file:
+
+```markdown
+![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+```
+
+Zensical adds an extra `../` to relative paths in raw HTML on pages not named `index.md`, which breaks the image.
+
 ### Math Equations
 
 This site uses **KaTeX** for rendering mathematical equations. Use the standard LaTeX delimiters:

@@ -59,7 +59,7 @@ Consider adding a header under the lesson name to clarify the main takeaway or c
 Instead of relying on the image's width attribute, which might not always be supported, use a more widely accepted Markdown syntax or HTML tag:
 
 ```html
-<img src="./circuit-diagram.png" alt="Circuit Diagram" width="300"/>
+![Circuit Diagram](./circuit-diagram.png){ width="300" }
 ```
 
 ### 3. **Learning Objective**
