@@ -39,23 +39,31 @@ This chapter introduces Kirchhoff's Voltage Law (KVL) and Kirchhoff's Current La
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Kirchhoff's Voltage Law
-2. Kirchhoff's Current Law
-3. Loop
-4. Mesh
-5. Circuit Topology
-6. Node Voltage Method
-7. Reference Node
-8. Supernode
-9. Mesh Current Method
-10. Supermesh
-11. Superposition Principle
-12. Load Resistance
-13. Equivalent Resistance
-14. Delta Configuration
-15. Wye Configuration
-16. Delta-Wye Transformation
-17. Circuit Simplification
+<details markdown>
+<summary>Concepts and impact scores (17)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Kirchhoff's Voltage Law | 301 |
+| Kirchhoff's Current Law | 297 |
+| Loop | 307 |
+| Mesh | 5 |
+| Circuit Topology | 314 |
+| Node Voltage Method | 4 |
+| Reference Node | 5 |
+| Supernode | 2 |
+| Mesh Current Method | 4 |
+| Supermesh | 2 |
+| Superposition Principle | 2 |
+| Load Resistance | 7 |
+| Equivalent Resistance | 2 |
+| Delta Configuration | 3 |
+| Wye Configuration | 3 |
+| Delta-Wye Transformation | 2 |
+| Circuit Simplification | 1 |
+
+</details>
+
 
 </div>
 
@@ -74,3 +82,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

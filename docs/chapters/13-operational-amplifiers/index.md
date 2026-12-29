@@ -39,36 +39,44 @@ This chapter provides comprehensive coverage of operational amplifiers, the foun
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Operational Amplifier
-2. Ideal Op-Amp
-3. Op-Amp Symbol
-4. Inverting Input
-5. Non-Inverting Input
-6. Op-Amp Output
-7. Open-Loop Gain
-8. Closed-Loop Gain
-9. Negative Feedback
-10. Positive Feedback
-11. Virtual Short
-12. Virtual Ground
-13. Inverting Amplifier
-14. Non-Inverting Amplifier
-15. Voltage Follower
-16. Buffer Amplifier
-17. Summing Amplifier
-18. Difference Amplifier
-19. Instrumentation Amplifier
-20. Integrator Circuit
-21. Differentiator Circuit
-22. Op-Amp Bandwidth
-23. Gain-Bandwidth Product
-24. Slew Rate
-25. Input Offset Voltage
-26. Input Bias Current
-27. Common Mode Rejection
-28. CMRR
-29. Op-Amp Saturation
-30. Rail-to-Rail Op-Amp
+<details markdown>
+<summary>Concepts and impact scores (30)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Operational Amplifier | 261 |
+| Ideal Op-Amp | 39 |
+| Op-Amp Symbol | 58 |
+| Inverting Input | 3 |
+| Non-Inverting Input | 3 |
+| Op-Amp Output | 51 |
+| Open-Loop Gain | 45 |
+| Closed-Loop Gain | 5 |
+| Negative Feedback | 44 |
+| Positive Feedback | 1 |
+| Virtual Short | 20 |
+| Virtual Ground | 10 |
+| Inverting Amplifier | 9 |
+| Non-Inverting Amplifier | 9 |
+| Voltage Follower | 3 |
+| Buffer Amplifier | 2 |
+| Summing Amplifier | 1 |
+| Difference Amplifier | 5 |
+| Instrumentation Amplifier | 1 |
+| Integrator Circuit | 1 |
+| Differentiator Circuit | 1 |
+| Op-Amp Bandwidth | 2 |
+| Gain-Bandwidth Product | 1 |
+| Slew Rate | 1 |
+| Input Offset Voltage | 1 |
+| Input Bias Current | 1 |
+| Common Mode Rejection | 1 |
+| CMRR | 2 |
+| Op-Amp Saturation | 4 |
+| Rail-to-Rail Op-Amp | 1 |
+
+</details>
+
 
 </div>
 
@@ -94,3 +102,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

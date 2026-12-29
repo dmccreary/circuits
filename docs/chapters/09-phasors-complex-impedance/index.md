@@ -24,30 +24,37 @@ This chapter introduces phasors — rotating vectors that elegantly represent si
 
 ## Concepts Covered
 
-<div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<ul style="list-style:none;padding-left:0.5rem;margin:0;">
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Phasor</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Phasor Diagram</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Phasor Addition</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Impedance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Reactance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Capacitive Reactance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Inductive Reactance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Admittance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Susceptance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>AC Resistance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Impedance Triangle</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Complex Impedance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>AC Circuit Analysis</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Phasor Domain</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Resonance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Series Resonance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Parallel Resonance</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Selectivity</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Bandwidth</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Passband</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Stopband</li>
-</ul>
+<div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+
+<details markdown>
+<summary>Concepts and impact scores (21)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Phasor | 267 |
+| Phasor Diagram | 2 |
+| Phasor Addition | 1 |
+| Impedance | 518 |
+| Reactance | 1,059 |
+| Capacitive Reactance | 1,087 |
+| Inductive Reactance | 1,087 |
+| Admittance | 2 |
+| Susceptance | 1 |
+| AC Resistance | 3 |
+| Impedance Triangle | 1 |
+| Complex Impedance | 519 |
+| AC Circuit Analysis | 262 |
+| Phasor Domain | 1 |
+| Resonance | 10 |
+| Series Resonance | 1 |
+| Parallel Resonance | 1 |
+| Selectivity | 1 |
+| Bandwidth | 31 |
+| Passband | 73 |
+| Stopband | 73 |
+
+</details>
+
 </div>
 
 ## Prerequisites
@@ -69,3 +76,5 @@ This chapter introduces phasors — rotating vectors that elegantly represent si
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

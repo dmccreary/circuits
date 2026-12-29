@@ -37,16 +37,24 @@ This chapter provides a rigorous yet accessible introduction to Fourier series a
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Fourier Series
-2. Fundamental Frequency
-3. Harmonics
-4. Harmonic Content
-5. Spectrum
-6. Frequency Spectrum
-7. Waveform Symmetry
-8. Even Symmetry
-9. Odd Symmetry
-10. Half-Wave Symmetry
+<details markdown>
+<summary>Concepts and impact scores (10)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Fourier Series | 13 |
+| Fundamental Frequency | 38 |
+| Harmonics | 24 |
+| Harmonic Content | 6 |
+| Spectrum | 1 |
+| Frequency Spectrum | 4 |
+| Waveform Symmetry | 1 |
+| Even Symmetry | 2 |
+| Odd Symmetry | 2 |
+| Half-Wave Symmetry | 2 |
+
+</details>
+
 
 </div>
 
@@ -72,3 +80,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

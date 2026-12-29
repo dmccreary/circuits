@@ -39,28 +39,36 @@ This chapter provides practical coverage of filter circuit design for audio and 
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. First-Order Filter
-2. Second-Order Filter
-3. RC Low-Pass Filter
-4. RC High-Pass Filter
-5. RL Low-Pass Filter
-6. RL High-Pass Filter
-7. RLC Band-Pass Filter
-8. Passive Filter
-9. Active Filter
-10. Filter Design
-11. Audio Tone Control
-12. Bass Filter
-13. Treble Filter
-14. Amplifier Gain
-15. Decibels in Audio
-16. dBV
-17. dBu
-18. Headroom
-19. Dynamic Range
-20. Audio Signal
-21. Microphone
-22. Speaker
+<details markdown>
+<summary>Concepts and impact scores (22)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| First-Order Filter | 5 |
+| Second-Order Filter | 5 |
+| RC Low-Pass Filter | 1 |
+| RC High-Pass Filter | 1 |
+| RL Low-Pass Filter | 1 |
+| RL High-Pass Filter | 1 |
+| RLC Band-Pass Filter | 1 |
+| Passive Filter | 3 |
+| Active Filter | 3 |
+| Filter Design | 2 |
+| Audio Tone Control | 1 |
+| Bass Filter | 2 |
+| Treble Filter | 2 |
+| Amplifier Gain | 49 |
+| Decibels in Audio | 3 |
+| dBV | 1 |
+| dBu | 1 |
+| Headroom | 1 |
+| Dynamic Range | 2 |
+| Audio Signal | 18 |
+| Microphone | 1 |
+| Speaker | 1 |
+
+</details>
+
 
 </div>
 
@@ -79,3 +87,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

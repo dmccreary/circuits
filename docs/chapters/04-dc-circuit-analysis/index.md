@@ -39,24 +39,32 @@ This chapter covers advanced circuit analysis techniques including Thevenin's an
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Source Transformation
-2. Thevenin's Theorem
-3. Thevenin Equivalent
-4. Norton's Theorem
-5. Norton Equivalent
-6. Maximum Power Transfer
-7. Nodal Analysis
-8. Mesh Analysis
-9. Two-Port Networks
-10. Input Resistance
-11. Output Resistance
-12. Loading Effect
-13. Capacitor
-14. Capacitance
-15. Dielectric Material
-16. Inductor
-17. Inductance
-18. Magnetic Field
+<details markdown>
+<summary>Concepts and impact scores (18)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Source Transformation | 1 |
+| Thevenin's Theorem | 28 |
+| Thevenin Equivalent | 26 |
+| Norton's Theorem | 2 |
+| Norton Equivalent | 1 |
+| Maximum Power Transfer | 2 |
+| Nodal Analysis | 1 |
+| Mesh Analysis | 1 |
+| Two-Port Networks | 1 |
+| Input Resistance | 8 |
+| Output Resistance | 8 |
+| Loading Effect | 4 |
+| Capacitor | 1,337 |
+| Capacitance | 1,108 |
+| Dielectric Material | 2 |
+| Inductor | 1,329 |
+| Inductance | 1,106 |
+| Magnetic Field | 1,332 |
+
+</details>
+
 
 </div>
 
@@ -75,3 +83,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

@@ -8,6 +8,9 @@
   <style>
     body { margin: 0; padding: 0; background: #e8eaf0; display: flex; justify-content: center; }
     canvas { display: block; }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
   </style>
 </head>
 <body>
@@ -82,6 +85,12 @@ new p5(function(p) {
 
   p.draw = function() {
     p.background('#e8eaf0');
+
+    // Keep the HTML slider on top of the canvas when the canvas is scaled or centred
+    const canvas = p.drawingContext.canvas;
+    const scale = canvas.clientWidth / p.width;
+    resistanceSlider.position(canvas.offsetLeft + 200 * scale, canvas.offsetTop + 408 * scale);
+    resistanceSlider.style('width', 420 * scale + 'px');
 
     // Recover R from log-scale slider
     let logVal = resistanceSlider.value() / 100;
@@ -175,7 +184,7 @@ new p5(function(p) {
     // === Labels with arrows ===
     drawLabel(bx - leadLen / 2, cy - 60, 'Lead (tinned copper)', bx - leadLen / 2, cy - 10);
     drawLabel(bx + 50, cy - 80, 'Lacquer coating', bx + 90, by);
-    drawLabel(bx + bw / 2, cy + 75, 'Body (ceramic core)', bx + bw / 2, by + bh);
+    drawLabel(bx + bw * 0.62, cy + 125, 'Body (ceramic core)', bx + bw * 0.62, by + bh);
     drawLabel(bx + 130, cy - 80, 'Color bands', bx + 140, by - 2);
     drawLabel(bx + bw + leadLen / 2, cy - 60, 'Lead', bx + bw + leadLen / 2, cy - 10);
 
@@ -192,10 +201,11 @@ new p5(function(p) {
     for (let i = 0; i < 4; i++) {
       p.fill(60);
       p.noStroke();
-      p.text(digitNames[i], bandPositions[i] + bandW / 2, by + bh + 10);
+      const drop = i === 1 ? 32 : 0;  // neighbouring labels are wider than the band spacing
+      p.text(digitNames[i], bandPositions[i] + bandW / 2, by + bh + 10 + drop);
       p.fill(30);
       p.textStyle(p.BOLD);
-      p.text(digitVals[i], bandPositions[i] + bandW / 2, by + bh + 23);
+      p.text(digitVals[i], bandPositions[i] + bandW / 2, by + bh + 23 + drop);
       p.textStyle(p.NORMAL);
     }
   }

@@ -5,8 +5,11 @@
 <title>Potentiometer Simulator</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
 <style>
-  body { margin: 0; background: #e8eaf0; display: flex; justify-content: center; padding: 10px; font-family: Arial, sans-serif; }
+  body { margin: 0; background: #e8eaf0; display: flex; justify-content: center; padding: 0; font-family: Arial, sans-serif; }
   canvas { border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
 </style>
 </head>
 <body>
@@ -16,7 +19,7 @@
 // Bloom L3 – Demonstrate variable voltage divider
 // ============================================================
 
-const CW = 820, CH = 420;
+const CW = 820, CH = 495;
 
 // ---- State ----
 let pos      = 0.5;    // wiper position 0.0–1.0
@@ -36,9 +39,9 @@ let dragging = false;
 // Slider: position (beneath knob area)
 const SL_POS = { x:60, y:340, w:260 };
 // Vin slider (right panel)
-const SL_VIN = { x:490, y:55, w:220 };
+const SL_VIN = { x:490, y:305, w:220 };
 // R buttons
-const RBTN_Y = 105;
+const RBTN_Y = 340;
 
 function posToAngle(p2) { return START_ANG + p2 * SWEEP; }
 function angleToPos(a) {
@@ -164,6 +167,8 @@ new p5(function(p) {
     // Terminal 2 (wiper)
     const wiperA = posToAngle(pos);
     const t2x = KNX+Math.cos(wiperA)*(dotR+16), t2y = KNY+Math.sin(wiperA)*(dotR+16);
+    // The wiper label sits outside the percentage ticks so the two do not collide
+    const wlx = KNX+Math.cos(wiperA)*(dotR+46), wly = KNY+Math.sin(wiperA)*(dotR+46);
 
     [[t1x,t1y,'Pin 1\n(Vin)',[50,80,200]],
      [t3x,t3y,'Pin 3\n(GND)',[140,30,30]],
@@ -174,8 +179,8 @@ new p5(function(p) {
     });
 
     p.fill(180,130,0); p.noStroke(); p.circle(t2x,t2y,8);
-    p.fill(140,100,0); p.textSize(10); p.textAlign(p.CENTER,p.TOP);
-    p.text('Wiper\n(Vout)', t2x, t2y+8);
+    p.fill(140,100,0); p.textSize(10); p.textAlign(p.CENTER,p.CENTER);
+    p.text('Wiper\n(Vout)', wlx, wly);
   }
 
   function drawPositionSlider() {
@@ -216,8 +221,8 @@ new p5(function(p) {
     p.textStyle(p.NORMAL);
 
     // Schematic layout: Vin source on left, two resistors stacked on right
-    const scx = 620, vtop = oy+45, vbot = oy+230;
-    const rcx = 710;  // resistor column
+    const scx = 570, vtop = oy+45, vbot = oy+230;
+    const rcx = 660;  // resistor column
     const wiperY = vtop + (vbot-vtop)*(1-pos); // wiper moves DOWN as pos increases
 
     // Vin source

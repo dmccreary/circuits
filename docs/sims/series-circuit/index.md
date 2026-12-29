@@ -5,7 +5,7 @@ description: Interactive series resistor circuit showing how a single current fl
 
 # Series Circuit Analysis
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="540px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/540;"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 

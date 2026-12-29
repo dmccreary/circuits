@@ -39,30 +39,36 @@ This chapter introduces frequency response analysis — the study of how a circu
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-<ul style="list-style:none;padding-left:0.5rem;margin:0;">
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Frequency Response</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Transfer Function</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Magnitude Response</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Phase Response</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Bode Plot</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Bode Magnitude Plot</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Bode Phase Plot</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Decade</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Octave</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Cutoff Frequency</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Corner Frequency</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Half-Power Point</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Roll-Off Rate</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Asymptotic Approximation</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Poles and Zeros</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Filter</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Low-Pass Filter</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>High-Pass Filter</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Band-Pass Filter</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Band-Reject Filter</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Notch Filter</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Filter Order</li>
-</ul>
+<details markdown>
+<summary>Concepts and impact scores (22)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Frequency Response | 250 |
+| Transfer Function | 252 |
+| Magnitude Response | 5 |
+| Phase Response | 4 |
+| Bode Plot | 2 |
+| Bode Magnitude Plot | 4 |
+| Bode Phase Plot | 3 |
+| Decade | 8 |
+| Octave | 1 |
+| Cutoff Frequency | 53 |
+| Corner Frequency | 1 |
+| Half-Power Point | 54 |
+| Roll-Off Rate | 1 |
+| Asymptotic Approximation | 1 |
+| Poles and Zeros | 1 |
+| Filter | 41 |
+| Low-Pass Filter | 10 |
+| High-Pass Filter | 10 |
+| Band-Pass Filter | 7 |
+| Band-Reject Filter | 7 |
+| Notch Filter | 1 |
+| Filter Order | 4 |
+
+</details>
+
 
 </div>
 
@@ -90,3 +96,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

@@ -39,17 +39,25 @@ This chapter applies the amplifier and signal-analysis concepts from Chapters 12
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Audio Amplifier
-2. Preamplifier
-3. Power Amplifier
-4. Signal-to-Noise Ratio
-5. Noise Floor
-6. Thermal Noise
-7. Audio Distortion
-8. Harmonic Distortion
-9. THD
-10. Intermodulation Distortion
-11. Clipping
+<details markdown>
+<summary>Concepts and impact scores (11)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Audio Amplifier | 3 |
+| Preamplifier | 1 |
+| Power Amplifier | 1 |
+| Signal-to-Noise Ratio | 3 |
+| Noise Floor | 6 |
+| Thermal Noise | 7 |
+| Audio Distortion | 2 |
+| Harmonic Distortion | 4 |
+| THD | 1 |
+| Intermodulation Distortion | 3 |
+| Clipping | 1 |
+
+</details>
+
 
 </div>
 
@@ -75,3 +83,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

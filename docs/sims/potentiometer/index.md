@@ -5,7 +5,7 @@ description: Interactive simulation of a three-terminal potentiometer showing ho
 
 # Potentiometer as Voltage Divider
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="495px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:820px; height:auto; aspect-ratio:820/495;"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 

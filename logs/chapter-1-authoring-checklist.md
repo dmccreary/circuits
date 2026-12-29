@@ -1,6 +1,6 @@
 # Chapter 1 change record and migration checklist
 
-Use [Chapter 1](../docs/chapters/01-electric-charge-basic-quantities/index.md) as the worked example. Only Chapter 1 has moved to the direct lesson layout. The Sparky conversion and frame cleanup already cover all 16 chapters. The [content generation guide](../CONTENT-GENERATION-GUIDE.md) is the canonical source for shared rules and reusable examples. This checklist records the migration and its checks.
+Use [Chapter 1](../docs/chapters/01-electric-charge-basic-quantities/index.md) as the worked example. Chapters 1 and 2 have moved to the direct lesson layout. The Sparky conversion and frame cleanup already cover all 16 chapters. The [content generation guide](../CONTENT-GENERATION-GUIDE.md) is the canonical source for shared rules and reusable examples. This checklist records the migration and its checks.
 
 ## Per-chapter migration
 
@@ -34,3 +34,9 @@ Use [Chapter 1](../docs/chapters/01-electric-charge-basic-quantities/index.md) a
 ## Verified baseline
 
 The strict build passed. Rendered checks found 77 chapter callouts including 17 definitions, 174 typeset expressions in callouts, 216 unframed static blocks and 69 single-framed chapter MicroSims. Chapter 1 had six working simulation URLs. Desktop and phone checks covered the warning and Power Trio. Footer audio was tested with simulated speech. These counts describe this revision and do not set future quotas.
+
+## Chapter 2 migration
+
+The lesson moved to the chapter root with a `content/index.html` redirect. The long overview became a hook and three goals, the recap became a list, the key equations use `equation-reference`, long calculations are aligned, and the self-check now has explained answers. The 18 concept scores are unchanged. No welcome, encouragement or celebration callouts were added.
+
+Chapter 2 simulation frames now match each drawing's height. The voltage divider was blank because it called `map()` before `setup()`; that is fixed, and its canvas was made taller so its buttons show. The ten canvases now scale to their frames (CSS on the canvas, `aspect-ratio` on the iframes). The potentiometer controls moved into their panel and overlapping labels there and in the resistor structure were separated. Still open: at 375px the scaled text and touch targets are very small; a stacked phone layout would need each simulation redrawn.

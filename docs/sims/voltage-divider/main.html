@@ -9,6 +9,9 @@
     body { margin: 0; background: #f0f0f0; display: flex; justify-content: center; }
     main { display: block; }
     canvas { display: block; }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
   </style>
 </head>
 <body>
@@ -18,7 +21,7 @@
 // Dual mode: A) Find Vout  B) Find R2 for target Vout
 // Self-contained: no circuit-lib dependency
 
-const CW = 720, CH = 540;
+const CW = 720, CH = 620;
 const SCHEM_W = 360;
 const PANEL_X = SCHEM_W;
 const CTRL_Y  = 390;
@@ -35,7 +38,7 @@ let mode = 'findVout';
 let isAnimating = false;
 let animTime = 0;
 
-let tVin = map(12, 1, 24, 0, 1);
+let tVin = (12 - 1) / (24 - 1);  // 12 V; p5 helpers are not available before setup()
 let tR1  = invLogR(10000);
 let tR2  = invLogR(10000);
 let tVt  = 0.5;
@@ -66,7 +69,7 @@ let dragging = null;
 
 // ── p5 ────────────────────────────────────────────────────────────────────────
 function setup() {
-  createCanvas(CW, CH).parent('main');
+  createCanvas(CW, CH).parent(document.querySelector('main'));
   textFont('Arial');
 }
 

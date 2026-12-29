@@ -5,8 +5,11 @@
 <title>Resistor Color Code</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
 <style>
-  body { margin: 0; background: #e8eaf0; display: flex; justify-content: center; padding: 10px; font-family: Arial, sans-serif; }
+  body { margin: 0; background: #e8eaf0; display: flex; justify-content: center; padding: 0; font-family: Arial, sans-serif; }
   canvas { border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
 </style>
 </head>
 <body>

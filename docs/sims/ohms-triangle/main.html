@@ -8,6 +8,9 @@
     <script src="https://cdn.jsdelivr.net/npm/p5@1.11.7/lib/p5.js"></script>
     <style>
         body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
     </style>
     <script src="ohms-triangle.js"></script>
 </head>

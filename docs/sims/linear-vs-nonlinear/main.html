@@ -8,6 +8,9 @@
   <style>
     body { margin: 0; padding: 0; background: #e8eaf0; display: flex; justify-content: center; }
     canvas { display: block; }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
   </style>
 </head>
 <body>

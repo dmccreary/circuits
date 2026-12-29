@@ -8,31 +8,39 @@ This chapter covers the essential laboratory skills and equipment used throughou
 
 This chapter covers the following 25 concepts from the learning graph:
 
-1. Multimeter
-2. Oscilloscope
-3. Function Generator
-4. DC Power Supply
-5. Spectrum Analyzer
-6. Voltage Measurement
-7. Current Measurement
-8. Resistance Measurement
-9. Frequency Measurement
-10. Phase Measurement
-11. Oscilloscope Probe
-12. Probe Compensation
-13. Triggering
-14. Time Base
-15. Vertical Sensitivity
-16. AC Coupling
-17. DC Coupling
-18. Breadboard
-19. Prototyping
-20. Soldering
-21. Circuit Debugging
-22. Measurement Error
-23. Loading Error
-24. Calibration
-25. Safety Practices
+<details markdown>
+<summary>Concepts and impact scores (25)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Multimeter | 11 |
+| Oscilloscope | 18 |
+| Function Generator | 1 |
+| DC Power Supply | 2 |
+| Spectrum Analyzer | 1 |
+| Voltage Measurement | 1 |
+| Current Measurement | 1 |
+| Resistance Measurement | 1 |
+| Frequency Measurement | 1 |
+| Phase Measurement | 1 |
+| Oscilloscope Probe | 2 |
+| Probe Compensation | 1 |
+| Triggering | 1 |
+| Time Base | 1 |
+| Vertical Sensitivity | 1 |
+| AC Coupling | 1 |
+| DC Coupling | 1 |
+| Breadboard | 1 |
+| Prototyping | 3 |
+| Soldering | 1 |
+| Circuit Debugging | 1 |
+| Measurement Error | 2 |
+| Loading Error | 3 |
+| Calibration | 3 |
+| Safety Practices | 1 |
+
+</details>
+
 
 ## Prerequisites
 
@@ -566,3 +574,5 @@ Laboratory skills transform theoretical knowledge into practical ability:
 10. **Safety first, always** - Power off before connecting, respect voltage hazards
 
 These practical skills take time to develop, but they're what separate theoretical understanding from real engineering capability. Every debugging session teaches something new, every measurement builds confidence, and every successful circuit build reinforces your knowledge. The lab is where you truly learn circuits—embrace the hands-on experience.
+
+[See Annotated References](./references.md)

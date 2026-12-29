@@ -24,27 +24,34 @@ This chapter introduces alternating current (AC) and the sinusoidal waveforms th
 
 ## Concepts Covered
 
-<div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<ul style="list-style:none;padding-left:0.5rem;margin:0;">
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Alternating Current</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Sinusoidal Waveform</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Complex Numbers</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Rectangular Form</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Polar Form</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Euler's Formula</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Signal</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Periodic Signal</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Aperiodic Signal</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Time Domain</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Frequency Domain</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>DC Component</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>AC Component</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Signal Amplitude</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Crest Factor</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Form Factor</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Voltage Gain</li>
-<li style="margin-bottom:0.6rem;line-height:1.7;color:#333;"><span style="color:#5A3EED;font-weight:700;margin-right:0.5rem;">&#9679;</span>Current Gain</li>
-</ul>
+<div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+
+<details markdown>
+<summary>Concepts and impact scores (18)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Alternating Current | 6 |
+| Sinusoidal Waveform | 407 |
+| Complex Numbers | 1,059 |
+| Rectangular Form | 1 |
+| Polar Form | 268 |
+| Euler's Formula | 268 |
+| Signal | 84 |
+| Periodic Signal | 52 |
+| Aperiodic Signal | 1 |
+| Time Domain | 1 |
+| Frequency Domain | 1 |
+| DC Component | 2 |
+| AC Component | 2 |
+| Signal Amplitude | 1 |
+| Crest Factor | 1 |
+| Form Factor | 1 |
+| Voltage Gain | 50 |
+| Current Gain | 50 |
+
+</details>
+
 </div>
 
 ## Prerequisites
@@ -65,3 +72,5 @@ This chapter introduces alternating current (AC) and the sinusoidal waveforms th
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

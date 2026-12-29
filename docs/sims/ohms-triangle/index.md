@@ -5,7 +5,7 @@ description: Interactive Ohm's Law triangle — click any section to solve for t
 
 # Ohm's Law Triangle and Calculator
 
-<iframe src="main.html" width="100%" height="550px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="565px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden; height:min(565px, calc(118vw - 70px));"></iframe>
 
 [Open in full page](main.html){ .md-button }
 

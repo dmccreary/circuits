@@ -39,24 +39,32 @@ This chapter analyzes circuits containing both inductors and capacitors, whose b
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Second-Order Circuits
-2. RLC Circuit
-3. Series RLC
-4. Parallel RLC
-5. Characteristic Equation
-6. Damping Coefficient
-7. Natural Frequency
-8. Damping Ratio
-9. Overdamped Response
-10. Critically Damped Response
-11. Underdamped Response
-12. Damped Natural Frequency
-13. Percent Overshoot
-14. Settling Time
-15. Resonant Frequency
-16. Quality Factor
-17. Bandwidth
-18. Pulse Response
+<details markdown>
+<summary>Concepts and impact scores (18)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Second-Order Circuits | 9 |
+| RLC Circuit | 73 |
+| Series RLC | — |
+| Parallel RLC | — |
+| Characteristic Equation | — |
+| Damping Coefficient | — |
+| Natural Frequency | 47 |
+| Damping Ratio | 13 |
+| Overdamped Response | 1 |
+| Critically Damped Response | 1 |
+| Underdamped Response | 1 |
+| Damped Natural Frequency | — |
+| Percent Overshoot | — |
+| Settling Time | — |
+| Resonant Frequency | 24 |
+| Quality Factor | 12 |
+| Bandwidth | 31 |
+| Pulse Response | 1 |
+
+</details>
+
 
 </div>
 
@@ -75,3 +83,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

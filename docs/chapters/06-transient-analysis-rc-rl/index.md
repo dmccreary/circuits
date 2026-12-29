@@ -40,23 +40,31 @@ This chapter covers the following 17 concepts from the learning graph:
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Transient Response
-2. Steady-State Response
-3. Time Constant
-4. RC Circuit
-5. RC Charging
-6. RC Discharging
-7. RL Circuit
-8. RL Energizing
-9. RL De-energizing
-10. Exponential Response
-11. Initial Conditions
-12. Final Conditions
-13. Natural Response
-14. Forced Response
-15. Complete Response
-16. First-Order Circuits
-17. Step Response
+<details markdown>
+<summary>Concepts and impact scores (17)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Transient Response | 1 |
+| Steady-State Response | 7 |
+| Time Constant | 14 |
+| RC Circuit | 142 |
+| RC Charging | 6 |
+| RC Discharging | 6 |
+| RL Circuit | 140 |
+| RL Energizing | 6 |
+| RL De-energizing | 6 |
+| Exponential Response | 5 |
+| Initial Conditions | 29 |
+| Final Conditions | 1 |
+| Natural Response | 4 |
+| Forced Response | 4 |
+| Complete Response | 3 |
+| First-Order Circuits | 8 |
+| Step Response | 2 |
+
+</details>
+
 
 </div>
 
@@ -75,3 +83,5 @@ This chapter builds on concepts from:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

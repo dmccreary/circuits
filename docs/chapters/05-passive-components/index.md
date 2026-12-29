@@ -43,31 +43,39 @@ This chapter provides an in-depth examination of passive electronic components b
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Parallel Plate Capacitor
-2. Capacitor Energy Storage
-3. Capacitors in Series
-4. Capacitors in Parallel
-5. Inductor Energy Storage
-6. Inductors in Series
-7. Inductors in Parallel
-8. Mutual Inductance
-9. Coupling Coefficient
-10. Parasitic Capacitance
-11. Parasitic Inductance
-12. Real vs Ideal Components
-13. Amplitude
-14. Period
-15. Frequency
-16. Angular Frequency
-17. Phase Angle
-18. Phase Shift
-19. Peak Value
-20. Peak-to-Peak Value
-21. RMS Value
-22. Average Value
-23. Human Hearing Range
-24. Audio Frequency Range
-25. Decibel
+<details markdown>
+<summary>Concepts and impact scores (25)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Parallel Plate Capacitor | 1 |
+| Capacitor Energy Storage | 13 |
+| Capacitors in Series | 1 |
+| Capacitors in Parallel | 2 |
+| Inductor Energy Storage | 13 |
+| Inductors in Series | 1 |
+| Inductors in Parallel | 1 |
+| Mutual Inductance | 2 |
+| Coupling Coefficient | 1 |
+| Parasitic Capacitance | 1 |
+| Parasitic Inductance | 1 |
+| Real vs Ideal Components | 3 |
+| Amplitude | 637 |
+| Period | 3,683 |
+| Frequency | 3,610 |
+| Angular Frequency | 2,857 |
+| Phase Angle | 414 |
+| Phase Shift | 1 |
+| Peak Value | 227 |
+| Peak-to-Peak Value | 1 |
+| RMS Value | 110 |
+| Average Value | 114 |
+| Human Hearing Range | 20 |
+| Audio Frequency Range | 19 |
+| Decibel | 221 |
+
+</details>
+
 
 </div>
 
@@ -86,3 +94,5 @@ This chapter builds on concepts from:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)

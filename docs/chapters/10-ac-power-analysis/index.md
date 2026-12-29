@@ -39,27 +39,35 @@ This chapter examines power in AC circuits, where phase relationships between vo
 
 <div style="background: #F8F6FF; border: 2px solid #D4C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0;" markdown>
 
-1. Instantaneous Power
-2. Average Power
-3. Real Power
-4. Reactive Power
-5. Apparent Power
-6. Complex Power
-7. Power Triangle
-8. Power Factor
-9. Leading Power Factor
-10. Lagging Power Factor
-11. Power Factor Correction
-12. VAR (Volt-Ampere Reactive)
-13. Volt-Ampere (VA)
-14. Maximum Power Transfer (AC)
-15. Conjugate Impedance Matching
-16. RMS Power Calculation
-17. Power in Resistors
-18. Power in Capacitors
-19. Power in Inductors
-20. Efficiency
-21. Power Gain
+<details markdown>
+<summary>Concepts and impact scores (21)</summary>
+
+| Concept | Concept Impact Score |
+|---------|---------------------:|
+| Instantaneous Power | 107 |
+| Average Power | 106 |
+| Real Power | 5 |
+| Reactive Power | 20 |
+| Apparent Power | 14 |
+| Complex Power | 1 |
+| Power Triangle | 1 |
+| Power Factor | 11 |
+| Leading Power Factor | 2 |
+| Lagging Power Factor | 2 |
+| Power Factor Correction | 1 |
+| VAR (Volt-Ampere Reactive) | 1 |
+| Volt-Ampere (VA) | 1 |
+| Maximum Power Transfer (AC) | 1 |
+| Conjugate Impedance Matching | — |
+| RMS Power Calculation | 1 |
+| Power in Resistors | 1 |
+| Power in Capacitors | 1 |
+| Power in Inductors | 1 |
+| Efficiency | 1 |
+| Power Gain | 51 |
+
+</details>
+
 
 </div>
 
@@ -78,3 +86,5 @@ Before beginning this chapter, students should have:
 </div>
 
 </div>
+
+[See Annotated References](./references.md)
