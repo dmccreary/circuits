@@ -4,6 +4,8 @@ Chapter 1 now opens directly to the lesson. It serves as the example for future 
 
 **Elapsed time.** Based on project turn timestamps, about 28 minutes passed from the first implementation turn to the first push and about 30 minutes through transcript publication. These estimates exclude the initial discussion and include conversation and verification during the work. They do not measure active coding time.
 
+**Usage estimate.** The author estimates that this session used about 82% of his five-hour usage limit on his $20/month Plus plan.
+
 ## Chapter 1
 
 - Consolidated the overview and lesson at the chapter root. The title opens the lesson, with Problems, Quiz and Annotated References beneath it. The former Content URL redirects with its query and fragment intact.
