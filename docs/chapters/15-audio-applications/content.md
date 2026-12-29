@@ -85,7 +85,7 @@ Students often assume that since the preamp dominates, noise in later stages is 
 #### Diagram: Audio Signal Chain
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/audio-signal-chain/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/audio-signal-chain/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 15.3 Preamplifiers
@@ -191,7 +191,7 @@ Power amplifiers operate at supply rails of ±20 V to ±70 V and deliver amperes
 #### Diagram: Audio Amplifier Chain
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/audio-amp-chain/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/audio-amp-chain/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 15.5 Signal-to-Noise Ratio and Noise Floor
@@ -567,7 +567,7 @@ This chapter developed the theory and practice of audio amplifier systems:
 <div style="background: #E8F5E9; border: 2px solid #A5D6A7; border-radius: 12px; padding: 18px 24px; margin: 2rem 0; box-shadow: 0 2px 8px rgba(76,175,80,0.08);">
 <p style="margin:0;color:#2E7D32;font-weight:600;font-size:1.02rem;">
 &#10003; Ready to test your knowledge?
-<a href="../quiz/" style="color:#1565C0;font-weight:700;margin-left:0.5rem;">Go to Chapter 15 Quiz &rarr;</a>
+<a href="/circuits/chapters/15-audio-applications/quiz/" style="color:#1565C0;font-weight:700;margin-left:0.5rem;">Go to Chapter 15 Quiz &rarr;</a>
 </p>
 </div>
 

@@ -24,7 +24,7 @@ This chapter introduces the fundamental electrical quantities that every circuit
 </details>
 
 !!! mascot-welcome "Welcome from Sparky"
-    <img src="../../../img/mascots/welcome.png" class="mascot-admonition-img" alt="Sparky waving welcome">
+    ![Sparky waving welcome](../../img/mascots/welcome.png){ .mascot-admonition-img }
     Hi, I'm Sparky! I'll pop up through the book to introduce ideas, flag the mistakes that trip students up, and cheer you on when you reach a milestone. Chapter 1 gives you the vocabulary every engineer uses — charge, current, voltage, resistance, and power — so everything after this can build on it.
 
 ## 1.1 Electric Charge: Where It All Begins
@@ -77,7 +77,7 @@ Here's a fun fact that trips up a lot of students: in most circuits, the actual 
 #### Diagram: Water Flow Analogy for Electric Current
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/water-flow-analogy/main.html" width="100%" height="450px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/water-flow-analogy/main.html" width="100%" height="450px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 <details markdown="1">
@@ -178,7 +178,7 @@ All three forms give the same result — choose based on what you know. Use \(P 
 #### Diagram: Power Triangle Visualization
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/power-triangle/main.html" width="100%" height="400px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/power-triangle/main.html" width="100%" height="400px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ### A Note on Energy Units
@@ -221,7 +221,7 @@ The unit of resistance is the **ohm** (Ω), represented by the Greek letter omeg
 | Rubber | ~10¹³ Ω·m | Insulator |
 
 !!! mascot-tip "Not Everything Obeys Ohm's Law"
-    <img src="../../../img/mascots/tip.png" class="mascot-admonition-img" alt="Sparky giving a tip">
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
     Ohm's Law applies to *ohmic* (linear) materials where resistance is constant regardless of voltage or current. Many real devices — like diodes, transistors, and even light bulbs — are *non-ohmic*, meaning their resistance changes with operating conditions. We'll explore these in later chapters.
 
 ---
@@ -259,7 +259,7 @@ The key insight is that ground doesn't necessarily mean "connected to the physic
 #### Diagram: Ground Symbol Reference
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/ground-symbols/main.html" width="100%" height="350px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/ground-symbols/main.html" width="100%" height="350px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ---
@@ -282,7 +282,7 @@ Just as musicians read sheet music, electrical engineers read **circuit schemati
 #### Diagram: Interactive Circuit Symbol Flashcards
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/circuit-symbol-flashcards/main.html" width="100%" height="482px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/circuit-symbol-flashcards/main.html" width="100%" height="482px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ---
@@ -308,7 +308,7 @@ Consider a simple circuit with a battery and two resistors:
 #### Diagram: Node and Branch Identification Trainer
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/node-branch-trainer/main.html" width="100%" height="500px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/node-branch-trainer/main.html" width="100%" height="500px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ---
@@ -370,7 +370,7 @@ Always calculate the actual power dissipation in a resistor and verify it is wel
 #### Diagram: Power Dissipation Calculator
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/power-dissipation-calc/main.html" width="100%" height="400px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/power-dissipation-calc/main.html" width="100%" height="400px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ---
@@ -409,7 +409,7 @@ Before accepting any numerical answer, verify the units. Write out the units at 
 ---
 
 !!! mascot-encouraging "You're Closer Than You Think"
-    <img src="../../../img/mascots/encouraging.png" class="mascot-admonition-img" alt="Sparky encouraging">
+    ![Sparky encouraging](../../img/mascots/encouraging.png){ .mascot-admonition-img }
     If all of those equations feel like a lot at once, don't worry — the next section puts every piece together in one small worked example. You already know more than you think; we're just going to use it.
 
 ## 1.13 Putting It All Together: A Worked Example
@@ -441,7 +441,7 @@ A standard 1/4W (250mW) resistor can easily handle this power level.
 ---
 
 !!! mascot-celebration "You Made It Through Chapter 1"
-    <img src="../../../img/mascots/celebration.png" class="mascot-admonition-img" alt="Sparky celebrating">
+    ![Sparky celebrating](../../img/mascots/celebration.png){ .mascot-admonition-img }
     That's a real milestone — you now speak the language of circuits. Every chapter from here uses the same five quantities you just met: charge, current, voltage, resistance, and power. When you see them again in Chapter 2, they'll already feel like old friends.
 
 ## Chapter Summary

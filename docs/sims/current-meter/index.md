@@ -7,7 +7,7 @@
 You can include this MicroSim in your course by pasting the following HTML directly into your web page.
 
 ```html
-<iframe src="https://dmccreary.github.io/signal-processing/sims/SIM_NAME/main.html" height="480px" scrolling="no"
+<iframe src="https://dmccreary.github.io/circuits/sims/current-meter/main.html" height="480px" scrolling="no"
   style="overflow: hidden;"></iframe>
 ```
 

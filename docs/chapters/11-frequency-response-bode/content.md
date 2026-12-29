@@ -129,7 +129,7 @@ Sign conventions:
 #### Diagram: Filter Frequency Response
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/filter-frequency-response/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/filter-frequency-response/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 11.4 Bode Plots
@@ -509,7 +509,7 @@ Frequency response analysis is one of the most powerful and widely applied tools
 <div style="background: #E8F5E9; border: 2px solid #A5D6A7; border-radius: 12px; padding: 18px 24px; margin: 2rem 0; box-shadow: 0 2px 8px rgba(76,175,80,0.08);">
 <p style="margin:0;color:#2E7D32;font-weight:600;font-size:1.02rem;">
 &#9989; Ready to test your knowledge?
-<a href="../quiz/" style="color:#1565C0;font-weight:700;margin-left:0.5rem;">Go to Chapter 11 Quiz &rarr;</a>
+<a href="/circuits/chapters/11-frequency-response-bode/quiz/" style="color:#1565C0;font-weight:700;margin-left:0.5rem;">Go to Chapter 11 Quiz &rarr;</a>
 </p>
 </div>
 

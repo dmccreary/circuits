@@ -235,7 +235,7 @@ The inverting input node sits at exactly 0 V without being connected directly to
 #### Diagram: Op-Amp Golden Rules
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/opamp-golden-rules/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/opamp-golden-rules/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 13.6 Inverting Amplifier
@@ -379,7 +379,7 @@ The gain is exactly 1 — the output follows the input. But why use a circuit th
 #### Diagram: Op-Amp Configurations
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/opamp-configurations/main.html" width="100%" height="420px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/opamp-configurations/main.html" width="100%" height="420px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 13.9 Arithmetic Circuits
@@ -691,7 +691,7 @@ Operational amplifiers are the foundation of analog circuit design. Here is a co
 <div style="background: #E8F5E9; border: 2px solid #A5D6A7; border-radius: 12px; padding: 18px 24px; margin: 2rem 0; box-shadow: 0 2px 8px rgba(76,175,80,0.08);">
 <p style="margin:0;color:#2E7D32;font-weight:600;font-size:1.02rem;">
 &#127891; Test your understanding:
-<a href="../quiz/" style="color:#1565C0;font-weight:700;margin-left:0.5rem;">Proceed to Chapter 13 Quiz &rarr;</a>
+<a href="/circuits/chapters/13-operational-amplifiers/quiz/" style="color:#1565C0;font-weight:700;margin-left:0.5rem;">Proceed to Chapter 13 Quiz &rarr;</a>
 </p>
 </div>
 

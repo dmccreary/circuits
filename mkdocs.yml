@@ -226,7 +226,7 @@ nav:
       - Introduction: prompts/knowledge-graph/index.md
       - Three Educational Graphs: prompts/knowledge-graph/three-graphs.md
       - Concept Enumeration: prompts/knowledge-graph/concept-enumeration.md
-      - Concept Dependency Graph: prompts//knowledge-graph/concept-dependency-graph.md
+      - Concept Dependency Graph: prompts/knowledge-graph/concept-dependency-graph.md
       - Concept Taxonomy: prompts/knowledge-graph/concept-taxonomy.md
       - Adding Categories to Concepts: prompts/knowledge-graph/add-categories-to-concepts.md
       - Dependency Graph Application: prompts/knowledge-graph/graph/index.md
@@ -365,7 +365,7 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js
 
-copyright: Copyright &copy; 2024, 2025, 2026 Dan McCreary. Licensed under <a href="license/">CC BY-NC-SA 4.0</a> for non-commercial use.
+copyright: Copyright &copy; 2024, 2025, 2026 Dan McCreary. Licensed under <a href="/circuits/license/">CC BY-NC-SA 4.0</a> for non-commercial use.
 
 extra:
   generator: false

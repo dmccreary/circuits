@@ -179,7 +179,7 @@ Harmonics with \(n = 1, 3, 5, \ldots\) are called <strong>odd harmonics</strong>
 #### Diagram: Harmonic Explorer
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/harmonic-explorer/main.html" width="100%" height="260px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/harmonic-explorer/main.html" width="100%" height="260px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 14.4 Spectrum Representation
@@ -224,7 +224,7 @@ This means you can calculate total power either from the waveform directly or fr
 #### Diagram: Time to Frequency Domain
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/time-to-frequency/main.html" width="100%" height="320px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/time-to-frequency/main.html" width="100%" height="320px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 14.5 Waveform Symmetry
@@ -433,7 +433,7 @@ Because a low-pass filter attenuates high-frequency harmonics, it smooths sharp 
 #### Diagram: Signal Distortion Types
 
 <div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
-<iframe src="../../../sims/distortion-types/main.html" width="100%" height="260px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/distortion-types/main.html" width="100%" height="260px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ### Power Systems — Harmonic Pollution

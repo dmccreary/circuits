@@ -18,37 +18,37 @@ Note that the images below have a dashed blue border so you can clearly see the 
 ## Admonition Tests
 
 !!! mascot-welcome "Sparky's Welcome"
-    <img src="../../img/mascots/welcome.png" class="mascot-admonition-img" alt="Sparky welcoming">
+    ![Sparky welcoming](../img/mascots/welcome.png){ .mascot-admonition-img }
     Welcome to the Circuits course! I'm Sparky, your guide through the fascinating
     world of electronic circuits. Buckle up — we're about to discover how electrons
     flow, how components behave, and how to build real-world circuits!
 
 !!! mascot-thinking "Sparky Thinking"
-    <img src="../../img/mascots/thinking.png" class="mascot-admonition-img" alt="Sparky thinking">
+    ![Sparky thinking](../img/mascots/thinking.png){ .mascot-admonition-img }
     See that voltage drop across the resistor? Ohm's Law isn't just a formula —
     it's describing something *real* happening to those electrons right now.
 
 !!! mascot-tip "Sparky's Tip"
-    <img src="../../img/mascots/tip.png" class="mascot-admonition-img" alt="Sparky giving a tip">
+    ![Sparky giving a tip](../img/mascots/tip.png){ .mascot-admonition-img }
     When analyzing a circuit, always start by identifying the ground reference.
     Everything else is measured relative to that point. Pick it wisely and the
     math gets a lot cleaner.
 
 !!! mascot-warning "Sparky's Warning"
-    <img src="../../img/mascots/warning.png" class="mascot-admonition-img" alt="Sparky warning">
+    ![Sparky warning](../img/mascots/warning.png){ .mascot-admonition-img }
     Don't confuse voltage and current! Voltage is the *pressure* pushing
     electrons through a wire. Current is the *flow* of those electrons.
     You need both to understand power — and to avoid frying your components!
 
 !!! mascot-encouraging "Sparky's Encouragement"
-    <img src="../../img/mascots/encouraging.png" class="mascot-admonition-img" alt="Sparky encouraging">
+    ![Sparky encouraging](../img/mascots/encouraging.png){ .mascot-admonition-img }
     Circuit analysis can feel overwhelming at first — so many symbols, so many
     equations. Don't worry! Every expert engineer started exactly where you are.
     Keep working through the examples, one node and one loop at a time, and it
     will start to click.
 
 !!! mascot-celebration "Sparky Celebrates"
-    <img src="../../img/mascots/celebration.png" class="mascot-admonition-img" alt="Sparky celebrating">
+    ![Sparky celebrating](../img/mascots/celebration.png){ .mascot-admonition-img }
     You did it! You just solved your first circuit using Kirchhoff's Laws.
     That's a huge milestone — the same techniques you used here scale up to
     analyze everything from smartphone chargers to spacecraft power systems.
