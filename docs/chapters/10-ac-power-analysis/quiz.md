@@ -191,15 +191,15 @@ c) Find the new line current after correction.
 ??? success "Solution"
     **a) Required \(Q_C\):**
 
-    Target: \(\theta_2 = \cos^{-1}(0.95) = 18.19°\), \(\tan\theta_2 = 0.329\)
+    Target: \(\theta_2 = \cos^{-1}(0.95) = 18.19°\), \(\tan\theta_2 = 0.3287\)
 
-    \(Q_{new} = P\tan\theta_2 = 480 \times 0.329 = 157.9\) VAR
+    \(Q_{new} = P\tan\theta_2 = 480 \times 0.3287 = 157.8\) VAR
 
-    \(Q_C = Q_{old} - Q_{new} = 720 - 157.9 = 562.1\) VAR (capacitor must supply this)
+    \(Q_C = Q_{old} - Q_{new} = 720 - 157.8 = 562.2\) VAR (capacitor must supply this)
 
     **b) Capacitance:**
 
-    \(C = Q_C/(\omega V^2) = 562.1/(2\pi \times 60 \times 240^2) = 562.1/271{,}433 \approx 2.07\) μF
+    \(C = Q_C/(\omega V^2) = 562.2/(2\pi \times 60 \times 240^2) = 562.2/21{,}714{,}688 \approx 25.9\) μF
 
     **c) New line current:**
 
@@ -230,7 +230,7 @@ c) What is the efficiency?
 
     Or: \(P_{max} = |V_s|^2/(4R_s) = 100/(4 \times 3) = 8.33\) W ✓
 
-    **c)** \(P_{source} = I^2 \times R_s = (1.667)^2 \times 3 = 8.33\) W (same as load)
+    **c)** Power lost in the source resistance: \(P_{R_s} = I^2 \times R_s = (1.667)^2 \times 3 = 8.33\) W (same as load)
 
     Efficiency = \(8.33/(8.33 + 8.33) = 50\%\)
 

@@ -8,7 +8,7 @@ Use [Chapter 1](../docs/chapters/01-electric-charge-basic-quantities/index.md) a
 - [ ] Replace the two introductory overviews and long summary with a two-sentence hook and concrete learning goals inside `<div data-tts-summary="true" markdown>`. Leave blank lines around the Markdown inside the div. Close the div before the compact prerequisites line and its course-description link. Chapter 1 asks why two resistors heat differently and gives three learning goals.
 - [ ] Keep the annotated references link near the end. Move the complete concept impact table into a closed `<details markdown>` with a descriptive summary and count. Chapter 1 has 15 rows. The audio controls follow this section.
 - [ ] In [mkdocs.yml](../mkdocs.yml), keep `navigation.indexes` and put the bare chapter `index.md` path first under the chapter title. Remove the separate Overview and Content entries. Keep Problems, Quiz and Annotated References. Check the chapter list and next-page navigation.
-- [ ] After moving the lesson, replace the former `content.md` route with a [content/index.html redirect](../docs/chapters/01-electric-charge-basic-quantities/content/index.html). Adapt the title and preserve both query strings and fragments. Keep the HTML fallback. Avoid two sources generating the same URL.
+- [ ] After moving the lesson, delete `content.md`. Do not add a `content/index.html` redirect: the author had all `content/` folders removed in December 2026, including those in Chapters 1 and 2.
 - [ ] Update internal links to the final page and rendered heading IDs. Check relative images and MicroSim paths at the new depth. Chapter 1 keeps unnumbered anchors for Electrical Ground and Circuit Schematic Symbols alongside the numbered headings for old incoming links. The eight repaired links in [faq-general.md](../docs/faq-general.md) still point to the separate lessons in Chapters 5, 10, 12, 13 and 15. Update those links as each lesson moves.
 
 ## Shared changes to verify during migration
@@ -40,3 +40,7 @@ The strict build passed. Rendered checks found 77 chapter callouts including 17 
 The lesson moved to the chapter root with a `content/index.html` redirect. The long overview became a hook and three goals, the recap became a list, the key equations use `equation-reference`, long calculations are aligned, and the self-check now has explained answers. The 18 concept scores are unchanged. No welcome, encouragement or celebration callouts were added.
 
 Chapter 2 simulation frames now match each drawing's height. The voltage divider was blank because it called `map()` before `setup()`; that is fixed, and its canvas was made taller so its buttons show. The ten canvases now scale to their frames (CSS on the canvas, `aspect-ratio` on the iframes). The potentiometer controls moved into their panel and overlapping labels there and in the resistor structure were separated. Still open: at 375px the scaled text and touch targets are very small; a stacked phone layout would need each simulation redrawn.
+
+## Chapters 3–16 migration
+
+All 16 chapters now have the direct lesson layout, expanded toward the concept depth targets. MicroSims were left for a later pass. All chapter `content/` redirect folders were removed, so old Content URLs return "not found".

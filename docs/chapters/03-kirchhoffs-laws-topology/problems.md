@@ -32,7 +32,9 @@ At a node in a circuit, five branch currents are present:
     **(b)** Substituting known values:
 
     \[6 + 2 + 1 = 5 + I_4\]
+
     \[9 = 5 + I_4\]
+
     \[I_4 = 4 \text{ A (leaving the node)}\]
 
     **(c)** Verification (entering positive, leaving negative):
@@ -44,7 +46,7 @@ At a node in a circuit, five branch currents are present:
 ### Problem 2 — KVL in a Multi-Source Loop
 
 A single loop circuit contains the following elements in series (traversed clockwise):
-- 18 V voltage source (+ terminal encountered first → rise)
+- 18 V voltage source (− terminal encountered first → rise)
 - \(R_1 = 3\) Ω
 - 6 V voltage source (− terminal encountered first → rise)
 - \(R_2 = 6\) Ω
@@ -65,6 +67,7 @@ A single loop circuit contains the following elements in series (traversed clock
     **(b)** Solving for \(I\):
 
     \[24 - 9I = 0\]
+
     \[I = \frac{24}{9} = 2.67 \text{ A}\]
 
     **(c)** Voltage across \(R_2\):
@@ -101,8 +104,11 @@ A circuit has three nodes: ground (reference), Node 1, and Node 2. Component con
     **(c)** Multiply through by 12 (LCD):
 
     \[2(V_2 - 12) + 3V_2 + V_2 = 0\]
+
     \[2V_2 - 24 + 3V_2 + V_2 = 0\]
+
     \[6V_2 = 24\]
+
     \[V_2 = 4 \text{ V}\]
 
     **(d)** Current through \(R_1\) (from Node 1 to Node 2):
@@ -131,13 +137,17 @@ Let \(I_1\) be the clockwise mesh current in Mesh 1, and \(I_2\) be the clockwis
     **(a)** Mesh 1 KVL (clockwise, drops negative):
 
     \[10 - I_1(R_2) - (I_1 - I_2)(R_1) = 0\]
+
     \[10 - 3I_1 - 2(I_1 - I_2) = 0\]
+
     \[10 - 5I_1 + 2I_2 = 0 \quad \text{...(1)}\]
 
     **(b)** Mesh 2 KVL (no source, drops only):
 
     \[-(I_2 - I_1)(R_1) - I_2(R_3) = 0\]
+
     \[-2(I_2 - I_1) - 4I_2 = 0\]
+
     \[2I_1 - 6I_2 = 0 \quad \text{...(2)}\]
 
     **(c)** From equation (2): \(I_1 = 3I_2\)
@@ -145,8 +155,11 @@ Let \(I_1\) be the clockwise mesh current in Mesh 1, and \(I_2\) be the clockwis
     Substitute into equation (1):
 
     \[10 - 5(3I_2) + 2I_2 = 0\]
+
     \[10 - 13I_2 = 0\]
+
     \[I_2 = \frac{10}{13} \approx 0.769 \text{ A}\]
+
     \[I_1 = 3I_2 = \frac{30}{13} \approx 2.31 \text{ A}\]
 
     **(d)** The current through \(R_1\) is the difference of the two mesh currents (Mesh 1 flows down through \(R_1\), Mesh 2 flows up):
@@ -161,7 +174,7 @@ Three resistors are connected in a delta configuration: \(R_{ab} = 30\) Ω, \(R_
 
 **(a)** Convert to an equivalent wye configuration. Find \(R_a\), \(R_b\), and \(R_c\).
 
-**(b)** Verify that the sum \(R_a + R_b + R_c\) is less than the smallest delta resistor (a quick sanity check for the conversion).
+**(b)** Verify the conversion by comparing the resistance between terminals \(a\) and \(b\) in both networks, with terminal \(c\) left open.
 
 ??? success "Solution"
     **(a)** Delta-to-wye conversion formulas. Let the sum of delta resistors be:
@@ -174,10 +187,14 @@ Three resistors are connected in a delta configuration: \(R_{ab} = 30\) Ω, \(R_
 
     \[R_c = \frac{R_{bc} \cdot R_{ca}}{\Sigma R_\Delta} = \frac{60 \times 90}{180} = \frac{5400}{180} = 30 \text{ Ω}\]
 
-    **(b)** Sanity check:
+    **(b)** In the delta, \(R_{ab}\) is in parallel with the series pair \(R_{bc} + R_{ca}\):
 
-    \[R_a + R_b + R_c = 15 + 10 + 30 = 55 \text{ Ω}\]
+    \[R_{ab} \parallel (R_{bc} + R_{ca}) = \frac{30 \times 150}{180} = 25 \text{ Ω}\]
 
-    The smallest delta resistor is 30 Ω, and 55 Ω > 30 Ω, so this particular check doesn't apply here. However, each individual wye resistor (15, 10, 30 Ω) is smaller than at least two of the delta resistors — which is the correct expectation for a delta-to-wye conversion.
+    In the wye, the path from \(a\) to \(b\) is \(R_a\) and \(R_b\) in series:
+
+    \[R_a + R_b = 15 + 10 = 25 \text{ Ω}\]
+
+    The two networks match, so the conversion is correct.
 
 </div>

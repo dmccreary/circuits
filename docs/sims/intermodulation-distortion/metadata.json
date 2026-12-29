@@ -1,0 +1,38 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "Intermodulation Distortion Lab",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Frequency Analysis"
+      ],
+      "description": "Two tones pass through an amplifier with quadratic and cubic terms while an FFT reveals the harmonics and intermodulation products.",
+      "date": "2026-12-29",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/intermodulation-distortion/",
+      "language": "en",
+      "relation": [
+        "https://dmccreary.github.io/signal-processing/sims/fft-2-osc/"
+      ],
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Predict the frequencies of the second- and third-order intermodulation products of two tones, and identify which amplifier term creates each one."
+      ]
+    }
+  }
+}

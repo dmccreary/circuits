@@ -105,13 +105,19 @@ An op-amp has GBW = 10 MHz and slew rate SR = 5 V/μs. It is configured as an in
 ??? success "Solution"
     **(a)** Bandwidth:
 
-    \[\text{BW} = \frac{\text{GBW}}{|A_{CL}|} = \frac{10\text{ MHz}}{20} = 500\text{ kHz}\]
+    For an inverting amplifier, bandwidth depends on the noise gain \(1 + R_f/R_1 = 21\):
+
+    \[\text{BW} = \frac{\text{GBW}}{1 + R_f/R_1} = \frac{10\text{ MHz}}{21} = 476\text{ kHz}\]
 
     **(b)** The output must slew at rate \(dV/dt|_{max} = \omega V_m = 2\pi f \times V_m\). Maximum frequency before slew limiting:
 
     \[f_{max} = \frac{\text{SR}}{2\pi V_m} = \frac{5 \times 10^6}{2\pi \times 2} = \frac{5\times10^6}{12.57} = 397.9\text{ kHz}\]
 
-    **(c)** The output signal would be \(v_{out} = -20 \times 0.1\sin(\cdots) = -2\sin(2\pi \times 500{,}000 t)\). Required slew rate: \(2\pi \times 500{,}000 \times 2 = 6.28\text{ MV/s} = 6.28\text{ V/μs}\). This **exceeds** the SR of 5 V/μs, so slew-rate distortion will occur. The output will be a triangular wave rather than a sinusoid.
+    **(c)** The input is at 500 kHz, just above the 476 kHz bandwidth, so the gain magnitude has dropped:
+
+    \[|A| = \frac{20}{\sqrt{1 + (500/476)^2}} = 13.8\]
+
+    The output peak is about \(13.8 \times 0.1 = 1.38\text{ V}\), and the required slew rate is \(2\pi \times 500{,}000 \times 1.38 = 4.33\text{ V/μs}\). This is **below** the 5 V/μs limit, so slew-rate limiting does not occur, although the margin is small. The output is a sine wave, reduced in amplitude and shifted in phase by the finite bandwidth.
 
 ---
 
@@ -126,7 +132,7 @@ A difference amplifier has four equal resistors: \(R_1 = R_2 = R_3 = R_4 = 10\te
 **(c)** If the resistors are not perfectly matched — say \(R_4 = 10.1\text{ kΩ}\) while all others remain 10 kΩ — what output error appears for a pure common-mode signal of 5 V?
 
 ??? success "Solution"
-    **(a)** With matched resistors (\(R_1 = R_2 = R_3 = R_4 = R\)):
+    **(a)** Here \(V_1\) drives the inverting input through \(R_1\), with feedback \(R_2 = R_f\). \(V_2\) drives the non-inverting input through \(R_3\), with \(R_4\) to ground. With matched resistors (\(R_1 = R_2 = R_3 = R_4 = R\)):
 
     \[V_{out} = \frac{R_f}{R_1}(V_2 - V_1)\]
 
@@ -140,8 +146,13 @@ A difference amplifier has four equal resistors: \(R_1 = R_2 = R_3 = R_4 = 10\te
 
     **(c)** With \(R_4 = 10.1\text{ kΩ}\), the non-inverting path gain becomes \(R_4/(R_3+R_4) = 10.1/20.1 = 0.5025\) instead of ideal 0.5. For \(V_1 = V_2 = 5\text{ V}\) (pure common mode):
 
-    \[V_{out,error} \approx 5 \times \frac{\Delta R_4}{R} = 5 \times \frac{0.1}{10} = 50\text{ mV}\]
+    \[
+    \begin{aligned}
+    V_{out,error} &= \left(1 + \frac{R_2}{R_1}\right) V_2 \frac{R_4}{R_3+R_4} - \frac{R_2}{R_1} V_1 \\
+    &= 2 \times 5 \times 0.5025 - 5 = 0.025\text{ V} = 25\text{ mV}
+    \end{aligned}
+    \]
 
-    A 1% resistor mismatch causes 50 mV error — illustrating why instrumentation amplifiers use precision matched resistors or IC implementations.
+    A 1% mismatch in one resistor causes a 25 mV error, which is why instrumentation amplifiers use precisely matched resistors.
 
 </div>

@@ -56,6 +56,7 @@ A motor draws 15 A (RMS) from a 120 V (RMS), 60 Hz source. The motor dissipates 
     **(a)** Apparent power and power factor:
 
     \[S = V_{rms} I_{rms} = 120 \times 15 = 1{,}800\text{ VA}\]
+
     \[PF = \frac{P}{S} = \frac{1{,}200}{1{,}800} = 0.667 = 66.7\%\]
 
     **(b)** Reactive power:
@@ -64,7 +65,7 @@ A motor draws 15 A (RMS) from a 120 V (RMS), 60 Hz source. The motor dissipates 
 
     **(c)** Phase angle: \(\theta = \arccos(0.667) = 48.2°\) (lagging — motor is inductive)
 
-    **(d)** Impedance: \(|Z| = V_{rms}/I_{rms} = 120/15 = 8\ \Omega\). Polar: \(8\angle 48.2°\ \Omega\). Rectangular: \(8\cos(48.2°) + j8\sin(48.2°) = 5.33 + j5.97\ \Omega\).
+    **(d)** Impedance: \(|Z| = V_{rms}/I_{rms} = 120/15 = 8\ \Omega\). Polar: \(8\angle 48.2°\ \Omega\). Rectangular: \(8\cos(48.2°) + j8\sin(48.2°) = 5.33 + j5.96\ \Omega\).
 
 ---
 
@@ -84,18 +85,22 @@ An industrial load connected to 480 V (RMS), 60 Hz draws 50 A (RMS) at a power f
     **(a)** Before correction:
 
     \[S = 480 \times 50 = 24{,}000\text{ VA} = 24\text{ kVA}\]
+
     \[P = S \times PF = 24{,}000 \times 0.75 = 18{,}000\text{ W} = 18\text{ kW}\]
+
     \[Q_L = \sqrt{S^2 - P^2} = \sqrt{24000^2 - 18000^2} = \sqrt{576{,}000{,}000 - 324{,}000{,}000} = \sqrt{252{,}000{,}000} = 15{,}875\text{ VAR}\]
 
     **(b)** Required new Q after correction to PF = 0.95:
 
     \[\theta_{new} = \arccos(0.95) = 18.19°\]
+
     \[Q_{new} = P\tan\theta_{new} = 18{,}000 \times \tan(18.19°) = 18{,}000 \times 0.3287 = 5{,}917\text{ VAR}\]
+
     \[Q_C = Q_L - Q_{new} = 15{,}875 - 5{,}917 = 9{,}958\text{ VAR (capacitive)}\]
 
     **(c)** Capacitor reactive power formula \(Q_C = V_{rms}^2/X_C = V_{rms}^2 \omega C\):
 
-    \[C = \frac{Q_C}{V_{rms}^2 \omega} = \frac{9{,}958}{480^2 \times 2\pi\times60} = \frac{9{,}958}{230{,}400 \times 376.99} = \frac{9{,}958}{86{,}860{,}416} = 114.6\text{ μF}\]
+    \[C = \frac{Q_C}{V_{rms}^2 \omega} = \frac{9{,}958}{480^2 \times 2\pi\times60} = \frac{9{,}958}{230{,}400 \times 376.99} = \frac{9{,}958}{86{,}858{,}496} = 114.6\text{ μF}\]
 
     **(d)** New apparent power: \(S_{new} = P/PF_{new} = 18{,}000/0.95 = 18{,}947\text{ VA}\). New line current: \(I_{new} = S_{new}/V = 18{,}947/480 = 39.5\text{ A}\). Reduced from 50 A — a 21% decrease in line current.
 
@@ -126,7 +131,9 @@ A load has impedance \(\mathbf{Z} = 6 + j8\ \Omega\) and carries a current of \(
 
     **(d)** Verify: \(\mathbf{I}^* = 5\angle +30°\)
 
-    \[\mathbf{S} = \mathbf{V}\mathbf{I}^* = 50\angle 23.13° \times 5\angle 30° = 250\angle 53.13° = 250(\cos53.13° + j\sin53.13°) = 150 + j200\text{ VA}\] ✓
+    \[\mathbf{S} = \mathbf{V}\mathbf{I}^* = 50\angle 23.13° \times 5\angle 30° = 250\angle 53.13° = 250(\cos53.13° + j\sin53.13°) = 150 + j200\text{ VA}\]
+
+    ✓ Verified.
 
 ---
 
@@ -149,6 +156,6 @@ A source has Thevenin equivalent \(V_{Th} = 100\angle 0°\text{ V}\) and \(Z_{Th
 
     \[P_{max} = \frac{|V_{Th}|^2}{4 R_{Th}} = \frac{100^2}{4 \times 10} = \frac{10{,}000}{40} = 250\text{ W}\]
 
-    **(c)** Total power from source: \(P_{total} = I_{rms}^2 \times 2R_{Th}\), where \(I_{rms} = 100/(2\times10\sqrt{2}) = 3.536\text{ A}\). Efficiency = \(P_L/P_{source} = 250/500 = 50\%\). At maximum power transfer, efficiency is always exactly 50%.
+    **(c)** Total power from source: \(P_{total} = I_{rms}^2 \times 2R_{Th}\), where \(I_{rms} = 100/(2\times10) = 5\text{ A}\) (\(V_{Th}\) is an RMS phasor), so \(P_{total} = 5^2 \times 20 = 500\text{ W}\). Efficiency = \(P_L/P_{source} = 250/500 = 50\%\). At maximum power transfer, efficiency is always exactly 50%.
 
 </div>

@@ -25,6 +25,7 @@ A 12 V DC source is connected to a series RC circuit with R = 22 kΩ and C = 47 
     **(a)** The time constant of an RC circuit is simply \(\tau = RC\). Multiply your values carefully, keeping track of units (kΩ × μF = ms).
 
     **(b)** For a capacitor charging from 0 to a final value \(V_\infty\), the universal step-response formula gives:
+
     \[V_C(t) = V_\infty\left(1 - e^{-t/\tau}\right)\]
 
     **(c)** Set \(V_C(t) = 10\) V, substitute your expression, then solve for t by taking the natural logarithm of both sides. Remember \(\ln(e^x) = x\).
@@ -45,6 +46,7 @@ An RL circuit has L = 50 mH and R = 200 Ω. The inductor carries an initial curr
     **(a)** For an RL circuit, \(\tau = L/R\). Check units: mH/Ω = ms.
 
     **(b)** With no driving source (natural response only), the inductor current decays exponentially from its initial value:
+
     \[i_L(t) = i_L(0)\,e^{-t/\tau}\]
 
     **(c)** Set \(i_L(t) = 5\) mA and solve. You will need to take \(\ln\) of both sides. Think about the ratio \(5/80\) before computing.
@@ -74,9 +76,9 @@ In an RC circuit, R = 10 kΩ and C = 1 μF. At t = 0, a 20 V step is applied. Th
 
 ## Problem 4 — Finding Initial and Final Conditions
 
-The circuit below is at DC steady state before t = 0. At t = 0, a switch opens, disconnecting a 5 kΩ parallel resistor.
+A source \(V_s\) connects through \(R_1\) to node A. A capacitor \(C\) connects node A to ground, and \(R_2\) also connects node A to ground through a closed switch. The circuit is at DC steady state before t = 0. At t = 0, the switch opens, disconnecting \(R_2\).
 
-Given: \(V_s = 15\) V, \(R_1 = 3\) k Ω, \(R_2 = 5\) kΩ (switched out at t=0), \(C = 10\) μF.
+Given: \(V_s = 15\) V, \(R_1 = 3\) kΩ, \(R_2 = 5\) kΩ (switched out at t=0), \(C = 10\) μF.
 
 **(a)** Find \(V_C(0^-)\) (before switching).
 
@@ -87,7 +89,7 @@ Given: \(V_s = 15\) V, \(R_1 = 3\) k Ω, \(R_2 = 5\) kΩ (switched out at t=0), 
 ??? tip "Hint"
     **(a)** In DC steady state, the capacitor is an open circuit. Use a voltage divider with \(R_1\) and \(R_2\) (both present) to find \(V_C(0^-)\).
 
-    **(b)** After the switch opens, \(R_2\) is removed. Now find the new DC steady state — again treat the capacitor as open and redo the voltage divider with only \(R_1\) remaining.
+    **(b)** After the switch opens, \(R_2\) is removed. Now find the new DC steady state — again treat the capacitor as open. With \(R_2\) gone, no current flows through \(R_1\), so think about how much voltage \(R_1\) can drop.
 
     **(c)** The Thévenin resistance seen by the capacitor after switching is just \(R_1\) (since \(R_2\) is disconnected). Use \(\tau = R_{th} \cdot C\).
 

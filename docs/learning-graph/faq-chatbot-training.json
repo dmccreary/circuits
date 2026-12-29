@@ -169,7 +169,7 @@
       "difficulty": "easy",
       "concepts": ["Series Circuits", "Parallel Circuits"],
       "keywords": ["series", "parallel", "configuration", "current", "voltage"],
-      "source_links": ["docs/chapters/02-ohms-law-basic-configurations/index.md#series-circuits"],
+      "source_links": ["docs/chapters/02-ohms-law-basic-configurations/index.md"],
       "has_example": false,
       "word_count": 53
     },
@@ -260,7 +260,7 @@
       "difficulty": "medium",
       "concepts": ["Power Factor", "Real Power", "Apparent Power", "Reactive Power"],
       "keywords": ["power factor", "real power", "apparent", "reactive", "cos"],
-      "source_links": ["docs/chapters/10-ac-power-analysis/index.md#power-factor"],
+      "source_links": ["docs/chapters/10-ac-power-analysis/index.md"],
       "has_example": false,
       "word_count": 56
     },
@@ -286,7 +286,7 @@
       "difficulty": "medium",
       "concepts": ["Transfer Function", "Frequency Response", "Gain"],
       "keywords": ["transfer function", "frequency response", "gain", "phase"],
-      "source_links": ["docs/chapters/11-frequency-response-bode/index.md#transfer-functions"],
+      "source_links": ["docs/chapters/11-frequency-response-bode/index.md"],
       "has_example": false,
       "word_count": 52
     },
@@ -312,7 +312,7 @@
       "difficulty": "medium",
       "concepts": ["THD", "Harmonic Distortion", "Audio Amplifier"],
       "keywords": ["THD", "distortion", "harmonic", "audio", "amplifier"],
-      "source_links": ["docs/chapters/15-audio-applications/index.md#thd"],
+      "source_links": ["docs/chapters/15-audio-applications/index.md"],
       "has_example": false,
       "word_count": 51
     },
@@ -338,7 +338,7 @@
       "difficulty": "hard",
       "concepts": ["Damping Ratio", "Overdamped Response", "Underdamped Response", "Critically Damped Response"],
       "keywords": ["damping", "overdamped", "underdamped", "critically damped", "RLC"],
-      "source_links": ["docs/chapters/07-second-order-rlc-circuits/index.md#damping"],
+      "source_links": ["docs/chapters/07-second-order-rlc-circuits/index.md"],
       "has_example": false,
       "word_count": 50
     },
@@ -351,7 +351,7 @@
       "difficulty": "medium",
       "concepts": ["RMS Value", "Peak Value", "Power"],
       "keywords": ["RMS", "peak", "amplitude", "power", "voltage"],
-      "source_links": ["docs/chapters/08-ac-signals-sinusoidal/index.md#rms-values"],
+      "source_links": ["docs/chapters/08-ac-signals-sinusoidal/index.md"],
       "has_example": true,
       "word_count": 56
     },
@@ -364,7 +364,7 @@
       "difficulty": "medium",
       "concepts": ["Thevenin's Theorem", "Thevenin Equivalent", "Circuit Simplification"],
       "keywords": ["thevenin", "equivalent", "voltage source", "resistance", "simplify"],
-      "source_links": ["docs/chapters/04-dc-circuit-analysis/index.md#thevenins-theorem"],
+      "source_links": ["docs/chapters/04-dc-circuit-analysis/index.md"],
       "has_example": false,
       "word_count": 47
     },
@@ -481,7 +481,7 @@
       "difficulty": "medium",
       "concepts": ["Inverting Amplifier", "Voltage Gain", "Operational Amplifier"],
       "keywords": ["inverting", "amplifier", "gain", "op-amp", "formula"],
-      "source_links": ["docs/chapters/13-operational-amplifiers/index.md#inverting-amplifier"],
+      "source_links": ["docs/chapters/13-operational-amplifiers/index.md"],
       "has_example": true,
       "word_count": 54
     },
@@ -494,7 +494,7 @@
       "difficulty": "medium",
       "concepts": ["Non-Inverting Amplifier", "Voltage Gain", "Voltage Follower"],
       "keywords": ["non-inverting", "amplifier", "gain", "op-amp", "formula"],
-      "source_links": ["docs/chapters/13-operational-amplifiers/index.md#non-inverting-amplifier"],
+      "source_links": ["docs/chapters/13-operational-amplifiers/index.md"],
       "has_example": true,
       "word_count": 55
     },
@@ -507,7 +507,7 @@
       "difficulty": "easy",
       "concepts": ["Resistor Color Code", "Resistor", "Resistor Tolerance"],
       "keywords": ["resistor", "color code", "bands", "tolerance"],
-      "source_links": ["docs/chapters/05-passive-components/index.md#resistor-color-codes"],
+      "source_links": ["docs/chapters/05-passive-components/index.md"],
       "has_example": true,
       "word_count": 56
     },
@@ -533,7 +533,7 @@
       "difficulty": "hard",
       "concepts": ["Thermal Noise", "Noise Floor", "Signal-to-Noise Ratio"],
       "keywords": ["thermal", "noise", "johnson", "nyquist", "formula"],
-      "source_links": ["docs/chapters/15-audio-applications/index.md#thermal-noise"],
+      "source_links": ["docs/chapters/15-audio-applications/index.md"],
       "has_example": true,
       "word_count": 57
     },
@@ -559,7 +559,7 @@
       "difficulty": "medium",
       "concepts": ["Decibel", "Voltage Gain", "Power Gain"],
       "keywords": ["decibel", "dB", "logarithm", "ratio", "gain"],
-      "source_links": ["docs/chapters/11-frequency-response-bode/index.md#decibels"],
+      "source_links": ["docs/chapters/11-frequency-response-bode/index.md"],
       "has_example": true,
       "word_count": 48
     },
@@ -572,7 +572,7 @@
       "difficulty": "hard",
       "concepts": ["Bode Plot", "Transfer Function", "Corner Frequency"],
       "keywords": ["bode", "plot", "magnitude", "phase", "asymptote"],
-      "source_links": ["docs/chapters/11-frequency-response-bode/index.md#bode-plots"],
+      "source_links": ["docs/chapters/11-frequency-response-bode/index.md"],
       "has_example": false,
       "word_count": 61
     },
@@ -598,7 +598,7 @@
       "difficulty": "medium",
       "concepts": ["Loading Effect", "Voltage Divider", "Buffer Amplifier"],
       "keywords": ["voltage divider", "loading", "buffer", "parallel", "resistance"],
-      "source_links": ["docs/chapters/04-dc-circuit-analysis/index.md#loading-effects"],
+      "source_links": ["docs/chapters/04-dc-circuit-analysis/index.md"],
       "has_example": false,
       "word_count": 63
     },
@@ -611,7 +611,7 @@
       "difficulty": "medium",
       "concepts": ["Op-Amp Saturation", "Negative Feedback", "Common Mode Rejection"],
       "keywords": ["op-amp", "saturation", "rail", "feedback", "troubleshoot"],
-      "source_links": ["docs/chapters/13-operational-amplifiers/index.md#saturation"],
+      "source_links": ["docs/chapters/13-operational-amplifiers/index.md"],
       "has_example": false,
       "word_count": 68
     },
@@ -663,7 +663,7 @@
       "difficulty": "hard",
       "concepts": ["Oscillation", "Parasitic Inductance", "Ground Loops"],
       "keywords": ["oscillation", "parasitic", "bypass", "ground loop", "stability"],
-      "source_links": ["docs/chapters/13-operational-amplifiers/index.md#stability"],
+      "source_links": ["docs/chapters/13-operational-amplifiers/index.md"],
       "has_example": false,
       "word_count": 57
     },
@@ -689,7 +689,7 @@
       "difficulty": "medium",
       "concepts": ["Thermal Noise", "Noise Floor", "Signal-to-Noise Ratio"],
       "keywords": ["noise", "audio", "thermal", "ground loop", "EMI"],
-      "source_links": ["docs/chapters/15-audio-applications/index.md#noise"],
+      "source_links": ["docs/chapters/15-audio-applications/index.md"],
       "has_example": false,
       "word_count": 57
     },
@@ -741,7 +741,7 @@
       "difficulty": "medium",
       "concepts": ["Thevenin's Theorem", "Norton's Theorem", "Source Transformation"],
       "keywords": ["thevenin", "norton", "equivalent", "choose", "convert"],
-      "source_links": ["docs/chapters/04-dc-circuit-analysis/index.md#thevenin-and-norton"],
+      "source_links": ["docs/chapters/04-dc-circuit-analysis/index.md"],
       "has_example": false,
       "word_count": 44
     },
@@ -780,7 +780,7 @@
       "difficulty": "medium",
       "concepts": ["Thermal Noise", "Signal-to-Noise Ratio", "Audio Circuit Design"],
       "keywords": ["noise", "audio", "shielding", "grounding", "bypass"],
-      "source_links": ["docs/chapters/15-audio-applications/index.md#practical-design-considerations"],
+      "source_links": ["docs/chapters/15-audio-applications/index.md"],
       "has_example": false,
       "word_count": 67
     },
@@ -806,7 +806,7 @@
       "difficulty": "medium",
       "concepts": ["AC Coupling", "DC Coupling", "Oscilloscope"],
       "keywords": ["AC coupling", "DC coupling", "oscilloscope", "measurement"],
-      "source_links": ["docs/chapters/16-laboratory-techniques/index.md#ac-dc-coupling"],
+      "source_links": ["docs/chapters/16-laboratory-techniques/index.md"],
       "has_example": false,
       "word_count": 52
     },
@@ -819,7 +819,7 @@
       "difficulty": "hard",
       "concepts": ["Maximum Power Transfer", "Impedance Matching", "Load Resistance"],
       "keywords": ["maximum power", "impedance", "matching", "audio", "speaker"],
-      "source_links": ["docs/chapters/10-ac-power-analysis/index.md#maximum-power-transfer"],
+      "source_links": ["docs/chapters/10-ac-power-analysis/index.md"],
       "has_example": true,
       "word_count": 58
     },
@@ -832,7 +832,7 @@
       "difficulty": "hard",
       "concepts": ["Intermodulation Distortion", "Harmonic Distortion", "Audio Distortion"],
       "keywords": ["intermodulation", "IMD", "distortion", "harmonic", "frequencies"],
-      "source_links": ["docs/chapters/15-audio-applications/index.md#intermodulation-distortion"],
+      "source_links": ["docs/chapters/15-audio-applications/index.md"],
       "has_example": true,
       "word_count": 73
     },
@@ -845,7 +845,7 @@
       "difficulty": "hard",
       "concepts": ["Poles and Zeros", "Transfer Function", "Frequency Response"],
       "keywords": ["poles", "zeros", "frequency response", "stability", "s-plane"],
-      "source_links": ["docs/chapters/11-frequency-response-bode/index.md#poles-and-zeros"],
+      "source_links": ["docs/chapters/11-frequency-response-bode/index.md"],
       "has_example": false,
       "word_count": 51
     },
@@ -858,7 +858,7 @@
       "difficulty": "hard",
       "concepts": ["Gain-Bandwidth Product", "Op-Amp Bandwidth", "Open-Loop Gain"],
       "keywords": ["gain-bandwidth", "GBW", "op-amp", "bandwidth", "frequency"],
-      "source_links": ["docs/chapters/13-operational-amplifiers/index.md#gain-bandwidth-product"],
+      "source_links": ["docs/chapters/13-operational-amplifiers/index.md"],
       "has_example": true,
       "word_count": 57
     },
@@ -884,7 +884,7 @@
       "difficulty": "hard",
       "concepts": ["Power Amplifier", "Amplifier Classes", "Efficiency"],
       "keywords": ["class A", "class AB", "class D", "amplifier", "efficiency"],
-      "source_links": ["docs/chapters/15-audio-applications/index.md#power-amplifier-classes"],
+      "source_links": ["docs/chapters/15-audio-applications/index.md"],
       "has_example": false,
       "word_count": 66
     },
@@ -897,7 +897,7 @@
       "difficulty": "hard",
       "concepts": ["Mutual Inductance", "Coupling Coefficient", "Transformer"],
       "keywords": ["mutual inductance", "coupling", "transformer", "magnetic", "dot convention"],
-      "source_links": ["docs/chapters/05-passive-components/index.md#mutual-inductance"],
+      "source_links": ["docs/chapters/05-passive-components/index.md"],
       "has_example": false,
       "word_count": 57
     },
@@ -910,7 +910,7 @@
       "difficulty": "hard",
       "concepts": ["Settling Time", "Damping Ratio", "Natural Frequency"],
       "keywords": ["settling time", "damping", "second-order", "transient"],
-      "source_links": ["docs/chapters/07-second-order-rlc-circuits/index.md#settling-time"],
+      "source_links": ["docs/chapters/07-second-order-rlc-circuits/index.md"],
       "has_example": false,
       "word_count": 50
     },
@@ -923,7 +923,7 @@
       "difficulty": "hard",
       "concepts": ["Power Factor Correction", "Reactive Power", "Capacitor"],
       "keywords": ["power factor", "correction", "PFC", "capacitor", "reactive"],
-      "source_links": ["docs/chapters/10-ac-power-analysis/index.md#power-factor-correction"],
+      "source_links": ["docs/chapters/10-ac-power-analysis/index.md"],
       "has_example": false,
       "word_count": 70
     },

@@ -309,7 +309,7 @@ Here's a simple way to think about it:
 
 Consider a simple circuit with a battery and two resistors:
 
-- If the resistors are in series, you have 2 nodes and 2 branches
+- If the resistors are in series, you have 3 nodes and 3 branches (the battery and each resistor)
 - If the resistors are in parallel, you have 2 nodes and 3 branches (one for each resistor plus the battery)
 
 #### Diagram: Node and Branch Identification Trainer
@@ -492,6 +492,7 @@ Chapter 2 builds directly on these foundations, introducing Ohm's Law in full de
 ---
 
 ??? question "Chapter 1 Review: Test Your Understanding"
+
     1. What is the relationship between conventional current direction and electron flow?
     2. If a 12V source is connected to a 3kΩ resistor, what current flows?
     3. What power is dissipated in the above resistor?

@@ -61,11 +61,11 @@ A transfer function is \(H(j\omega) = \dfrac{10}{(1 + j\omega/100)(1 + j\omega/1
     - Above 1,592 Hz: −40 dB/decade (both poles active)
 
     **(c)** Asymptotic approximation:
-    - At f = 100 Hz (1 decade above \(f_{p1}\)): \(20 - 20 = 0\text{ dB}\)
-    - At f = 1,000 Hz: \(0 - 20\log(1000/15.9) \approx 0 - 20\times1.8 = -36\text{ dB}\)... More precisely, at \(f_{p2} = 1592\text{ Hz}\): \(20 - 20\log(1592/15.9) = 20 - 40 = -20\text{ dB}\)
-    - At f = 10,000 Hz (1 decade above \(f_{p2}\)): \(-20 - 20 = -40\text{ dB}\)
+    - At f = 100 Hz (between the poles): \(20 - 20\log_{10}(100/15.9) = 20 - 16 = +4\text{ dB}\)
+    - At f = 1,000 Hz (still between the poles): \(20 - 20\log_{10}(1000/15.9) = 20 - 36 = -16\text{ dB}\)
+    - At f = 10,000 Hz (above \(f_{p2}\), where the asymptote is −20 dB): \(-20 - 40\log_{10}(10{,}000/1592) = -20 - 32 = -52\text{ dB}\)
 
-    **(d)** Phase contribution at \(\omega = \omega_{p2}/10\): each pole contributes approximately −5.7° at one decade below its corner frequency. Total phase ≈ −90° (from first pole, fully past its 45° midpoint by now) − 5.7° (from second pole) ≈ −95.7°.
+    **(d)** At \(\omega = \omega_{p2}/10 = 1000\) rad/s, which is one decade above the first pole: the first pole contributes \(-\arctan(10) = -84.3°\) and the second \(-\arctan(0.1) = -5.7°\). Total phase = −90°. The straight-line approximation also gives −90° (−90° from the first pole and 0° from the second).
 
 ---
 
@@ -112,7 +112,7 @@ A circuit has the transfer function:
 
 **(b)** At \(\omega = \omega_0\), what determines the peak magnitude?
 
-**(c)** How does this compare to a first-order band-pass filter?
+**(c)** How does this compare to a buffered cascade of a first-order high-pass and a first-order low-pass filter, both with corner \(\omega_0\)?
 
 ??? success "Solution"
     **(a)** Evaluate at extremes:
@@ -125,7 +125,7 @@ A circuit has the transfer function:
 
     **(b)** At \(\omega = \omega_0\) the denominator reduces to \(2j\zeta\) (where \(\zeta\) is the damping ratio). Peak magnitude = \(1/(2\zeta) = Q\). Higher Q gives higher peak gain and narrower bandwidth.
 
-    **(c)** A first-order band-pass filter cannot achieve the sharp roll-off of this second-order design. The second-order filter rolls off at −20 dB/decade on each side of the passband versus −20 dB/decade for the first-order RC band-pass.
+    **(c)** They are identical. The denominator factors as \((1 + j\omega/\omega_0)^2\), so \(\zeta = 1\) and \(Q = 0.5\). Both roll off at 20 dB/decade on each side. A band-pass response needs at least two poles, so there is no first-order band-pass filter. A sharper peak requires complex poles (\(Q > 0.5\)).
 
 ---
 
@@ -144,7 +144,7 @@ Two RC filters are cascaded: Stage 1 is a high-pass filter with \(f_{c1} = 200\)
 ??? success "Solution"
     **(a)** A high-pass filter cascaded with a low-pass filter creates a **band-pass filter** that passes frequencies between 200 Hz and 8 kHz.
 
-    **(b)** Approximate passband: 200 Hz to 8 kHz. At exactly these frequencies, each stage contributes −3 dB, so the overall response is −6 dB at the edges. The −3 dB passband is slightly narrower than 200 Hz to 8 kHz.
+    **(b)** Approximate passband: 200 Hz to 8 kHz, assuming the stages do not load each other. At each of these frequencies one stage contributes −3 dB and the other almost 0 dB, so the overall response is about −3 dB at the edges.
 
     **(c)** Above 80 kHz (one decade above \(f_{c2} = 8\text{ kHz}\)): Stage 2 (LPF) rolls off at −20 dB/decade. Stage 1 (HPF) is fully in its passband and contributes 0 dB/decade. Combined: −20 dB/decade.
 

@@ -26,7 +26,7 @@ You need to display a 440 Hz audio tone (A4 musical note) with a peak amplitude 
 
     \[T = \frac{1}{f} = \frac{1}{440} = 2.273\text{ ms}\]
 
-    **(b)** For 2 cycles across 10 divisions: time per cycle = \(T = 2.273\text{ ms}\), so time per 5 divisions = \(T/2 = 1.136\text{ ms}\). Set time base to **500 μs/div**. This shows \(10 \times 0.5\text{ ms} = 5\text{ ms} \approx 2.2\) cycles. Alternatively, 200 μs/div shows about 5.5 cycles.
+    **(b)** For 2 cycles across 10 divisions: each cycle gets 5 divisions, so the ideal setting is \(T/5 = 455\ \mu\text{s/div}\). Set time base to **500 μs/div**. This shows \(10 \times 0.5\text{ ms} = 5\text{ ms} \approx 2.2\) cycles. By comparison, 200 μs/div would show only 0.88 of a cycle.
 
     **(c)** Peak amplitude = 3 V, so peak-to-peak = 6 V. For 6 divisions: \(6\text{ V} / 6\text{ div} = 1\text{ V/div}\). Set vertical sensitivity to **1 V/div**.
 
@@ -54,6 +54,7 @@ A voltage divider circuit has R1 = 1 MΩ and R2 = 1 MΩ connected across a 10 V 
     **(b)** With 10 MΩ meter in parallel with R2:
 
     \[R_{2,loaded} = \frac{1\text{M} \times 10\text{M}}{1\text{M} + 10\text{M}} = \frac{10}{11}\text{ MΩ} = 909\text{ kΩ}\]
+
     \[V_{measured} = 10 \times \frac{909\text{k}}{1000\text{k} + 909\text{k}} = 10 \times \frac{909}{1909} = 4.76\text{ V}\]
 
     **(c)** Percentage error: \((5.0 - 4.76)/5.0 \times 100\% = 4.8\%\). A 10 MΩ meter introduces a 4.8% error with 1 MΩ source resistance.
@@ -61,6 +62,7 @@ A voltage divider circuit has R1 = 1 MΩ and R2 = 1 MΩ connected across a 10 V 
     **(d)** With 100 kΩ meter:
 
     \[R_{2,loaded} = \frac{1\text{M} \times 100\text{k}}{1\text{M} + 100\text{k}} = \frac{100\text{k}}{11} = 90.9\text{ kΩ}\]
+
     \[V_{measured} = 10 \times \frac{90.9\text{k}}{1000\text{k} + 90.9\text{k}} = \frac{909}{10{,}909} = 0.833\text{ V}\]
 
     Error: \((5.0 - 0.833)/5.0 \times 100\% = 83.3\%\). A 100 kΩ meter is completely unsuitable here — it nearly short-circuits R2.
@@ -103,13 +105,13 @@ You are measuring the frequency response of an RC low-pass filter (R = 10 kΩ, C
 
 ### Problem 4 — Debugging a Misbehaving Circuit
 
-You build the circuit from Problem 3 (RC low-pass filter) but the measured output at 1 kHz is only 20% of the expected value instead of 70.7%.
+You build the circuit from Problem 3 (RC low-pass filter) but the measured output at 1 kHz is only about 10% of the input instead of 70.7%.
 
 **(a)** List at least four possible causes of this malfunction.
 
 **(b)** Describe the first diagnostic step.
 
-**(c)** You measure the supply voltage and it's correct. You then measure the voltage at the input node: it reads 1 V as expected. You measure across the capacitor: 0.2 V. You measure the voltage across the resistor: 0.8 V. What does this imply?
+**(c)** You confirm the ground connections are good. You then measure the RMS voltage at the input node: it reads 1 V as expected. You measure across the capacitor: 0.10 V. You measure across the resistor: 0.995 V. What does this imply?
 
 **(d)** How would you verify the actual capacitance value?
 
@@ -122,9 +124,9 @@ You build the circuit from Problem 3 (RC low-pass filter) but the measured outpu
     5. Breadboard parasitic capacitance in parallel, effectively increasing C
     6. Component damaged or counterfeit
 
-    **(b)** First step: verify the power supply voltage and ground connections are correct. Then verify the input signal amplitude and frequency with the oscilloscope probed directly at the generator output (not at the filter input), confirming the source is producing the correct signal before the filter loads it.
+    **(b)** First step: verify the ground connections (a passive RC filter has no power supply). Then verify the input signal amplitude and frequency with the oscilloscope probed directly at the generator output (not at the filter input), confirming the source is producing the correct signal before the filter loads it.
 
-    **(c)** With 0.8 V across R and 0.2 V across C at 1 kHz, the circuit is behaving like a filter with \(f_c\) much lower than 1 kHz. At the true cutoff frequency, R and C voltages are equal (both 0.707 Vin). Here \(|Z_C| << R\), indicating the capacitance is much larger than designed. The most likely cause is that the capacitor is 10× too large (159 nF instead of 15.9 nF), which would place \(f_c\) at about 100 Hz.
+    **(c)** With 0.995 V across R and 0.10 V across C at 1 kHz (these add as phasors: \(\sqrt{0.995^2 + 0.10^2} = 1\) V), the circuit is behaving like a filter with \(f_c\) much lower than 1 kHz. At the true cutoff frequency, R and C voltages are equal (both 0.707 Vin). Here \(|Z_C| << R\), indicating the capacitance is much larger than designed. The most likely cause is that the capacitor is 10× too large (159 nF instead of 15.9 nF), which would place \(f_c\) at about 100 Hz. A resistor 10× too large would give the same readings, so check both values.
 
     **(d)** Measure the capacitance directly with the multimeter's capacitance mode, with the capacitor removed from the circuit (to avoid parallel paths). Alternatively, build a simple RC timing circuit: charge the capacitor through a known resistor and measure the time constant from the oscilloscope.
 
@@ -149,11 +151,13 @@ An oscilloscope displays a waveform with the following settings:
     **(a)** Peak-to-peak voltage:
 
     \[V_{pp} = 4\text{ div} \times 2\text{ V/div} = 8\text{ V}\]
+
     \[V_m = V_{pp}/2 = 4\text{ V}\]
 
     **(b)** Period and frequency: 2.5 cycles occupy 10 divisions at 1 ms/div (total 10 ms):
 
     \[T = \frac{10\text{ ms}}{2.5\text{ cycles}} = 4\text{ ms}\]
+
     \[f = \frac{1}{T} = \frac{1}{4\times10^{-3}} = 250\text{ Hz}\]
 
     **(c)** RMS voltage:

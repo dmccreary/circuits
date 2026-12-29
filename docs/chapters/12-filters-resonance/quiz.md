@@ -98,17 +98,15 @@ version: 0.05
 - D) 26 dB, \(\approx 20\times\)
 
 ??? success "Answer"
-    **A) 50 dB, ≈ 316×**
+    **B) 54 dB, ≈ 501×**
 
-    \[A_{dB} = V_{out} - V_{in} = +2 - (-52) = 54\ \text{dB}\]
+    The gain in dB is the output level minus the input level:
 
-    Wait — recalculating carefully: \(+2 - (-52) = 54\) dB, and \(A_V = 10^{54/20} = 10^{2.7} \approx 501\).
-
-    **Correction — the correct answer is B) 54 dB, ≈ 501×.**
+    \[A_{dB} = +2 - (-52) = 54\ \text{dB}\]
 
     \[A_V = 10^{54/20} = 10^{2.70} \approx 501\]
 
-    The two-stage inverting design with each stage providing gain of ≈22 (≈27 dB) achieves this.
+    Two inverting stages, each with a gain of about 22 (about 27 dB), achieve this.
 
 ---
 
@@ -220,13 +218,13 @@ Design a series RLC band-pass filter with centre frequency \(f_0 = 455\ \text{kH
 
     **Step 4 — Resistor:**
 
-    \[R = \frac{2\pi f_0 L}{Q} = \frac{2\pi \times 455{,}000 \times 220 \times 10^{-6}}{45.5} = \frac{628.6}{45.5} = 13.8\ \Omega\]
+    \[R = \frac{2\pi f_0 L}{Q} = \frac{2\pi \times 455{,}000 \times 220 \times 10^{-6}}{45.5} = \frac{628.9}{45.5} = 13.8\ \Omega\]
 
-    Nearest E24 value: 13 Ω or 15 Ω. Use 13 Ω (gives slightly wider bandwidth for better AM reception).
+    Nearest E24 value: 13 Ω or 15 Ω. Use 13 Ω (slightly narrower bandwidth than specified, which leaves margin for the inductor's winding resistance).
 
     **Verification:**
 
-    \[f_0' = \frac{1}{2\pi\sqrt{220 \times 10^{-6} \times 560 \times 10^{-12}}} = \frac{1}{2\pi\sqrt{1.232 \times 10^{-13}}} \approx 454\ \text{kHz}\]
+    \[f_0' = \frac{1}{2\pi\sqrt{220 \times 10^{-6} \times 560 \times 10^{-12}}} = \frac{1}{2\pi\sqrt{1.232 \times 10^{-13}}} \approx 453\ \text{kHz}\]
 
     Very close to the 455 kHz target. Actual BW with 13 Ω: \(R/(2\pi L) = 13/(2\pi \times 220 \times 10^{-6}) \approx 9.4\ \text{kHz}\).
 
@@ -255,7 +253,7 @@ A recording studio chain has the following stages: microphone output = −55 dBu
 
     The power amplifier clips at +30 dBu. Its output is +22 dBu — 8 dB below clipping. No stage clips.
 
-    **Headroom at power amplifier output:** \(30 - 22 = 8\ \text{dB}\). This is below the professional standard of 20 dB; if a loud transient arrives 8 dB above the nominal level, the amplifier will clip. The system designer might reduce the equaliser gain or preamplifier gain by ~12 dB to restore adequate headroom.
+    **Headroom at power amplifier output:** \(30 - 22 = 8\ \text{dB}\). This is below the professional standard of 20 dB; if a loud transient rises more than 8 dB above the nominal level, the amplifier will clip. The system designer might reduce the equaliser gain or preamplifier gain by ~12 dB to restore adequate headroom.
 
 ---
 
@@ -274,7 +272,7 @@ Design a first-order inverting active low-pass filter with DC gain = +20 dB (gai
 
     **Step 2 — Find \(R_f\) from \(f_c\):**
 
-    \[R_f = \frac{1}{2\pi f_c C_f} = \frac{1}{2\pi \times 800 \times 22 \times 10^{-9}} = \frac{1}{110.5 \times 10^{-6}} = 9{,}050\ \Omega\]
+    \[R_f = \frac{1}{2\pi f_c C_f} = \frac{1}{2\pi \times 800 \times 22 \times 10^{-9}} = \frac{1}{110.6 \times 10^{-6}} = 9{,}043\ \Omega\]
 
     Nearest E24 value: \(R_f = 9.1\ \text{k}\Omega\).
 

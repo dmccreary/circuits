@@ -76,7 +76,7 @@ A circuit has transfer function:
 
     **(b)** The corner is where the denominator term \(j\omega/\omega_c = 1\), so \(\omega_c = 1000\) rad/s. Convert with \(f_c = \omega_c/(2\pi)\).
 
-    **(c)** Below \(\omega_c\): the \(j\omega/\omega_c\) term dominates and the slope is +20 dB/decade. Above \(\omega_c\): numerator and denominator both grow with \(\omega\), so the slope becomes 0 dB (flat).
+    **(c)** Below \(\omega_c\): the \(j\omega/\omega_c\) term dominates and the slope is +20 dB/decade. Above \(\omega_c\): numerator and denominator both grow with \(\omega\), so the slope becomes 0 dB/decade (flat).
 
     **(d)** Use the asymptotic slopes: at 100 rad/s (one decade below \(\omega_c\)), the asymptote gives −20 dB. At 10,000 rad/s (one decade above), the response is near 0 dB.
 
@@ -98,9 +98,9 @@ You measure the frequency response of an unknown filter and observe:
 ??? tip "Hint"
     **(a)** The gain is flat at low frequency and rolls off at high frequency. What type of filter passes low frequencies and attenuates high ones?
 
-    **(b)** The roll-off between 100 Hz and 10 kHz is two decades (100× in frequency). Compute the dB change per decade. Recall that a first-order filter rolls off at −20 dB/decade; each additional order adds another −20 dB/decade.
+    **(b)** The phase change tells you the order: each pole of a low-pass filter contributes up to −90°. Do not average the slope from 100 Hz to 10 kHz, because part of that range is flat passband. Each order adds −20 dB/decade above the cutoff.
 
-    **(c)** The cutoff is where the roll-off begins (−3 dB point). With a −40 dB/decade slope, the response is −40 dB at 10 kHz. Work backwards: at −3 dB, how far up from −40 dB are you, and how many decades backward does that place \(f_c\)?
+    **(c)** The response is −40 dB at 10 kHz and the asymptote falls at −40 dB/decade. Follow the asymptote back up to 0 dB: how many decades below 10 kHz does the corner lie?
 
 ---
 
@@ -110,7 +110,7 @@ A transfer function has:
 - A zero at \(\omega = 0\) (i.e., a factor of \(j\omega\) in the numerator)
 - A pole at \(\omega_1 = 500\) rad/s
 - A pole at \(\omega_2 = 5000\) rad/s
-- DC gain factor K = 500
+- Gain constant K = 500
 
 \[H(j\omega) = \frac{K \cdot j\omega}{(1 + j\omega/500)(1 + j\omega/5000)}\]
 

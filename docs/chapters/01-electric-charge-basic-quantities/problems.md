@@ -26,7 +26,9 @@ A charge of 120 mC passes through a wire in 40 milliseconds.
 
     **(b)** \(3\text{ A} = 3000\text{ mA}\)
 
-    **(c)** \[t = \frac{Q}{I} = \frac{1\text{ C}}{3\text{ A}} = 0.333\text{ s} \approx 333\text{ ms}\]
+    **(c)**
+
+    \[t = \frac{Q}{I} = \frac{1\text{ C}}{3\text{ A}} = 0.333\text{ s} \approx 333\text{ ms}\]
 
 ---
 
@@ -93,13 +95,17 @@ A resistor has a resistance of 470Ω.
 **(c)** What is the equivalent resistance of the parallel combination?
 
 ??? success "Solution"
-    **(a)** \[G = \frac{1}{R} = \frac{1}{470\text{ Ω}} = 2.128\text{ mS}\]
+    **(a)**
+
+    \[G = \frac{1}{R} = \frac{1}{470\text{ Ω}} = 2.128\text{ mS}\]
 
     **(b)** Conductances in parallel add directly:
 
     \[G_{total} = G_1 + G_2 = 2.128\text{ mS} + 2.128\text{ mS} = 4.255\text{ mS}\]
 
-    **(c)** \[R_{eq} = \frac{1}{G_{total}} = \frac{1}{4.255 \times 10^{-3}} = 235\text{ Ω}\]
+    **(c)**
+
+    \[R_{eq} = \frac{1}{G_{total}} = \frac{1}{4.255 \times 10^{-3}} = 235\text{ Ω}\]
 
     This confirms the parallel resistance formula: two equal resistors in parallel give half the resistance of one.
 

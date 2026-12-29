@@ -8,7 +8,7 @@ Read this guide before drafting student-facing chapters, lesson plans, workshops
 
 Read the [course description](docs/course-description.md), the relevant chapter and its neighbors, the [glossary](docs/glossary.md), and the navigation in [mkdocs.yml](mkdocs.yml). Check the working tree for existing edits. Edit sources under `docs/` and shared assets in place. Zensical generates `site/`.
 
-Use [Chapter 1](docs/chapters/01-electric-charge-basic-quantities/index.md) as the example for new or explicitly migrated chapters. Some older chapters still split the overview and lesson. Check both files before editing and keep unrelated migrations separate.
+Use [Chapter 1](docs/chapters/01-electric-charge-basic-quantities/index.md) as the example for new or explicitly migrated chapters. All 16 chapters use this layout.
 
 ## Plan concept depth
 
@@ -57,7 +57,7 @@ Adapt the example to the actual course prerequisites. At the end, put the existi
 
 [The reader](docs/js/tts-reader.js) uses the marked text and appends one small **Listen to Summary** button at the article footer. Keep playback controls out of the introduction and the narration text. Stop and progress appear only during an active session. Verify the idle, playing, paused and completed states.
 
-In `mkdocs.yml`, keep `navigation.indexes`. Put the bare chapter `index.md` first under the chapter title, then Problems, Quiz and Annotated References. When migrating, remove the separate Overview and Content entries and consolidate the lesson at the root. Preserve old bookmarks using the [Chapter 1 redirect](docs/chapters/01-electric-charge-basic-quantities/content/index.html) with a relative canonical link, query string, hash and HTML fallback. Retire the old `content.md` only after merging unique material. Update incoming links, preserve useful anchor aliases, and check the generated heading IDs.
+In `mkdocs.yml`, keep `navigation.indexes`. Put the bare chapter `index.md` first under the chapter title, then Problems, Quiz and Annotated References. Each chapter has one lesson at `index.md`; do not add `content.md`, a `content/` folder or a redirect page for the old Content URLs (the author removed them in December 2026). Point links at the chapter `index.md`, preserve useful anchor aliases, and check the generated heading IDs.
 
 ## Sparky and images
 

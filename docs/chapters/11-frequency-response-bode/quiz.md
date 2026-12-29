@@ -190,6 +190,7 @@ A first-order RC low-pass filter has \(R = 4.7\ \mathrm{k\Omega}\) and \(C = 33\
     **(b) Cutoff frequency:**
 
     \[f_c = \frac{1}{2\pi RC} = \frac{1}{2\pi \times 4{,}700 \times 33\times10^{-9}}\]
+
     \[f_c = \frac{1}{2\pi \times 1.551\times10^{-4}} = \frac{1}{9.745\times10^{-4}} \approx 1{,}026\ \mathrm{Hz} \approx 1.03\ \mathrm{kHz}\]
 
     **(c) Frequency at \(-20\ \mathrm{dB}\):**
@@ -268,6 +269,7 @@ Design a series RLC band-pass filter centered at \(f_0 = 10\ \mathrm{kHz}\) with
     From \(f_0 = 1/(2\pi\sqrt{LC})\):
 
     \[C = \frac{1}{(2\pi f_0)^2 L} = \frac{1}{(2\pi \times 10{,}000)^2 \times 0.01}\]
+
     \[C = \frac{1}{(62{,}832)^2 \times 0.01} = \frac{1}{3.948\times10^7} \approx 25.3\ \mathrm{nF}\]
 
     **(b) Resistor value:**
@@ -285,9 +287,10 @@ Design a series RLC band-pass filter centered at \(f_0 = 10\ \mathrm{kHz}\) with
     **(d) Lower and upper cutoff frequencies:**
 
     \[f_L = f_0 - \frac{BW}{2} = 10{,}000 - 250 = 9{,}750\ \mathrm{Hz}\]
+
     \[f_H = f_0 + \frac{BW}{2} = 10{,}000 + 250 = 10{,}250\ \mathrm{Hz}\]
 
-    (These approximations are accurate for high \(Q\). Exact values use \(f_L = f_0/\sqrt{1 + 1/(2Q)^2} - f_0/(2Q)\), but for \(Q = 20\) the approximation error is less than 0.1%.)
+    (These approximations are accurate for high \(Q\). Exact values use \(f_L = f_0\sqrt{1 + 1/(2Q)^2} - f_0/(2Q)\), but for \(Q = 20\) the approximation error is less than 0.1%.)
 
 ---
 
@@ -295,11 +298,11 @@ Design a series RLC band-pass filter centered at \(f_0 = 10\ \mathrm{kHz}\) with
 
 A measured Bode magnitude plot shows:
 
-- Magnitude is \(+2\ \mathrm{dB}\) at \(100\ \mathrm{Hz}\) (approximately flat)
-- Magnitude is \(-1\ \mathrm{dB}\) at \(1\ \mathrm{kHz}\) (still approximately flat)
+- Magnitude is \(0\ \mathrm{dB}\) at \(100\ \mathrm{Hz}\) (approximately flat)
+- Magnitude is \(-0.2\ \mathrm{dB}\) at \(1\ \mathrm{kHz}\) (still approximately flat)
 - Magnitude is \(-3\ \mathrm{dB}\) at \(5\ \mathrm{kHz}\)
-- Magnitude is \(-23\ \mathrm{dB}\) at \(50\ \mathrm{kHz}\)
-- Magnitude is \(-43\ \mathrm{dB}\) at \(500\ \mathrm{kHz}\)
+- Magnitude is \(-20\ \mathrm{dB}\) at \(50\ \mathrm{kHz}\)
+- Magnitude is \(-40\ \mathrm{dB}\) at \(500\ \mathrm{kHz}\)
 
 (a) What type of filter is this?
 
@@ -322,14 +325,14 @@ A measured Bode magnitude plot shows:
 
     Compare two points in the stopband:
 
-    - At \(50\ \mathrm{kHz}\): \(-23\ \mathrm{dB}\) (relative to passband \(\approx 0\ \mathrm{dB}\))
-    - At \(500\ \mathrm{kHz}\): \(-43\ \mathrm{dB}\)
+    - At \(50\ \mathrm{kHz}\): \(-20\ \mathrm{dB}\) (relative to passband \(\approx 0\ \mathrm{dB}\))
+    - At \(500\ \mathrm{kHz}\): \(-40\ \mathrm{dB}\)
 
     These two frequencies differ by one decade (\(500/50 = 10\)):
 
-    \[\text{Roll-off} = \frac{-43 - (-23)}{1\ \text{decade}} = \frac{-20\ \text{dB}}{1\ \text{decade}} = -20\ \mathrm{dB/decade}\]
+    \[\text{Roll-off} = \frac{-40 - (-20)}{1\ \text{decade}} = \frac{-20\ \text{dB}}{1\ \text{decade}} = -20\ \mathrm{dB/decade}\]
 
-    We can verify: from \(5\ \mathrm{kHz}\) to \(50\ \mathrm{kHz}\) is one decade, and the change is approximately \(-23 - (-3) = -20\ \mathrm{dB}\). Consistent.
+    From \(5\ \mathrm{kHz}\) to \(50\ \mathrm{kHz}\) the change is only \(-20 - (-3) = -17\ \mathrm{dB}\), because the response is still rounding the corner there. Measure the slope well above \(f_c\).
 
     **(d) Filter order:**
 

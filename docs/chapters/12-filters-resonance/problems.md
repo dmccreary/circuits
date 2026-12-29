@@ -19,12 +19,12 @@ Design an RC low-pass filter with a cutoff frequency of 3.4 kHz (telephone voice
 
 **(c)** What is the filter's attenuation at 34 kHz (one decade above cutoff)?
 
-**(d)** What is the attenuation at 68 kHz (two decades above)?
+**(d)** What is the attenuation at 68 kHz (20 times the cutoff)?
 
 ??? success "Solution"
     **(a)** Required R:
 
-    \[R = \frac{1}{2\pi f_c C} = \frac{1}{2\pi \times 3400 \times 47\times10^{-9}} = \frac{1}{1.003\times10^{-3}} = 997\ \Omega \approx 1.0\text{ kΩ}\]
+    \[R = \frac{1}{2\pi f_c C} = \frac{1}{2\pi \times 3400 \times 47\times10^{-9}} = \frac{1}{1.004\times10^{-3}} = 996\ \Omega \approx 1.0\text{ kΩ}\]
 
     **(b)** Actual cutoff with R = 1.0 kΩ:
 
@@ -36,7 +36,7 @@ Design an RC low-pass filter with a cutoff frequency of 3.4 kHz (telephone voice
 
     More precisely: \(|H| = 1/\sqrt{1+(10)^2} = 1/\sqrt{101} = 0.0995\), \(|H|_{dB} = -20.04\text{ dB} \approx -20\text{ dB}\)
 
-    **(d)** At 68 kHz (20× above \(f_c\)): \(|H| = 1/\sqrt{1+(20)^2} = 1/\sqrt{401} = 0.0499\), \(|H|_{dB} = -26.0\text{ dB}\). Note: two decades above cutoff does NOT give −40 dB for a first-order filter — it gives approximately −26 dB (the −20 dB/decade rule is only asymptotic).
+    **(d)** At 68 kHz (20× above \(f_c\)): \(|H| = 1/\sqrt{1+(20)^2} = 1/\sqrt{401} = 0.0499\), \(|H|_{dB} = -26.0\text{ dB}\). Note: 20 times the cutoff is only about 1.3 decades, so the attenuation is about −26 dB. Two full decades (340 kHz) would give about −40 dB.
 
 ---
 
@@ -55,17 +55,19 @@ A 60 Hz power line hum contaminates an audio signal. Design an RC high-pass filt
 
     \[R = \frac{1}{2\pi f_c C} = \frac{1}{2\pi \times 80 \times 220\times10^{-9}} = \frac{1}{110.6\times10^{-6}} = 9{,}042\ \Omega \approx 9.1\text{ kΩ}\]
 
-    Use 10 kΩ (nearest E24 value; actual \(f_c = 72.3\) Hz — use this for parts b, c).
+    Use 10 kΩ, a common E12 value (actual \(f_c = 72.3\) Hz — use this for parts b, c). The nearest E24 value, 9.1 kΩ, would give \(f_c \approx 79.5\) Hz.
 
     **(b)** At 60 Hz with \(f_c = 72.3\) Hz: \(\omega RC = f/f_c = 60/72.3 = 0.830\)
 
     High-pass: \(|H| = \omega RC / \sqrt{1+(\omega RC)^2} = 0.830/\sqrt{1+0.689} = 0.830/1.300 = 0.638\)
+
     \[|H|_{dB} = 20\log_{10}(0.638) = -3.90\text{ dB}\]
 
     **(c)** At 1 kHz: \(f/f_c = 1000/72.3 = 13.83\)
 
-    \[|H| = 13.83/\sqrt{1+13.83^2} = 13.83/\sqrt{192.3} = 13.83/13.87 = 0.997\]
-    \[|H|_{dB} = 20\log_{10}(0.997) = -0.026\text{ dB}\]
+    \[|H| = 13.83/\sqrt{1+13.83^2} = 13.83/\sqrt{192.3} = 13.83/13.87 = 0.9974\]
+
+    \[|H|_{dB} = 20\log_{10}(0.9974) = -0.023\text{ dB}\]
 
     Virtually no attenuation at 1 kHz — the signal is unaffected.
 
@@ -86,7 +88,7 @@ Design a series RLC band-pass filter centered at 10 kHz with a quality factor Q 
 ??? success "Solution"
     **(a)** From \(f_0 = 1/(2\pi\sqrt{LC})\):
 
-    \[C = \frac{1}{(2\pi f_0)^2 L} = \frac{1}{(2\pi\times10{,}000)^2 \times 0.001} = \frac{1}{3.948\times10^9 \times 0.001} = \frac{1}{3.948\times10^6} = 253.3\text{ pF}\]
+    \[C = \frac{1}{(2\pi f_0)^2 L} = \frac{1}{(2\pi\times10{,}000)^2 \times 0.001} = \frac{1}{3.948\times10^9 \times 0.001} = \frac{1}{3.948\times10^6} = 253.3\text{ nF}\]
 
     **(b)** From \(Q = \omega_0 L / R\):
 
@@ -99,6 +101,7 @@ Design a series RLC band-pass filter centered at 10 kHz with a quality factor Q 
     **(d)** The −3 dB frequencies straddle \(f_0\):
 
     \[f_L = f_0 - \frac{\text{BW}}{2} = 10{,}000 - 200 = 9{,}800\text{ Hz}\]
+
     \[f_H = f_0 + \frac{\text{BW}}{2} = 10{,}000 + 200 = 10{,}200\text{ Hz}\]
 
 ---

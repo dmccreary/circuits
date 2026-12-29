@@ -42,7 +42,7 @@ version: 0.05
 
 ---
 
-**3. A function generator with 50 Ω output impedance is set to produce 4 V peak-to-peak. It is connected directly to a 50 Ω terminated load. What voltage does the load actually see?**
+**3. A function generator with 50 Ω output impedance has an open-circuit (unloaded) output of 4 V peak-to-peak. It is connected directly to a 50 Ω terminated load. What voltage does the load actually see?**
 
 - [ ] A) 4 V peak-to-peak
 - [ ] B) 2 V peak-to-peak
@@ -56,7 +56,7 @@ version: 0.05
     
     \[V_{load} = 4\,\text{V} \times \frac{50}{50 + 50} = 4 \times 0.5 = 2\,\text{V}_{pp}\]
     
-    The generator's front-panel amplitude display assumes a matched 50 Ω termination. Always verify the actual voltage at the circuit input with an oscilloscope.
+    Many generators display the voltage a 50 Ω load would receive; on such an instrument this output would be shown as 2 Vpp. Always verify the actual voltage at the circuit input with an oscilloscope.
 
 ---
 
@@ -116,7 +116,7 @@ version: 0.05
 ??? success "Answer"
     **C) The probe is under-compensated.**
     
-    Under-compensation means the probe's compensation capacitor value is too small, resulting in insufficient high-frequency response — the high frequencies responsible for sharp edges are attenuated, producing rounded corners. Turn the trimmer capacitor clockwise (usually) to increase capacitance until the corners are sharp and the top is flat. Over-compensation produces the opposite effect: overshoot and ringing at the corners.
+    Under-compensation means the capacitance across the 9 MΩ tip resistor is too small relative to the capacitance on the scope side, resulting in insufficient high-frequency response — the high frequencies responsible for sharp edges are attenuated, producing rounded corners. Adjust the trimmer capacitor until the corners are sharp and the top is flat. Over-compensation produces the opposite effect: overshoot and ringing at the corners.
 
 ---
 
@@ -205,7 +205,7 @@ A piezoelectric sensor has an open-circuit output voltage of 8.0 V and a Theveni
 
 ### Problem 2 — Phase Measurement from Oscilloscope Readings
 
-A 500 Hz sinusoidal input is applied to an RL circuit. A dual-channel oscilloscope displays the input on CH1 and the output on CH2 with a time base of 500 µs/div.
+A 500 Hz sinusoidal input is applied to a series RL circuit, with the output taken across the resistor. A dual-channel oscilloscope displays the input on CH1 and the output on CH2 with a time base of 500 µs/div.
 
 The rising zero crossing of CH1 occurs at the 2.0-division mark. The rising zero crossing of CH2 occurs at the 2.6-division mark.
 
@@ -251,9 +251,9 @@ An engineer is characterizing a 4 MHz clock signal with 3.3 V amplitude in a dig
     
     \[f_{c} = \frac{1}{2\pi R C} = \frac{1}{2\pi \times 100\,\Omega \times 100\,\text{pF}} \approx 16\,\text{MHz}\]
     
-    While 16 MHz > 4 MHz, the attenuation at 4 MHz is already \(\sim 25\%\) of the corner, introducing measurable rolloff and phase error. The 10X probe (~10 pF) raises the corner to ~160 MHz, making loading negligible at 4 MHz.
+    Although 16 MHz is above 4 MHz, 4 MHz is already 25% of the corner frequency, giving about 3% amplitude loss and 14° of phase lag. The 10X probe (~10 pF) raises the corner to ~160 MHz, making loading negligible at 4 MHz.
     
-    **(b)** Overshoot indicates the probe is **over-compensated** — the probe's trimmer capacitor has too much capacitance, emphasizing high frequencies relative to low. Correct by adjusting the trimmer (typically counterclockwise) to reduce compensation capacitance until the square wave top is flat with sharp, clean corners and no ringing.
+    **(b)** Overshoot indicates the probe is **over-compensated** — the probe divider passes high frequencies more strongly than low ones. Correct by adjusting the trimmer until the square wave top is flat with sharp, clean corners and no ringing.
     
     **(c)** Period of a 4 MHz signal:
     
@@ -268,9 +268,11 @@ An engineer is characterizing a 4 MHz clock signal with 3.3 V amplitude in a dig
     **(d)** Capacitive reactance at 4 MHz:
     
     For 1X probe (100 pF):
+
     \[X_{C1} = \frac{1}{2\pi f C} = \frac{1}{2\pi \times 4 \times 10^6 \times 100 \times 10^{-12}} = \frac{1}{2513 \times 10^{-6}} \approx 398\,\Omega\]
     
     For 10X probe (10 pF):
+
     \[X_{C10} = \frac{1}{2\pi \times 4 \times 10^6 \times 10 \times 10^{-12}} \approx 3980\,\Omega\]
     
     The 10X probe's capacitive reactance is 10× higher, meaning it draws 10× less capacitive current from the circuit and introduces 10× less loading at 4 MHz. The 10X probe provides significantly better signal fidelity.
@@ -289,7 +291,7 @@ The oscilloscope shows:
 
 **(b)** Describe the measurement sequence you would follow to localize the fault using a systematic divide-and-conquer strategy. Specify which instrument, connection points, and expected readings at each step.
 
-**(c)** The DMM reads +12 V at the op-amp V+ supply pin (pin 7) and 0 V at the V− supply pin (pin 4). The non-inverting input (pin 3) reads 6.0 V (a mid-supply bias resistor sets this). The inverting input (pin 2) reads 6.0 V also — consistent with a working amplifier in negative feedback. Yet the output (pin 6) reads 6.0 V and does not change with the input signal. What does this pattern suggest, and what is the next measurement?
+**(c)** The DMM reads +12 V at the op-amp V+ supply pin (pin 7) and 0 V at the V− supply pin (pin 4). The non-inverting input (pin 3) reads 6.0 V (a mid-supply bias resistor sets this). The inverting input (pin 2) reads 6.0 V also — consistent with a working amplifier in negative feedback. Yet the output node (where \(R_f\) meets the load) reads 6.0 V and does not change with the input signal. What does this pattern suggest, and what is the next measurement?
 
 **(d)** It is discovered that the output pin (pin 6) is not connected to \(R_f\) — the wire from pin 6 is seated in the wrong row on the breadboard. After fixing, the output shows a clipped square wave instead of a sine wave. What additional adjustment is needed, and how would you verify it?
 
@@ -307,10 +309,10 @@ The oscilloscope shows:
     | 1 | DMM (DC V) | +12 V supply bus to ground | +12.0 V | Check power supply CV/CC status; check bus strip connection |
     | 2 | DMM (DC V) | Op-amp pin 7 (V+) to ground | +12.0 V | Find missing or misrouted V+ wire |
     | 3 | DMM (DC V) | Op-amp pin 4 (V−) to ground | 0.0 V (GND) | Find missing or misrouted GND wire |
-    | 4 | Scope CH1 | Op-amp pin 2 (inverting input) | 100 mV AC signal visible | Trace back through \(R_1\); check \(R_1\) connection to pin 2 |
-    | 5 | Scope CH2 | Op-amp pin 6 (output) | −1.0 V pk-pk (gain −10) | If 0 V, feedback path is broken; check \(R_f\) and output wiring |
+    | 4 | Scope CH1 | Input end of \(R_1\), then pin 2 | 100 mV signal at \(R_1\); almost no AC at pin 2 (virtual ground) | A full-size signal at pin 2 means feedback is not working; no signal at \(R_1\) means an input wiring fault |
+    | 5 | Scope CH2 | Op-amp pin 6 (output) | 1.0 V pk-pk for a 100 mV pk-pk input, inverted (gain −10) | If 0 V, feedback path is broken; check \(R_f\) and output wiring |
     
-    **(c)** The pattern — supply correct, both inputs at mid-supply, output stuck at mid-supply without responding to signal — suggests the **feedback is broken**. With no feedback path, the op-amp should saturate (go to near +12 V or 0 V), not sit at mid-supply. A mid-supply output with no signal response is consistent with the output pin being disconnected from the rest of the circuit. The op-amp is correctly biased (both inputs at 6 V due to the bias resistor and negative feedback that isn't working), and the output is at 6 V because no load is pulling it.
+    **(c)** With the feedback path broken, the op-amp runs open loop, so pin 6 itself would be expected to sit near one supply rail, not at mid-supply. A steady 6 V on the output node with no response to the signal suggests that this node is not being driven by pin 6 at all: no current flows through \(R_f\), so the node simply follows the inverting input.
     
     **Next measurement:** Verify continuity between op-amp pin 6 and the node connecting \(R_f\) and the load. Use the DMM continuity beep mode. This will immediately reveal whether the output pin is physically connected to where it should be.
     

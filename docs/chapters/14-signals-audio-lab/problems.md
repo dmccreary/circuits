@@ -12,6 +12,7 @@ description: Practice problems with solutions for Chapter 14 covering Fourier se
 ### Problem 1 — Fourier Coefficients of a Square Wave
 
 A square wave has amplitude A = 4 V, period T = 2 ms, and is defined as:
+
 \[f(t) = \begin{cases} +4\text{ V} & 0 < t < T/2 \\ -4\text{ V} & T/2 < t < T \end{cases}\]
 
 **(a)** What symmetry properties does this waveform have? What terms are eliminated?
@@ -37,13 +38,17 @@ A square wave has amplitude A = 4 V, period T = 2 ms, and is defined as:
 
     \[b_n = \frac{2}{T}\int_0^T f(t)\sin(n\omega_0 t)\,dt = \frac{4A}{n\pi}\quad\text{for odd }n\]
 
-    - \(n=1\): \(b_1 = 4 \times 4/\pi = 16/\pi \approx 5.09\text{ V}\)... Wait, for \(A = 4\): \(b_n = 4A/(n\pi)\). Recalculating: \(b_1 = 4(4)/\pi = 16/\pi \approx 5.09\) seems too large. Let's use the correct formula: for a square wave of amplitude A, \(b_n = 4A/(n\pi)\) for odd n. With A = 4: \(b_1 = 16/\pi\). This is because the integral gives \(b_1 = (2/T) \times 4 \times (2/\omega_0) = (2/T) \times (4T/\pi) = 8/\pi\). More carefully: \(b_1 = (2/T)\int_0^{T/2}4\sin(\omega_0 t)\,dt + (2/T)\int_{T/2}^T(-4)\sin(\omega_0 t)\,dt = 2 \times (2/T)(4/\omega_0)[-\cos\omega_0 t]_0^{T/2} = (4/\pi) \times 2 = 8/\pi \approx 2.55\). Correctly: \(b_1 = 4A/\pi = 16/\pi\)... Let's be precise. For a square wave \(\pm A\): \(b_n = 4A/(n\pi)\) for odd n, 0 for even n. With A = 4 V: \(b_1 = 16/\pi \approx 5.09\text{ V}\), \(b_3 = 16/(3\pi) \approx 1.70\text{ V}\), \(b_5 = 16/(5\pi) \approx 1.02\text{ V}\).
+    Each half-cycle contributes the same amount to the integral, so for \(n = 1\):
+
+    \[b_1 = 2 \times \frac{2}{T}\int_0^{T/2} 4\sin(\omega_0 t)\,dt = \frac{16}{\pi} \approx 5.09\text{ V}\]
+
+    Likewise \(b_3 = 16/(3\pi) \approx 1.70\text{ V}\) and \(b_5 = 16/(5\pi) \approx 1.02\text{ V}\).
 
     **(d)** First three terms:
 
     \[f(t) \approx \frac{16}{\pi}\sin(\omega_0 t) + \frac{16}{3\pi}\sin(3\omega_0 t) + \frac{16}{5\pi}\sin(5\omega_0 t) + \cdots\]
 
-    where \(\omega_0 = 2\pi/T = 2\pi/(2\times10^{-3}) = 1000\pi\text{ rad/s}\) (1 kHz fundamental).
+    where \(\omega_0 = 2\pi/T = 2\pi/(2\times10^{-3}) = 1000\pi\text{ rad/s}\) (500 Hz fundamental).
 
 ---
 
@@ -60,7 +65,7 @@ For each waveform, identify all symmetry properties and state which Fourier coef
 ??? success "Solution"
     **(a)** Cosine wave: \(f(-t) = V_m\cos(-\omega_0 t) = V_m\cos(\omega_0 t) = f(t)\) — **even symmetry**. All \(b_n = 0\). The entire Fourier series is a single cosine term at the fundamental: \(a_1 = V_m\), all others zero.
 
-    **(b)** Triangle wave with half-wave symmetry: has **odd symmetry** (passes through zero at origin, symmetric about zero) and **half-wave symmetry**. Consequences: \(a_0 = 0\), all \(a_n = 0\) (cosines), and all even \(b_n = 0\). Only odd sine harmonics. The triangle wave decays as \(1/n^2\) (faster than square wave's \(1/n\)).
+    **(b)** With the origin at a rising zero crossing, this triangle wave has **odd symmetry** (passes through zero at origin, symmetric about zero) and **half-wave symmetry**. Consequences: \(a_0 = 0\), all \(a_n = 0\) (cosines), and all even \(b_n = 0\). Only odd sine harmonics. The triangle wave decays as \(1/n^2\) (faster than square wave's \(1/n\)).
 
     **(c)** Full-wave rectified sine: the period is now \(T/2\) (not T). The waveform has **even symmetry** (symmetric about vertical axis if placed correctly), so all \(b_n = 0\). It has **no half-wave symmetry** (it's always positive). It has DC term: \(a_0 = 2V_m/\pi\). Contains harmonics at even multiples of the original frequency (DC + 2nd + 4th + ...).
 
@@ -79,7 +84,7 @@ A square wave with fundamental frequency 1 kHz passes through an RC low-pass fil
 **(d)** What does this suggest about how the filter changes the waveform's shape?
 
 ??? success "Solution"
-    **(a)** The fundamental at 1 kHz is below \(f_c = 2\text{ kHz}\). The 2nd harmonic (2 kHz) equals \(f_c\) (−3 dB point). The 3rd harmonic (3 kHz) and all higher harmonics are above \(f_c\). Only the fundamental passes with minimal attenuation.
+    **(a)** The fundamental at 1 kHz is below \(f_c = 2\text{ kHz}\). A square wave has no 2nd harmonic. The 3rd harmonic (3 kHz) and all higher harmonics are above \(f_c\). Only the fundamental lies below the cutoff.
 
     **(b)** At 3 kHz: normalized frequency \(f/f_c = 3/2 = 1.5\)
 
@@ -141,7 +146,7 @@ A digital communication system sends rectangular pulses with rise time \(t_r = 1
 
 **(a)** Estimate the bandwidth required for the signal, using the rule that significant harmonics exist up to approximately \(B \approx 0.35/t_r\).
 
-**(b)** If the system uses a low-pass filter with cutoff at the bandwidth in (a), how many harmonics of the 10 MHz pulse repetition rate are passed?
+**(b)** If the system uses a low-pass filter with cutoff at the bandwidth in (a), how many harmonics of the 5 MHz pulse repetition rate (50 % duty cycle) are passed?
 
 **(c)** Why is maintaining signal bandwidth critical in digital communications?
 
@@ -150,7 +155,7 @@ A digital communication system sends rectangular pulses with rise time \(t_r = 1
 
     \[B \approx \frac{0.35}{t_r} = \frac{0.35}{10\times10^{-9}} = 35\text{ MHz}\]
 
-    **(b)** Pulse repetition rate = 1/(pulse period). Assuming 100 ns duration is 50% of a 200 ns period: \(f_{rep} = 5\text{ MHz}\). Harmonics up to 35 MHz: \(35\text{ MHz}/5\text{ MHz} = 7\) harmonics.
+    **(b)** A 100 ns pulse at 50 % duty cycle has a 200 ns period, so \(f_{rep} = 5\text{ MHz}\). Harmonics up to 35 MHz: \(35\text{ MHz}/5\text{ MHz} = 7\). At 50 % duty cycle the even ones are zero, leaving the 1st, 3rd, 5th and 7th.
 
     **(c)** If bandwidth is insufficient, the high-frequency harmonics that form the sharp edges of digital pulses are attenuated by the channel or filter. This causes the edges to become rounded (increased rise time) and can lead to inter-symbol interference (ISI) — where one pulse spreads into adjacent time slots, causing bit errors. Maintaining adequate signal bandwidth preserves waveform shape and enables reliable data recovery.
 

@@ -26,8 +26,9 @@ Three capacitors are given: C1 = 10 μF, C2 = 22 μF, C3 = 47 μF.
 
     **(b)** Series combination uses the reciprocal formula:
 
-    \[\frac{1}{C_{eq}} = \frac{1}{10} + \frac{1}{22} + \frac{1}{47} = 0.100 + 0.0455 + 0.0213 = 0.1668\text{ μF}^{-1}\]
-    \[C_{eq} = \frac{1}{0.1668} = 5.99\text{ μF}\]
+    \[\frac{1}{C_{eq}} = \frac{1}{10} + \frac{1}{22} + \frac{1}{47} = 0.1000 + 0.0455 + 0.0213 = 0.1667\text{ μF}^{-1}\]
+
+    \[C_{eq} = \frac{1}{0.1667} = 6.00\text{ μF}\]
 
     **(c)** First find C2 ∥ C3:
 
@@ -80,6 +81,7 @@ An inductor has L = 50 mH. A current that increases linearly from 0 to 2 A in 10
     **(a)** The voltage across an inductor is \(v = L\, di/dt\). The rate of change is:
 
     \[\frac{di}{dt} = \frac{2\text{ A} - 0}{10 \times 10^{-3}\text{ s}} = 200\text{ A/s}\]
+
     \[v = L \frac{di}{dt} = 50 \times 10^{-3} \times 200 = 10\text{ V}\]
 
     **(b)** Energy stored at 2 A:

@@ -56,7 +56,9 @@ A microphone preamplifier has an input resistor of 1 kΩ at room temperature (T 
     **(a)** Thermal noise: \(V_n = \sqrt{4kTRB}\)
 
     \[V_n = \sqrt{4 \times 1.38\times10^{-23} \times 293 \times 1000 \times 20{,}000}\]
+
     \[= \sqrt{4 \times 1.38\times10^{-23} \times 293 \times 2\times10^7}\]
+
     \[= \sqrt{3.234\times10^{-13}} = 5.69\times10^{-7}\text{ V} = 0.569\text{ μV RMS}\]
 
     **(b)** After 40 dB gain (voltage ratio = 100):
@@ -98,14 +100,16 @@ An audio amplifier outputs a 1 kHz sine wave with amplitude 1 V (fundamental). M
     **(a)** THD calculation:
 
     \[\text{THD} = \frac{\sqrt{V_2^2 + V_3^2 + V_4^2 + V_5^2}}{V_1} \times 100\%\]
+
     \[= \frac{\sqrt{25^2 + 12^2 + 5^2 + 3^2}}{1000}\text{ mV/mV} \times 100\%\]
+
     \[= \frac{\sqrt{625 + 144 + 25 + 9}}{1000} \times 100\% = \frac{\sqrt{803}}{1000} \times 100\% = \frac{28.3}{1000} \times 100\% = 2.83\%\]
 
-    **(b)** THD in dB: \(20\log_{10}(0.0283) = 20 \times (-1.548) = -30.9\text{ dB}\) below the fundamental.
+    **(b)** THD in dB: \(20\log_{10}(0.0283) = 20 \times (-1.548) = -31.0\text{ dB}\) below the fundamental.
 
     **(c)** 2.83% THD far exceeds the 0.1% threshold for high-fidelity audio. This amplifier would produce audibly colored, distorted sound and is not suitable for high-fidelity applications.
 
-    **(d)** The 3rd harmonic (at 3× the fundamental) falls on the musical interval of an octave-plus-fifth above the fundamental. While some harmonic distortion can be masked or even preferred (even harmonics in vacuum tube amps), odd harmonics (3rd, 5th) create musically dissonant intervals that clash with the original signal, producing a harsh, buzzy character.
+    **(d)** The 3rd harmonic is an octave plus a fifth above the fundamental, which is consonant on its own. The concern is what it indicates: a symmetric (cubic) nonlinearity, which also produces the 3rd-order intermodulation products \(2f_1 - f_2\) and \(2f_2 - f_1\) with real program material. Those products are usually unrelated to the music and sound harsh.
 
 ---
 
@@ -119,7 +123,7 @@ A Class A audio amplifier delivers 10 W to a speaker load. The DC power supply p
 
 **(c)** How much power is dissipated as heat in each amplifier?
 
-**(d)** Why is Class A amplifier efficiency always less than 25%?
+**(d)** Why can a Class A amplifier with a resistive load never exceed 25% efficiency?
 
 ??? success "Solution"
     **(a)** Class A efficiency:
@@ -135,7 +139,11 @@ A Class A audio amplifier delivers 10 W to a speaker load. The DC power supply p
     - Class A: \(P_{heat} = 100 - 10 = 90\text{ W}\) (nine times the signal power!)
     - Class AB: \(P_{heat} = 16.7 - 10 = 6.7\text{ W}\)
 
-    **(d)** In Class A, the output transistors are biased to conduct continuously at maximum rated current, regardless of signal level. This maintains a constant power draw from the supply equal to \(V_{supply} \times I_{bias}\). The maximum efficiency with sinusoidal output is limited to \(P_{out,max}/P_{dc} = (V_{peak}^2/2R_L)/(V_{supply} \times V_{peak}/R_L) = 25\%\) — but only at full output. At lower signal levels (most of the time), efficiency is even lower. The transistors must be large enough to handle the continuously dissipated heat.
+    **(d)** In Class A, the output transistor conducts continuously with a bias current at least as large as the peak load current, so the supply power is nearly constant regardless of signal level. For a resistive (series-fed) load with supply voltage \(V_S\), the largest undistorted swing is \(V_{peak} = V_S/2\) and the average supply current is \(V_S/(2R_L)\):
+
+    \[\eta_{max} = \frac{P_{out,max}}{P_{dc}} = \frac{V_S^2/(8R_L)}{V_S^2/(2R_L)} = 25\%\]
+
+    This applies only at full output; at lower levels efficiency is even lower. Transformer or inductor loading raises the theoretical limit to 50%.
 
 ---
 
@@ -152,7 +160,7 @@ An audio system has three cascaded stages. Each stage's performance:
 
 **(c)** Calculate the total input-referred noise.
 
-**(d)** Why is the preamplifier's noise the most critical in the chain?
+**(d)** Why is the preamplifier's noise usually the most critical in a chain, and why is that not so here?
 
 ??? success "Solution"
     **(a)** Total gain: \(40 + 0 + 20 = 60\text{ dB}\), or voltage ratio \(= 1000\times\).
@@ -163,12 +171,12 @@ An audio system has three cascaded stages. Each stage's performance:
     - Stage 2 noise referred to input: divide by Stage 1 gain (×100): \(100/100 = 1\text{ μV}\)
     - Stage 3 noise referred to input: divide by Stages 1×2 gain (×100): \(500/100 = 5\text{ μV}\)
 
-    Dominant: Stage 3 noise is 5 μV input-referred — largest single contributor. But Stage 1 (2 μV) and Stage 3 (5 μV) are both significant.
+    The dominant source is Stage 3, at 5 μV input-referred. Stage 1 (2 μV) is also significant.
 
     **(c)** Total input-referred noise (add in quadrature):
 
     \[V_{n,total} = \sqrt{2^2 + 1^2 + 5^2} = \sqrt{4 + 1 + 25} = \sqrt{30} = 5.48\text{ μV}\]
 
-    **(d)** The preamplifier is critical because its noise is amplified by all subsequent stages. Every microvolt of preamplifier noise appears at the final output multiplied by 1000 (the total gain). By contrast, noise added by the final power amp stage passes through with gain 1 (it's already at the output). The noise cascade principle dictates that the first-stage noise figure dominates the entire system SNR.
+    **(d)** Preamplifier noise receives the full chain gain: 2 μV × 1000 = 2 mV at the output. Later noise is divided by the preceding gain when referred to the input, so with a high-gain preamp it usually matters little. Here the power amplifier's input-referred noise (500 μV) is so large that it still dominates: 500 μV × 10 = 5 mV at the output. Reducing it is the first improvement to make.
 
 </div>

@@ -97,12 +97,13 @@ version: 0.05
 - [ ] A) 400 Hz
 - [ ] B) 2000 Hz
 - [ ] C) 2400 Hz
-- [ ] D) 1600 Hz
+- [ ] D) 1800 Hz
 
 ??? success "Answer"
     **A) 400 Hz.** Third-order IMD products are \(2f_1 - f_2\) and \(2f_2 - f_1\). With \(f_1 = 800\ \text{Hz}\) and \(f_2 = 1200\ \text{Hz}\):
 
     \[2f_1 - f_2 = 2(800) - 1200 = 1600 - 1200 = 400\ \text{Hz}\]
+
     \[2f_2 - f_1 = 2(1200) - 800 = 2400 - 800 = 1600\ \text{Hz}\]
 
     400 Hz and 1600 Hz are the 3rd-order IMD products. The 400 Hz product (option A) is neither a harmonic of 800 Hz nor 1200 Hz — it is a non-harmonic intermodulation product.
@@ -117,27 +118,25 @@ version: 0.05
 - [ ] D) Random noise with no harmonic structure
 
 ??? success "Answer"
-    **B) Odd harmonics (3rd, 5th, 7th…).** Symmetric hard clipping of a sine wave converts it toward a square wave, which is defined by its odd-harmonic content (\(\frac{4A}{\pi}[\sin\omega t + \frac{1}{3}\sin 3\omega t + \frac{1}{5}\sin 5\omega t + \cdots]\)). Asymmetric clipping introduces both even and odd harmonics. Soft clipping, as in vacuum tubes, preferentially emphasizes even harmonics — which is why tube overdrive sounds more musical than transistor hard clipping.
+    **B) Odd harmonics (3rd, 5th, 7th…).** Symmetric hard clipping of a sine wave converts it toward a square wave, which is defined by its odd-harmonic content (\(\frac{4A}{\pi}[\sin\omega t + \frac{1}{3}\sin 3\omega t + \frac{1}{5}\sin 5\omega t + \cdots]\)). Asymmetric clipping introduces both even and odd harmonics. Symmetric soft clipping also gives only odd harmonics, but high-order harmonics are weaker than with hard clipping. Asymmetric stages, such as single-ended tube stages, add even harmonics.
 
 ---
 
-**9. A professional microphone preamplifier uses balanced input connections with a receiver CMRR of 90 dB. A 60 Hz hum signal of 10 mV is induced equally on both conductors of the cable. What is the hum level appearing at the differential output?**
+**9. A professional microphone preamplifier uses balanced input connections with a receiver CMRR of 90 dB and unity differential gain. A 60 Hz hum signal of 10 mV is induced equally on both conductors of the cable. What is the hum level appearing at the differential output?**
 
 - [ ] A) 10 mV
 - [ ] B) 316 μV
-- [ ] C) 3.16 μV
+- [ ] C) 0.316 μV
 - [ ] D) 31.6 nV
 
 ??? success "Answer"
-    **C) 3.16 μV.** CMRR of 90 dB means the common-mode rejection factor is:
+    **C) 0.316 μV.** CMRR = \(A_{diff}/A_{cm}\), so 90 dB corresponds to a rejection factor of
 
-    \[\text{Rejection factor} = 10^{90/20} = 10^{4.5} = 31{,}623\]
+    \[10^{90/20} = 10^{4.5} = 31{,}623\]
 
-    The residual common-mode signal at the output:
+    With unity differential gain, \(A_{cm} = 1/31{,}623\), and the residual hum is
 
     \[V_{hum,out} = \frac{10\ \text{mV}}{31{,}623} \approx 0.316\ \mu\text{V}\]
-
-    Wait — let's be precise. CMRR = \(A_{diff}/A_{cm}\). If the desired signal gain is 1 (unity), then \(A_{cm} = 1/31623\), so a 10 mV common-mode input produces \(10\ \text{mV}/31623 \approx 0.316\ \mu\text{V}\) output. Rounding to two significant figures: **3.16 μV** is the intended answer when the preamp gain is 10 (20 dB), making the effective hum relative to an amplified signal 3.16 μV. At unity gain: 0.316 μV. The key point: 90 dB CMRR reduces 10 mV of common-mode hum to a negligible level.
 
 ---
 
@@ -172,9 +171,9 @@ A microphone with source resistance \(R_s = 600\ \Omega\) is connected to a prea
 
     \[V_{R} = \sqrt{4 k_B T R \Delta f} = \sqrt{4 \times (1.38 \times 10^{-23}) \times 293 \times 600 \times 20{,}000}\]
 
-    \[= \sqrt{4 \times 1.38 \times 10^{-23} \times 3.516 \times 10^{6}}\]
+    \[= \sqrt{4 \times 1.38 \times 10^{-23} \times 3.516 \times 10^{9}}\]
 
-    \[= \sqrt{1.940 \times 10^{-16}} \approx 4.40 \times 10^{-8}\ \text{V} = 44.0\ \text{nV RMS}\]
+    \[= \sqrt{1.941 \times 10^{-13}} \approx 4.41 \times 10^{-7}\ \text{V} = 441\ \text{nV RMS}\]
 
     **(b)** Op-amp voltage noise over bandwidth:
 
@@ -184,11 +183,11 @@ A microphone with source resistance \(R_s = 600\ \Omega\) is connected to a prea
 
     **(c)** Total equivalent input noise (RMS sum):
 
-    \[V_{total} = \sqrt{V_R^2 + V_{opamp}^2} = \sqrt{(44.0\ \text{nV})^2 + (707\ \text{nV})^2}\]
+    \[V_{total} = \sqrt{V_R^2 + V_{opamp}^2} = \sqrt{(441\ \text{nV})^2 + (707\ \text{nV})^2}\]
 
-    \[= \sqrt{1936 + 499{,}849}\ \text{nV} = \sqrt{501{,}785}\ \text{nV} \approx 708.4\ \text{nV RMS}\]
+    \[= \sqrt{194{,}481 + 499{,}849}\ \text{nV} = \sqrt{694{,}330}\ \text{nV} \approx 833\ \text{nV RMS}\]
 
-    The op-amp dominates; the resistor's thermal noise is negligible here because 600 Ω is small.
+    The op-amp is the larger contributor, but the source resistor's thermal noise is not negligible.
 
     **(d)** Output noise with 50 dB gain. First, convert 50 dB to a voltage ratio:
 
@@ -196,7 +195,7 @@ A microphone with source resistance \(R_s = 600\ \Omega\) is connected to a prea
 
     Output noise:
 
-    \[V_{noise,out} = 708.4\ \text{nV} \times 316.2 = 223{,}875\ \text{nV} \approx 224\ \mu\text{V RMS}\]
+    \[V_{noise,out} = 833\ \text{nV} \times 316.2 = 263{,}400\ \text{nV} \approx 263\ \mu\text{V RMS}\]
 
 ---
 
@@ -213,11 +212,11 @@ A power amplifier is measured under two conditions. At 1 W output into 8 Ω, the
 
 **(a)** Calculate the THD at 1 W.
 
-**(b)** The 3rd harmonic is stronger than the 2nd. Is this more consistent with hard clipping or soft clipping? Explain.
+**(b)** The 3rd harmonic is stronger than the 2nd. Is this more consistent with a symmetric or an asymmetric nonlinearity? Explain.
 
-**(c)** At 50 W output (14.14 V RMS), the 3rd harmonic rises to 850 mV RMS with all other harmonics increasing proportionally by the same factor. Calculate the new THD.
+**(c)** At 25 W output (14.14 V RMS), the 3rd harmonic rises to 850 mV RMS with all other harmonics increasing proportionally by the same factor. Calculate the new THD.
 
-**(d)** Based on the THD values at 1 W and 50 W, comment on what this tells you about the amplifier's operating region.
+**(d)** Based on the THD values at 1 W and 25 W, comment on what this tells you about the amplifier's operating region.
 
 ??? success "Solution"
     **(a)** THD at 1 W output (\(V_1 = 2830\ \text{mV}\)):
@@ -228,9 +227,9 @@ A power amplifier is measured under two conditions. At 1 W output into 8 Ω, the
 
     \[= \frac{\sqrt{193.25}}{2830} \times 100\% = \frac{13.90}{2830} \times 100\% = 0.491\%\]
 
-    **(b)** The 3rd harmonic (12 mV) is more than twice the 2nd harmonic (5 mV). A strong 3rd harmonic relative to the 2nd is characteristic of **hard clipping** or transistor non-linearity — the cubic non-linearity term \(a_3 V_{in}^3\) in the transfer function directly generates 3rd-harmonic distortion. Soft clipping (tube-like) tends to produce stronger 2nd-harmonic content relative to the 3rd. The odd-harmonic dominance suggests a transistor amplifier approaching its linear-region limits.
+    **(b)** The 3rd harmonic (12 mV) is more than twice the 2nd harmonic (5 mV), so the nonlinearity is mainly **symmetric**: the cubic term \(a_3 V_{in}^3\) in the transfer function generates the 3rd harmonic. Asymmetry would appear mainly as even harmonics. These amplitudes alone do not show whether any limiting is hard or soft.
 
-    **(c)** At 50 W, \(V_1 = 14,140\ \text{mV}\). The 3rd harmonic rose from 12 mV to 850 mV — a factor of \(850/12 = 70.8\times\). Applying the same factor to all harmonics:
+    **(c)** At 25 W, \(V_1 = 14,140\ \text{mV}\). The 3rd harmonic rose from 12 mV to 850 mV — a factor of \(850/12 = 70.8\times\). Applying the same factor to all harmonics:
     - \(V_2 = 5.0 \times 70.8 = 354\ \text{mV}\)
     - \(V_3 = 850\ \text{mV}\)
     - \(V_4 = 2.0 \times 70.8 = 141.6\ \text{mV}\)
@@ -242,7 +241,7 @@ A power amplifier is measured under two conditions. At 1 W output into 8 Ω, the
 
     \[= \frac{\sqrt{969{,}373}}{14{,}140} \times 100\% = \frac{984.6}{14{,}140} \times 100\% \approx 6.96\%\]
 
-    **(d)** THD rose from 0.49% at 1 W to nearly 7% at 50 W. This dramatic increase indicates the amplifier is operating near or into clipping at 50 W. At 1 W, the output transistors are well within their linear region; at 50 W, they are approaching saturation. In a real design, the rated maximum power should keep THD below the acceptable threshold (typically <1% for consumer, <0.1% for high-fidelity). This amplifier should be rated for well under 50 W to deliver acceptable performance.
+    **(d)** THD rose from 0.49% at 1 W to nearly 7% at 25 W. This dramatic increase indicates the amplifier is operating near or into clipping at 25 W. At 1 W, the output transistors are well within their linear region; at 25 W, they are approaching saturation. In a real design, the rated maximum power should keep THD below the acceptable threshold (typically <1% for consumer, <0.1% for high-fidelity). This amplifier should be rated for well under 25 W to deliver acceptable performance.
 
 ---
 
@@ -321,12 +320,15 @@ The input signal from the microphone is 2 mV RMS. The noise sources are independ
     **(a)** Each stage's noise, referred to the output, is multiplied by the gain of all subsequent stages.
 
     - **Preamp noise** at output: The preamp noise (1 μV at its input) is multiplied by the preamp gain (200) to reach the equalizer input, then by the power amp gain (50):
+
     \[V_{n,preamp,out} = 1\ \mu\text{V} \times 200 \times 50 = 10{,}000\ \mu\text{V} = 10\ \text{mV RMS}\]
 
     - **Equalizer noise** at output: Equalizer gain is 1, so equalizer noise (50 μV at its input) is multiplied only by the power amp gain (50):
+
     \[V_{n,EQ,out} = 50\ \mu\text{V} \times 1 \times 50 = 2{,}500\ \mu\text{V} = 2.5\ \text{mV RMS}\]
 
     - **Power amplifier noise** at output: Power amp noise (200 μV at its input) passes through the power amp gain (50):
+
     \[V_{n,PA,out} = 200\ \mu\text{V} \times 50 = 10{,}000\ \mu\text{V} = 10\ \text{mV RMS}\]
 
     The **preamplifier and power amplifier contribute equally** (10 mV each), with the equalizer contributing 2.5 mV — less than a third as much. The preamp dominates when referred to the output because of its gain; the power amp dominates in absolute terms because of its large input-referred noise.

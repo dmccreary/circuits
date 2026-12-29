@@ -504,6 +504,7 @@ Chapter 3 introduces Kirchhoff's Laws — the two fundamental conservation princ
 ---
 
 ??? question "Self-Check: Can You Answer These?"
+
     1. A 5V source connects to two 10kΩ resistors in series. What current flows? What is the voltage across each resistor?
     2. Those same resistors are now in parallel across the 5V source. What is the equivalent resistance? What is the total current? What current flows through each resistor?
     3. You need exactly 2.5V from a 9V battery using a voltage divider. If R1 = 2.6kΩ, what should R2 be? (Hint: \(V_{out}/V_{in} = R_2/(R_1 + R_2)\))

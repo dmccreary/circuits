@@ -49,7 +49,7 @@ A series RLC circuit has R = 50 Ω, L = 10 mH, and C = 1 μF.
 
     **(c)** Bandwidth and Q are linked: \(\text{BW} = f_0 / Q\).
 
-    **(d)** The half-power frequencies are symmetrically placed (on a log scale) around \(f_0\): \(f_1 = f_0 - \text{BW}/2\) and \(f_2 = f_0 + \text{BW}/2\) (linear approximation valid for high Q).
+    **(d)** The half-power frequencies are symmetric around \(f_0\) on a log scale, with \(f_2 - f_1 = \text{BW}\): \(f_{1,2} = \sqrt{f_0^2 + (\text{BW}/2)^2} \mp \text{BW}/2\). The simpler \(f_0 \mp \text{BW}/2\) is an approximation for high Q; here Q is only 2.
 
 ---
 
@@ -99,7 +99,7 @@ You want to build an RL high-pass filter (output taken across L) with \(f_c = 8\
 
 A microphone outputs −60 dBu. The signal passes through:
 1. A preamplifier with gain +40 dB
-2. An RC high-pass filter (cutoff 80 Hz) — assume the signal frequency is well above cutoff, so filter has ~0 dB insertion loss
+2. An RC high-pass filter (cutoff 20 Hz) — assume the signal frequency is well above cutoff, so filter has ~0 dB insertion loss
 3. A tone-control bass shelving filter that adds +6 dB boost below 200 Hz (the signal is at 100 Hz)
 4. A power amplifier with gain +20 dB
 
@@ -110,7 +110,7 @@ A microphone outputs −60 dBu. The signal passes through:
 **(c)** A mixing console has a maximum input of +24 dBu before clipping. Does any stage in the chain risk exceeding this limit?
 
 ??? tip "Hint"
-    **(a)** dBu levels add/subtract linearly with gain/attenuation in dB. Start at −60 dBu and add each stage's gain in order. The filter contributes 0 dB at 100 Hz since that's well above its 80 Hz cutoff. The bass shelf adds +6 dB at 100 Hz.
+    **(a)** dBu levels add/subtract linearly with gain/attenuation in dB. Start at −60 dBu and add each stage's gain in order. The filter contributes 0 dB at 100 Hz since that's five times its 20 Hz cutoff (the actual loss is about 0.2 dB). The bass shelf adds +6 dB at 100 Hz.
 
     **(b)** Sum all gains and add to the starting level.
 

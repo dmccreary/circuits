@@ -29,8 +29,11 @@ An RC circuit has R = 47 kΩ and C = 10 μF.
     **(c)** Setting \(V_C = 0.99 V_S\):
 
     \[0.99 V_S = V_S(1 - e^{-t/\tau})\]
+
     \[e^{-t/\tau} = 0.01\]
+
     \[-t/\tau = \ln(0.01) = -4.605\]
+
     \[t = 4.605\tau = 4.605 \times 0.47 = 2.16\text{ s}\]
 
     This confirms the "5τ rule": at 5τ = 2.35 s the capacitor is 99.3% charged.
@@ -56,8 +59,8 @@ A 1 μF capacitor (initially uncharged) is connected to a 12 V source through a 
 
     **(b)** Evaluating:
 
-    - At t = 5 ms = 0.5τ: \(V_C = 12(1 - e^{-0.5}) = 12(1 - 0.607) = 4.71\text{ V}\)
-    - At t = 10 ms = τ: \(V_C = 12(1 - e^{-1}) = 12(0.632) = 7.58\text{ V}\)
+    - At t = 5 ms = 0.5τ: \(V_C = 12(1 - e^{-0.5}) = 12(1 - 0.607) = 4.72\text{ V}\)
+    - At t = 10 ms = τ: \(V_C = 12(1 - e^{-1}) = 12(0.632) = 7.59\text{ V}\)
     - At t = 50 ms = 5τ: \(V_C = 12(1 - e^{-5}) = 12(0.993) = 11.92\text{ V}\)
 
     **(c)** Initial current (capacitor uncharged, acts as short circuit):
@@ -85,14 +88,18 @@ A 470 μF capacitor is initially charged to 9 V. At t = 0, it is connected to a 
 ??? success "Solution"
     **(a)** \(\tau = RC = 2200 \times 470 \times 10^{-6} = 1.034\text{ s}\)
 
-    **(b)** \[V_C(t) = 9\,e^{-t/1.034}\text{ V}\]
+    **(b)**
+
+    \[V_C(t) = 9\,e^{-t/1.034}\text{ V}\]
 
     **(c)** Initial discharge current: \(i(0) = V_0/R = 9/2200 = 4.09\text{ mA}\) (flowing out of capacitor)
 
     **(d)** Set \(V_C = 1\text{ V}\):
 
     \[1 = 9\,e^{-t/1.034}\]
+
     \[e^{-t/1.034} = 1/9 = 0.111\]
+
     \[t = -1.034\ln(0.111) = 1.034 \times 2.197 = 2.27\text{ s}\]
 
 ---
@@ -113,9 +120,12 @@ An RL circuit has L = 100 mH and R = 20 Ω. A 10 V source is switched in at t = 
     **(a)** Time constant and final current:
 
     \[\tau = \frac{L}{R} = \frac{0.1}{20} = 5\text{ ms}\]
+
     \[I_{final} = \frac{V_S}{R} = \frac{10}{20} = 0.5\text{ A}\]
 
-    **(b)** \[i_L(t) = 0.5\left(1 - e^{-t/0.005}\right)\text{ A}\]
+    **(b)**
+
+    \[i_L(t) = 0.5\left(1 - e^{-t/0.005}\right)\text{ A}\]
 
     **(c)** Inductor voltage: \(v_L = V_S - i_L R\). At t = 0: \(v_L(0) = 10 - 0 = 10\text{ V}\) (inductor supports full source voltage). At t = τ: \(v_L(\tau) = 10\,e^{-1} = 3.68\text{ V}\).
 
@@ -145,7 +155,9 @@ A circuit is switched at t = 0. The voltage at node X is measured to be 8 V befo
     **(c)** Set \(V_X = 3\text{ V}\):
 
     \[3 = 2 + 6\,e^{-t/0.33}\]
+
     \[e^{-t/0.33} = 1/6\]
+
     \[t = -0.33\ln(1/6) = 0.33 \times 1.792 = 0.59\text{ s}\]
 
 </div>

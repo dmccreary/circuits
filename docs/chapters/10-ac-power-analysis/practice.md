@@ -93,7 +93,7 @@ A source has Thévenin equivalent \(V_{th} = 100\angle 0°\) V and \(Z_{th} = 4 
 ??? tip "Hint"
     **(a)** Maximum power transfer in AC occurs when the load is the **complex conjugate** of the source impedance: \(Z_L = Z_{th}^*\). If \(Z_{th} = R_{th} + jX_{th}\), then \(Z_L = R_{th} - jX_{th}\).
 
-    **(b)** At conjugate match, the reactances cancel and the circuit reduces to purely resistive. The current is \(I = V_{th}/(2R_{th})\) and \(P_{max} = \frac{|V_{th}|^2}{8R_{th}}\).
+    **(b)** At conjugate match, the reactances cancel and the circuit reduces to purely resistive. Treating \(V_{th}\) as an RMS phasor, as this chapter does, the current is \(I = V_{th}/(2R_{th})\) and \(P_{max} = \frac{|V_{th}|^2}{4R_{th}}\). (If 100 V were a peak value, the denominator would be \(8R_{th}\).)
 
     **(c)** For a purely resistive load, the optimal \(R_L = |Z_{th}|\). Then compute I and \(P = I^2 R_L\).
 

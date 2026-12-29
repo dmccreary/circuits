@@ -203,9 +203,10 @@ An op-amp datasheet specifies GBW = 8 MHz and slew rate SR = 3 V/µs.
     **To meet the requirement:**
 
     Required slew rate:
+
     \[SR_{min} = 2\pi f V_{peak} = 2\pi \times 150{,}000 \times 5 = 4.71\ \text{V/µs}\]
 
-    Select an op-amp with SR ≥ 5 V/µs (with margin). For example, the TL071 (SR = 13 V/µs) or OPA2134 (SR = 20 V/µs) would work.
+    Select an op-amp with SR ≥ 5 V/µs (with margin) and keep GBW ≥ 40 × 150 kHz = 6 MHz. For example, the OPA2134 (GBW = 8 MHz, SR = 20 V/µs) would work. The TL071 has enough slew rate, but its 3 MHz GBW is too low for a gain of 40 at 150 kHz.
 
 ---
 
@@ -245,7 +246,7 @@ A summing amplifier has the following configuration:
 
     Alternatively, using the formula directly:
 
-    \[V_{out} = -R_f\!\left(\frac{V_1}{R_1} + \frac{V_2}{R_2} + \frac{V_3}{R_3}\right) = -40\!\left(\frac{0.5}{10} + \frac{-1.2}{20} + \frac{2.0}{40}\right)\!\text{k} = -40(0.05 - 0.06 + 0.05)\ \text{mA} = -1.6\ \text{V}\]
+    \[V_{out} = -R_f\!\left(\frac{V_1}{R_1} + \frac{V_2}{R_2} + \frac{V_3}{R_3}\right) = -(40\ \text{k}\Omega)(0.05 - 0.06 + 0.05)\ \text{mA} = -1.6\ \text{V}\]
 
     **(d)** The output is −1.6 V. With ±15 V supply, the linear output range is approximately ±13 V. Since −1.6 V is well within this range, the op-amp remains in its linear region. The golden rules apply and the result is valid.
 
@@ -272,9 +273,9 @@ An op-amp integrator has \(R = 22\ \text{k}\Omega\) and \(C = 47\ \text{nF}\). A
 
     **(b)** For a constant input \(V_{in} = +3\ \text{V}\), the integrator output ramps linearly:
 
-    \[V_{out}(t) = -\frac{V_{in}}{RC}\cdot t = -\frac{3\ \text{V}}{1.034\ \text{ms}}\cdot t = -2{,}902 \cdot t\ \ (\text{with } t \text{ in seconds})\]
+    \[V_{out}(t) = -\frac{V_{in}}{RC}\cdot t = -\frac{3\ \text{V}}{1.034\ \text{ms}}\cdot t = -2{,}901 \cdot t\ \ (\text{with } t \text{ in seconds})\]
 
-    Or equivalently: \(V_{out}(t) = -2.902\,t/\text{ms}\ \text{V}\)
+    Or equivalently: \(V_{out}(t) = -2.901\,t/\text{ms}\ \text{V}\)
 
     **(c)** Time to reach −6 V:
 
@@ -286,6 +287,6 @@ An op-amp integrator has \(R = 22\ \text{k}\Omega\) and \(C = 47\ \text{nF}\). A
 
     After 3.79 ms, the output reaches −11 V and pins to the negative rail. The golden rules no longer apply once the op-amp saturates.
 
-    **(e)** Shape description: \(V_{out}\) is a straight line with slope \(-2{,}902\ \text{V/s}\) starting at 0 V at \(t = 0\), crossing −6 V at \(t = 2.07\ \text{ms}\), and clamping at −11 V at \(t = 3.79\ \text{ms}\). After saturation, the output remains flat at −11 V regardless of the input.
+    **(e)** Shape description: \(V_{out}\) is a straight line with slope \(-2{,}901\ \text{V/s}\) starting at 0 V at \(t = 0\), crossing −6 V at \(t = 2.07\ \text{ms}\), and clamping at −11 V at \(t = 3.79\ \text{ms}\). After saturation, the output remains flat at −11 V regardless of the input.
 
 ---

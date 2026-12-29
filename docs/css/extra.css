@@ -803,3 +803,9 @@ iframe[src*="/sims/"], iframe[src="main.html"] {
   color: #ffffff !important;
   border-color: #5A3EED;
 }
+
+/* KaTeX's hidden MathML is absolutely positioned. Anchor it to its formula so
+   math inside a scrolling table cannot widen the whole page on phones. */
+.md-typeset .katex {
+    position: relative;
+}

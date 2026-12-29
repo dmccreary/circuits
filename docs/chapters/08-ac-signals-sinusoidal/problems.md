@@ -38,7 +38,7 @@ A sinusoidal voltage is given by \(v(t) = 325\cos(314.16t - 30°)\) volts.
 
     **(c)** At t = 0:
 
-    \[v(0) = 325\cos(-30°) = 325 \times 0.866 = 281.6\text{ V}\]
+    \[v(0) = 325\cos(-30°) = 325 \times 0.866 = 281.5\text{ V}\]
 
     **(d)** Peak occurs when \(314.16t - 30° = 0°\), so \(t = 30°/314.16 = (30\pi/180)/314.16 = 0.524/314.16 = 1.667\text{ ms}\).
 
@@ -64,16 +64,19 @@ Perform the following complex number calculations, expressing results in both re
     **(b)** Multiplication (expand):
 
     \[(3+j4)(1-j2) = 3 - 6j + 4j - 8j^2 = 3 - 2j + 8 = 11 - 2j\]
+
     Polar: \(\sqrt{121+4}\angle\arctan(-2/11) = 11.18\angle -10.3°\)
 
     **(c)** Division in polar form (divide magnitudes, subtract angles):
 
     \[\frac{10\angle 45°}{2\angle -30°} = 5\angle(45° - (-30°)) = 5\angle 75°\]
+
     Rectangular: \(5\cos 75° + j5\sin 75° = 1.294 + j4.830\)
 
     **(d)** Magnitude and angle:
 
     \[|Z| = \sqrt{5^2 + 12^2} = \sqrt{25+144} = \sqrt{169} = 13\]
+
     \[\angle Z = \arctan(12/5) = \arctan(2.4) = 67.4°\]
 
 ---
@@ -156,6 +159,7 @@ A sinusoidal signal completes 3.5 cycles in 70 ms.
     **(a)** Period and frequency:
 
     \[T = \frac{70\text{ ms}}{3.5} = 20\text{ ms} = 0.020\text{ s}\]
+
     \[f = \frac{1}{T} = \frac{1}{0.020} = 50\text{ Hz}\]
 
     **(b)** Angular frequency:

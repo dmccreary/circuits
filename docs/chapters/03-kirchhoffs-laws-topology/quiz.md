@@ -61,6 +61,7 @@
     **C) 11 A.** By KCL, the sum of currents into a node equals the sum of currents out of the node:
 
     \[I_1 + I_2 = I_3\]
+
     \[4 + 7 = 11 \text{ A}\]
 
 ---
@@ -76,7 +77,9 @@
     **B) 2 A.** Applying KVL around the loop:
 
     \[+24 - I(4) - I(8) = 0\]
+
     \[24 = 12I\]
+
     \[I = 2 \text{ A}\]
 
 ---

@@ -120,11 +120,11 @@ version: 0.05
 ??? success "Answer"
     **B) 4.6 %.** Total harmonic distortion is:
 
-    \[\text{THD} = \frac{\sqrt{c_2^2 + c_3^2 + c_4^2}}{c_1} = \frac{\sqrt{20^2 + 10^2 + 5^2}}{500}\ \text{mV} = \frac{\sqrt{400 + 100 + 25}}{500} = \frac{\sqrt{525}}{500} \approx \frac{22.9}{500} \approx 4.6\,\%\]
+    \[\text{THD} = \frac{\sqrt{c_2^2 + c_3^2 + c_4^2}}{c_1} = \frac{\sqrt{20^2 + 10^2 + 5^2}}{500} = \frac{\sqrt{400 + 100 + 25}}{500} = \frac{\sqrt{525}}{500} \approx \frac{22.9}{500} \approx 4.6\,\%\]
 
 ---
 
-**9. The amplitude spectrum of a periodic signal shows lines at \(f_0,\ 3f_0,\ 5f_0,\ 7f_0\) only, with no DC component. Which combination of symmetries is consistent with this observation?**
+**9. The amplitude spectrum of a periodic signal shows lines at \(f_0,\ 3f_0,\ 5f_0,\ 7f_0\) only, with no DC component, and every component is a sine term. Which combination of symmetries is consistent with this observation?**
 
 - [ ] A) Even symmetry only
 - [ ] B) Odd symmetry and half-wave symmetry
@@ -132,7 +132,7 @@ version: 0.05
 - [ ] D) No symmetry
 
 ??? success "Answer"
-    **B) Odd symmetry and half-wave symmetry.** Odd symmetry eliminates the DC term (\(a_0 = 0\)) and all cosine terms. Half-wave symmetry eliminates all even harmonics. Together, these two properties leave only odd sine terms — exactly the pattern seen. Even symmetry would give cosine terms, not sine, which would not change the amplitude spectrum lines but is inconsistent with zero DC if no additional constraint removed it.
+    **B) Odd symmetry and half-wave symmetry.** Odd symmetry eliminates the DC term (\(a_0 = 0\)) and all cosine terms. Half-wave symmetry eliminates all even harmonics. Together, these two properties leave only odd sine terms — exactly the pattern seen. Even symmetry would give cosine terms instead of sine terms. It would produce the same amplitude spectrum, which is why the statement about sine terms is needed.
 
 ---
 
@@ -144,13 +144,13 @@ version: 0.05
 - [ ] D) The fundamental and 3rd harmonic only
 
 ??? success "Answer"
-    **C) The fundamental only.** The square wave contains odd harmonics at 500 Hz, 1.5 kHz, 2.5 kHz, \(\ldots\) The filter cutoff is 1.2 kHz, which lies between the fundamental (500 Hz) and the 3rd harmonic (1,500 Hz). Therefore only the 500 Hz fundamental passes without significant attenuation; the 3rd harmonic at 1.5 kHz is above the cutoff and is strongly attenuated. The output will be approximately sinusoidal.
+    **C) The fundamental only.** The square wave contains odd harmonics at 500 Hz, 1.5 kHz, 2.5 kHz, \(\ldots\) The filter cutoff is 1.2 kHz, which lies between the fundamental (500 Hz) and the 3rd harmonic (1,500 Hz). Therefore only the 500 Hz fundamental passes without significant attenuation; the 3rd harmonic at 1.5 kHz is above the cutoff and is attenuated more (to about 0.62 of its input amplitude for a first-order filter). The output is rounded and closer to a sinusoid.
 
 ---
 
 ## Practice Problems
 
-**Practice Problem 1.** A periodic triangular pulse train has period \(T = 2\ \text{ms}\) and peak amplitude \(A = 3\ \text{V}\). The waveform rises linearly from 0 to \(A\) over the first half-period and falls linearly from \(A\) to 0 over the second half-period (a symmetric triangle with zero DC).
+**Practice Problem 1.** A periodic triangular pulse train has period \(T = 2\ \text{ms}\) and peak amplitude \(A = 3\ \text{V}\). The waveform rises linearly from 0 to \(A\) over the first half-period and falls linearly from \(A\) to 0 over the second half-period (a symmetric triangle that ranges from 0 to \(A\)).
 
 **(a)** Identify all symmetries present.
 
@@ -158,40 +158,30 @@ version: 0.05
 
 **(c)** Compute the fundamental frequency \(f_0\) and the frequencies of the first three non-zero harmonics.
 
-**(d)** Write the leading two non-zero terms of the Fourier series (use the result that the even-symmetric triangle wave of amplitude \(A\) has \(a_n = 8A/(\pi^2 n^2)\) for odd \(n\) only).
+**(d)** Write the leading two non-zero terms of the Fourier series (use the result that a zero-mean triangle wave of peak amplitude \(B\) with its minimum at \(t = 0\) has \(a_n = -8B/(\pi^2 n^2)\) for odd \(n\) only).
 
 ??? success "Solution"
     **(a) Symmetry identification**
 
-    The waveform peaks at \(t = T/2\) and is zero at \(t = 0\) and \(t = T\). Centering the analysis at the peak, the waveform satisfies \(f(-t) = f(t)\) — **even symmetry**. It also satisfies \(f(t + T/2) = -f(t)\) only if the waveform goes negative, which it does not here. However, because the waveform is non-negative (ranging from 0 to \(A\)), it has a non-zero DC component and does **not** have half-wave symmetry. Even symmetry is the only applicable type.
+    The waveform is zero at \(t = 0\), peaks at \(t = T/2\) and repeats every \(T\). It satisfies \(f(-t) = f(t)\), so it has **even symmetry**. It never goes negative, so it does not have half-wave symmetry as given. After subtracting the average \(A/2\), however, the remaining triangle wave does have half-wave symmetry.
 
     **(b) Zero coefficient types**
 
-    Even symmetry \(\Rightarrow b_n = 0\) for all \(n\). The Fourier series contains only \(a_0\) and cosine terms.
+    Even symmetry gives \(b_n = 0\) for all \(n\). The hidden half-wave symmetry gives \(a_n = 0\) for even \(n \geq 2\). Only \(a_0\) and the odd cosine terms remain.
 
     **(c) Frequencies**
 
     \[f_0 = \frac{1}{T} = \frac{1}{2\times10^{-3}} = 500\ \text{Hz}\]
 
-    The waveform has even symmetry but not half-wave symmetry, so all harmonics (odd and even) are in principle present. The leading non-zero harmonics are at:
+    The first three nonzero harmonics are at 500 Hz, 1,500 Hz and 2,500 Hz.
 
-    \[f_1 = 500\ \text{Hz}, \quad f_2 = 1{,}000\ \text{Hz}, \quad f_3 = 1{,}500\ \text{Hz}\]
+    **(d) Leading two non-zero harmonic terms**
 
-    **(d) Leading two non-zero terms**
+    The DC component is \(a_0 = A/2 = 1.5\ \text{V}\). The zero-mean part has peak amplitude \(B = A/2\) and is at its minimum at \(t = 0\), so \(a_n = -4A/(\pi^2 n^2)\) for odd \(n\):
 
-    The DC component equals the average value of the waveform. For a symmetric triangle of amplitude \(A\) and zero minimum: \(a_0 = A/2 = 1.5\ \text{V}\).
+    \[a_1 = -\frac{4\times3}{\pi^2} \approx -1.216\ \text{V}, \qquad a_3 = -\frac{4\times3}{9\pi^2} \approx -0.135\ \text{V}\]
 
-    Using the given formula for odd harmonics \(a_n = 8A/(\pi^2 n^2)\) (valid for odd \(n\) when the triangle is defined as even-symmetric and half-wave symmetric about zero — here, because our waveform is non-negative, even harmonics are also present, but the dominant odd-harmonic terms govern):
-
-    \[a_1 = \frac{8A}{\pi^2} = \frac{8\times3}{\pi^2} \approx \frac{24}{9.87} \approx 2.43\ \text{V}\]
-
-    \[a_3 = \frac{8A}{9\pi^2} \approx \frac{24}{88.8} \approx 0.270\ \text{V}\]
-
-    Leading two non-zero harmonic terms:
-
-    \[f(t) \approx \frac{A}{2} + \frac{8A}{\pi^2}\cos(\omega_0 t) + \frac{8A}{9\pi^2}\cos(3\omega_0 t) + \cdots\]
-
-    \[\approx 1.5 + 2.43\cos(2\pi \cdot 500\, t) + 0.27\cos(2\pi \cdot 1{,}500\, t) + \cdots \quad [\text{V}]\]
+    \[f(t) \approx 1.5 - 1.216\cos(2\pi \cdot 500\, t) - 0.135\cos(2\pi \cdot 1{,}500\, t) - \cdots \quad [\text{V}]\]
 
 ---
 
@@ -228,9 +218,9 @@ version: 0.05
 
     \[P_\text{total} \approx \frac{8A^2}{\pi^2}\left(1 + \frac{1}{9} + \frac{1}{25} + \frac{1}{49} + \frac{1}{81}\right) = \frac{8\times25}{\pi^2}\left(1.000 + 0.111 + 0.040 + 0.020 + 0.012\right)\]
 
-    \[= \frac{200}{9.87}\times1.183 \approx 20.27 \times 1.183 \approx 23.98\ \text{W}\]
+    \[= \frac{200}{9.87}\times1.183 \approx 20.27 \times 1.183 \approx 23.99\ \text{W}\]
 
-    The exact total power is \(A^2 = 25\ \text{W}\) (into 1 \(\Omega\)), so the partial sum recovers \(23.98/25 \approx 95.9\,\%\) of the power with only five harmonics. Convergence is relatively slow — the \(1/n^2\) convergence of the power series (compared with \(1/n\) amplitude decay) means many terms are needed to approach 100 %. Note that \(\sum_{n\text{ odd}} 1/n^2 = \pi^2/8\), confirming the exact power \(8A^2/\pi^2 \times \pi^2/8 = A^2\).
+    The exact total power is \(A^2 = 25\ \text{W}\) (into 1 \(\Omega\)), so the partial sum recovers \(23.99/25 \approx 96.0\,\%\) of the power with only five harmonics. Convergence is relatively slow — the \(1/n^2\) convergence of the power series (compared with \(1/n\) amplitude decay) means many terms are needed to approach 100 %. Note that \(\sum_{n\text{ odd}} 1/n^2 = \pi^2/8\), confirming the exact power \(8A^2/\pi^2 \times \pi^2/8 = A^2\).
 
 ---
 
@@ -280,6 +270,7 @@ with \(\omega_c = 2\pi \times 2{,}000\ \text{rad/s}\) (cutoff frequency 2 kHz). 
     The filter also introduces a phase shift \(\phi_n = -\arctan(n/2)\) at each harmonic. The output is:
 
     \[v_{out}(t) \approx 2.277\sin(\omega_0 t - 26.6°) + 0.471\sin(3\omega_0 t - 56.3°)\]
+
     \[+ 0.189\sin(5\omega_0 t - 68.2°) + 0.100\sin(7\omega_0 t - 74.1°) + \cdots\]
 
     Phase angles: \(\phi_1 = -\arctan(0.5) \approx -26.6°\), \(\phi_3 = -\arctan(1.5) \approx -56.3°\), \(\phi_5 = -\arctan(2.5) \approx -68.2°\), \(\phi_7 = -\arctan(3.5) \approx -74.1°\).

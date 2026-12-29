@@ -219,21 +219,21 @@ d) Find the settling time (2% criterion).
 
 ??? success "Solution"
     **a)**
-    \(\omega_0 = 1/\sqrt{10^{-3}\times10^{-8}} = 1/\sqrt{10^{-11}} \approx 316{,}000\) rad/s
+    \(\omega_0 = 1/\sqrt{10^{-3}\times10^{-8}} = 1/\sqrt{10^{-11}} \approx 316{,}228\) rad/s
 
     \(\alpha = R/(2L) = 20/(2\times10^{-3}) = 10{,}000\) rad/s
 
-    \(\zeta = 10{,}000/316{,}000 \approx 0.0316\)
+    \(\zeta = 10{,}000/316{,}228 \approx 0.0316\)
 
-    \(\omega_d = \omega_0\sqrt{1-\zeta^2} \approx 316{,}000\sqrt{1-0.001} \approx 315{,}840\) rad/s
+    \(\omega_d = \omega_0\sqrt{1-\zeta^2} \approx 316{,}228\sqrt{1-0.001} \approx 316{,}070\) rad/s
 
     **b)** Step response (capacitor voltage):
 
     \(v_C(t) = 5\left[1 - \frac{e^{-10{,}000t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t + \cos^{-1}\zeta)\right]\) V
 
-    **c)** \(PO = e^{-\pi\times0.0316/\sqrt{1-0.001}} \times 100 = e^{-0.0992}\times100 \approx 90.6\%\)
+    **c)** \(PO = e^{-\pi\times0.0316/\sqrt{1-0.001}} \times 100 = e^{-0.0992}\times100 \approx 90.5\%\)
 
-    Peak voltage: \(V_{peak} = 5(1 + 0.906) = 9.53\) V — the capacitor voltage nearly doubles during the overshoot! This illustrates why very lightly damped circuits can be dangerous.
+    Peak voltage: \(V_{peak} = 5(1 + 0.905) = 9.53\) V — the capacitor voltage nearly doubles during the overshoot! This illustrates why very lightly damped circuits can be dangerous.
 
     **d)** \(t_s = 4/\alpha = 4/10{,}000 = 0.4\) ms
 

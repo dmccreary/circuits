@@ -73,10 +73,10 @@ let animTime   = 0;
 const SL_LM = 280;
 const SL_X  = SL_LM;
 const SL_W  = CW - SL_LM - 20;
-const SL_VS = circuitH + 42;
-const SL_R1 = circuitH + 70;
+const SL_VS = circuitH + 46;
+const SL_R1 = circuitH + 72;
 const SL_R2 = circuitH + 98;
-const SL_R3 = circuitH + 126;
+const SL_R3 = circuitH + 124;
 
 // ── Buttons ───────────────────────────────────────────────
 const BY = circuitH + 8;
@@ -305,7 +305,7 @@ function drawResistorV(x, y, w, h, label) {
     textSize(11);
     textStyle(BOLD);
     textAlign(RIGHT, CENTER);
-    text(label, cx - zigW - 6, y + h / 2);
+    text(label, cx - zigW - 6, y + h / 2 - 10);  // V2 goes underneath
     textStyle(NORMAL);
 }
 
@@ -349,12 +349,12 @@ function drawAmmeter() {
     textStyle(NORMAL);
     fill(0, 110, 0);
     textSize(11);
-    textAlign(LEFT, CENTER);
-    text('I = ' + fmtImA(), ax + r + 5, ay);
+    textAlign(CENTER, TOP);
+    text('I = ' + fmtImA(), ax, ay + r + 4);
 }
 
 function drawCurrentArrow() {
-    const ax = (CX1 + CX2) / 2 + 20;
+    const ax = (R1.x + R1.w + CX2) / 2;
     const ay = CY1 - 11;
     fill(190, 70, 10);
     noStroke();
@@ -373,13 +373,13 @@ function drawVoltageLabels() {
 
     fill(50, 50, 190);
     textAlign(CENTER, TOP);
-    text('V₁ = ' + fmtV(V1), (CX1 + CX2) / 2, CY1 + 7);
+    text('V₁ = ' + fmtV(V1), R1.x + R1.w / 2, CY1 + 20);
 
     textAlign(RIGHT, CENTER);
-    text('V₂ = ' + fmtV(V2), CX2 - 8, (CY2 + CY3) / 2 - 20);
+    text('V₂ = ' + fmtV(V2), R2.x + R2.w / 2 - R2.w * 0.38 - 6, R2.y + R2.h / 2 + 10);
 
     textAlign(CENTER, BOTTOM);
-    text('V₃ = ' + fmtV(V3), (CX3 + CX4) / 2, CY4 - 7);
+    text('V₃ = ' + fmtV(V3), R3.x + R3.w / 2, CY4 - 20);
 
     textStyle(NORMAL);
 }
@@ -402,8 +402,8 @@ function drawInfoPanel() {
     fill(255);
     textSize(11);
     textStyle(BOLD);
-    textAlign(CENTER, CENTER);
-    text('ANALYSIS — Stage ' + stage + ' / ' + NSTAGE, PANEL_X + pw / 2, 13);
+    textAlign(LEFT, CENTER);
+    text('ANALYSIS — Stage ' + stage + ' / ' + NSTAGE, lx, 13);
     textStyle(NORMAL);
 
     let y = 34;

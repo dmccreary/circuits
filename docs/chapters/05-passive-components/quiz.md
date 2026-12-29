@@ -62,15 +62,9 @@ version: 0.04
 - D) 80 mJ
 
 ??? success "Answer"
-    **B) 10 mJ**
+    **A) 40 mJ**
 
-    \(E = \frac{1}{2}LI^2 = \frac{1}{2} \times 5 \times 10^{-3} \times 16 = 40 \times 10^{-3} = 40\) mJ... wait, let me recalculate.
-
-    \(E = \frac{1}{2} \times 0.005 \times 16 = 0.04\) J = 40 mJ.
-
-    **Correction:** The correct answer is **A) 40 mJ**.
-
-    \(E = \frac{1}{2} \times 5\times10^{-3} \times 4^2 = \frac{1}{2} \times 0.005 \times 16 = 0.04\) J = 40 mJ.
+    \(E = \frac{1}{2}LI^2 = \frac{1}{2} \times 5 \times 10^{-3} \times 4^2 = 0.04\) J = 40 mJ.
 
 ---
 
@@ -243,7 +237,7 @@ c) What is the dB drop at the cutoff frequency?
 
     More directly: \(28.28 = 40/\sqrt{2}\), so the gain is \(40/\sqrt{2}\).
 
-    \(A_{dB} = 20\log_{10}(28.28) = 20 \times 1.452 = 29.04\) dB ≈ **29 dB**
+    \(A_{dB} = 20\log_{10}(28.28) = 20 \times 1.4515 = 29.03\) dB ≈ **29 dB**
 
     **c)** Drop = 32 − 29 = **3 dB** — this is the classic "−3 dB point" or "half-power point," since a voltage ratio of \(1/\sqrt{2}\) corresponds to a power ratio of 1/2 (i.e., −3 dB).
 

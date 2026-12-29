@@ -35,8 +35,11 @@ Calculate the impedance of each component at the specified frequency. Express in
     **(d)** Series RC at 200 Hz: \(\omega = 2\pi \times 200 = 1257\text{ rad/s}\)
 
     \[Z_C = \frac{1}{j \times 1257 \times 10\times10^{-6}} = -j\, 79.6\text{ Ω}\]
+
     \[Z_{total} = R + Z_C = 100 - j\, 79.6\text{ Ω}\]
+
     \[|Z| = \sqrt{100^2 + 79.6^2} = \sqrt{10000 + 6336} = \sqrt{16{,}336} = 127.8\text{ Ω}\]
+
     \[\theta = \arctan(-79.6/100) = -38.5°\]
 
 ---
@@ -69,7 +72,9 @@ A series circuit has R = 50 Ω, L = 20 mH, C = 5 μF. A source \(v_s = 10\cos(20
     **(d)** Voltages across each element:
 
     \[\mathbf{V}_R = \mathbf{I} Z_R = 0.128\angle 50.2° \times 50 = 6.40\angle 50.2°\text{ V}\]
+
     \[\mathbf{V}_L = \mathbf{I} Z_L = 0.128\angle 50.2° \times 40\angle 90° = 5.12\angle 140.2°\text{ V}\]
+
     \[\mathbf{V}_C = \mathbf{I} Z_C = 0.128\angle 50.2° \times 100\angle -90° = 12.8\angle -39.8°\text{ V}\]
 
 ---
@@ -120,11 +125,11 @@ A voltage source \(V_s = 10\angle 0°\text{ V}\) drives a series circuit with \(
 
     **(c)** This is an RC **low-pass filter** — the output is taken across the capacitor, which passes low frequencies and attenuates high frequencies.
 
-    **(d)** The −3 dB point occurs where \(|Z_C| = |Z_R|\), i.e., \(1/(\omega C) = R\):
+    **(d)** The −3 dB point occurs where \(|Z_C| = R\), that is, \(1/(\omega_c C) = R\):
 
-    \[\omega_c = \frac{1}{RC} = \frac{1}{100 \times C}\]
+    \[\omega_c = \frac{1}{RC}, \qquad f_c = \frac{1}{2\pi RC}\]
 
-    Since \(Z_C = -j100\text{ Ω}\) at the operating frequency means \(1/(\omega C) = 100\), so \(\omega C = 0.01\text{ S}\). The −3 dB point is at this same \(\omega\) when R also equals 100 Ω, confirming the analysis. \(f_c = \omega_c/(2\pi)\).
+    Here \(|Z_C| = 100\ \Omega = R\), so the source is already operating at the −3 dB frequency, consistent with \(|V_{out}| = 7.07\) V. A value in hertz cannot be found because \(C\) is not given.
 
 ---
 
@@ -143,11 +148,11 @@ A series RLC circuit is tuned to resonate at 100 kHz. The capacitor is 100 pF. T
 ??? success "Solution"
     **(a)** From \(\omega_0 = 1/\sqrt{LC}\): \(\omega_0 = 2\pi \times 10^5 = 628{,}318\text{ rad/s}\)
 
-    \[L = \frac{1}{\omega_0^2 C} = \frac{1}{(628{,}318)^2 \times 100\times10^{-12}} = \frac{1}{3.948\times10^{13} \times 10^{-10}} = \frac{1}{3948} = 253.3\ \mu\text{H}\]
+    \[L = \frac{1}{\omega_0^2 C} = \frac{1}{(628{,}318)^2 \times 100\times10^{-12}} = \frac{1}{3.948\times10^{11} \times 10^{-10}} = \frac{1}{39.48} = 25.33\text{ mH}\]
 
     **(b)** From \(Q = \omega_0 L / R\):
 
-    \[R = \frac{\omega_0 L}{Q} = \frac{628{,}318 \times 253.3\times10^{-6}}{50} = \frac{159.2}{50} = 3.18\ \Omega\]
+    \[R = \frac{\omega_0 L}{Q} = \frac{628{,}318 \times 25.33\times10^{-3}}{50} = \frac{15{,}915}{50} = 318\ \Omega\]
 
     **(c)** Bandwidth:
 
