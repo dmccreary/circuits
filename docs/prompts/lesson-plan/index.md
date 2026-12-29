@@ -56,9 +56,9 @@ Consider adding a header under the lesson name to clarify the main takeaway or c
 
 ### 2. **Image Resizing**
 
-Instead of relying on the image's width attribute, which might not always be supported, use a more widely accepted Markdown syntax or HTML tag:
+Instead of relying on the image's width attribute, which might not always be supported, use Markdown image syntax with an attribute list:
 
-```html
+```markdown
 ![Circuit Diagram](./circuit-diagram.png){ width="300" }
 ```
 
