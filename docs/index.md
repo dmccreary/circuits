@@ -1,5 +1,5 @@
 ---
-title: Circuits 1
+title: Interactive Circuits Textbook
 description: An intelligent interactive Circuits textbook for EE and CS students, with AI-generated content, interactive simulations, and audio-system applications.
 image: img/cover.png
 og:image: img/cover.png
@@ -32,10 +32,10 @@ The book combines concise written explanations, AI-generated worked examples, an
 
 ## How to Use This Book
 
-Use the left-hand navigation to explore:
+Explore the book:
 
-- **[Chapters](chapters/01-electric-charge-basic-quantities/)** — the core 16-chapter sequence, from electric charge through op-amp audio circuits
-- **[MicroSims](sims/)** — 50+ interactive simulations for hands-on exploration
+- **[Chapters](chapters/index.md)** — the core 16-chapter sequence, from electric charge through op-amp audio circuits
+- **[MicroSims](sims/)** — 65+ interactive simulations for hands-on exploration
 - **[Learning Graph](learning-graph/)** — an interactive visualization of the 300 concepts in the book and how they connect
 - **[Prompts](prompts/)** — AI prompt examples for generating circuit diagrams, worked examples, and more
 - **[FAQ](faq-general.md)** — common questions about the course and the toolkit
