@@ -29,7 +29,7 @@ The chapter covers power factor correction (how to add capacitors to improve eff
 
 ## Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter examines power in AC circuits, where phase relationships between voltage and current create fundamentally different behavior from DC. Students will learn about instantaneous, average, real, reactive, and apparent power, and understand how power factor affects energy efficiency. The chapter covers the power triangle, power factor correction using capacitors, power calculations in resistive, capacitive, and inductive elements, and maximum power transfer in AC systems.
 </p>

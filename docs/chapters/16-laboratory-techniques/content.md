@@ -60,10 +60,9 @@ An ammeter is connected <strong>in series</strong> — the circuit must be broke
 !!! warning "Never Connect an Ammeter in Parallel"
     Connecting an ammeter across a component creates a near-short circuit. The meter's low resistance will draw very large current, blowing the meter's internal fuse and potentially damaging the circuit. Always insert the meter in series.
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Measuring Current Without Breaking the Circuit**
-A surprisingly common error is attempting to measure current by touching the ammeter probes to two nodes without breaking the wire — in other words, connecting the meter in parallel rather than in series. The meter's near-zero resistance creates a short circuit across whatever is between those two nodes, blowing the fuse and potentially damaging components. Always break the circuit and insert the meter into the gap.
-</div>
+!!! mascot-warning "Common Mistake: Measuring Current Without Breaking the Circuit"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    A surprisingly common error is attempting to measure current by touching the ammeter probes to two nodes without breaking the wire — in other words, connecting the meter in parallel rather than in series. The meter's near-zero resistance creates a short circuit across whatever is between those two nodes, blowing the fuse and potentially damaging components. Always break the circuit and insert the meter into the gap.
 
 ### Resistance Measurement
 
@@ -71,7 +70,7 @@ A surprisingly common error is attempting to measure current by touching the amm
 The ohmmeter applies a known test current and measures the resulting voltage drop to calculate resistance. For accurate results, the component must be <strong>disconnected from the circuit</strong> (or at minimum, power must be removed and capacitors discharged). Parallel paths through other circuit elements will cause the meter to read a lower value than the actual component resistance.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 | Measurement | Connection | Mode | Key Requirement |
 |-------------|-----------|------|-----------------|
@@ -105,7 +104,7 @@ The <strong>vertical sensitivity</strong> sets the voltage scale in volts per di
 
 ### Reading Waveform Parameters
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 | Parameter | How to Measure |
 |-----------|---------------|
@@ -131,7 +130,7 @@ A <strong>function generator</strong> produces standard test waveforms — sine,
 Most function generators have a <strong>50 Ω output impedance</strong> \(R_s\). The generator's front-panel amplitude setting assumes the output is terminated into a matched 50 Ω load — in which case the load sees exactly half the open-circuit voltage (due to the voltage divider formed by \(R_s\) and the load). When driving a high-impedance circuit input (much greater than 50 Ω), nearly the full open-circuit voltage appears at the load, which is approximately twice the panel-indicated value.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 **Example — Function Generator Loading**
 
@@ -176,7 +175,7 @@ A <strong>spectrum analyzer</strong> displays amplitude as a function of frequen
 Key applications include measuring <strong>Total Harmonic Distortion (THD)</strong>, verifying filter stopband attenuation, identifying noise sources, and confirming that amplifier output is spectrally pure. Modern digital oscilloscopes provide a built-in FFT function that serves as a basic spectrum analyzer for many purposes.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 | Instrument | Domain | Primary Use |
 |-----------|--------|-------------|
@@ -226,7 +225,7 @@ For higher accuracy, use the oscilloscope's automatic frequency measurement or a
 To measure the phase difference between two signals of the same frequency, display both on a dual-channel oscilloscope with the same time base. Measure the time delay \(\Delta t\) between corresponding reference points (typically rising zero crossings) on the two signals. Calculate phase angle \(\phi\):
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\phi = \frac{\Delta t}{T} \times 360°\]
 
@@ -279,7 +278,7 @@ A <strong>1X (direct) probe</strong> connects the circuit directly to the oscill
 A <strong>10X probe</strong> includes an internal 9 MΩ series resistor that, combined with the oscilloscope's 1 MΩ input resistance, forms a 10:1 voltage divider. The oscilloscope compensates for this attenuation in its display. The key benefit is that the probe's input capacitance is dramatically reduced (~10 pF vs. ~100 pF), greatly reducing loading and extending usable bandwidth to 200 MHz or more.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 | Parameter | 1X Probe | 10X Probe |
 |-----------|---------|---------|
@@ -296,10 +295,9 @@ A <strong>10X probe</strong> includes an internal 9 MΩ series resistor that, co
 Use the 10X probe for the vast majority of measurements. Use 1X only when measuring signals too small to resolve with 10X attenuation.
 </p>
 
-<div class="mascot cappy" markdown>
-**Pro Tip: Default to the 10X Probe**
-Unless you are measuring signals smaller than ~10 mV, always use the 10X probe. The reduced input capacitance (~10 pF vs. ~100 pF) avoids loading high-impedance circuits and prevents the probe itself from shifting the cutoff frequency of RC networks. Many confusing "wrong" measurements — roll-off that appears too early, oscillations that appear and disappear when the probe is touched — vanish when a properly compensated 10X probe replaces a 1X probe.
-</div>
+!!! mascot-tip "Pro Tip: Default to the 10X Probe"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    Unless you are measuring signals smaller than ~10 mV, always use the 10X probe. The reduced input capacitance (~10 pF vs. ~100 pF) avoids loading high-impedance circuits and prevents the probe itself from shifting the cutoff frequency of RC networks. Many confusing "wrong" measurements — roll-off that appears too early, oscillations that appear and disappear when the probe is touched — vanish when a properly compensated 10X probe replaces a 1X probe.
 
 ### Probe Compensation Procedure
 
@@ -359,7 +357,7 @@ The three primary trigger controls are:
 <strong>AC coupling</strong> inserts a series capacitor that blocks the DC component, passing only the AC variation. This is useful when a small AC signal rides on a large DC offset — switching to AC coupling removes the offset, allowing the vertical scale to be increased to resolve the AC detail. It is also commonly used to examine ripple on power supply outputs.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 | Situation | Recommended Coupling |
 |-----------|---------------------|
@@ -414,7 +412,7 @@ Breadboards introduce parasitic effects that limit their usefulness at higher fr
 
 #### Diagram: Animated Switch Types
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/animated-switches/main.html" width="100%" height="440px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -434,7 +432,7 @@ Breadboards introduce parasitic effects that limit their usefulness at higher fr
 <li><strong>Component lead visible:</strong> The lead outline should be visible through the solder. This confirms the solder wetted the lead properly.</li>
 </ul>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 | Defect | Appearance | Cause | Effect |
 |--------|-----------|-------|--------|
@@ -470,7 +468,7 @@ When a circuit does not behave as expected, a systematic debugging strategy find
 <li><strong>Compare to theory:</strong> At each node, calculate what the voltage or waveform should be. When the measured value disagrees with calculation, the fault is nearby — check component values, orientation (polarized components), and connections.</li>
 </ol>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 | Symptom | Most Likely Causes |
 |---------|-------------------|
@@ -492,10 +490,9 @@ When a circuit does not behave as expected, a systematic debugging strategy find
 Every measurement instrument, when connected to a circuit, interacts with that circuit. Understanding how instruments load the circuit — and quantifying the resulting measurement error — is essential for interpreting readings correctly.
 </p>
 
-<div class="mascot rezi" markdown>
-**Definition: Loading Error**
-Loading error is the systematic measurement error introduced when an instrument's own impedance forms a voltage divider with the circuit's Thévenin resistance. A voltmeter with finite input impedance \(R_{meter}\) draws current from the circuit, causing the measured voltage to be lower than the true open-circuit voltage. Loading error increases as the source impedance rises relative to the meter impedance.
-</div>
+!!! mascot-definition "Sparky’s Definition — Loading Error"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    Loading error is the systematic measurement error introduced when an instrument's own impedance forms a voltage divider with the circuit's Thévenin resistance. A voltmeter with finite input impedance \(R_{meter}\) draws current from the circuit, causing the measured voltage to be lower than the true open-circuit voltage. Loading error increases as the source impedance rises relative to the meter impedance.
 
 ### Voltage Measurement Loading Error
 
@@ -503,7 +500,7 @@ Loading error is the systematic measurement error introduced when an instrument'
 When a voltmeter with internal resistance \(R_{meter}\) is connected across a source with Thevenin resistance \(R_{source}\), the meter and source resistance form a voltage divider. The meter reads:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_{measured} = V_{actual} \times \frac{R_{meter}}{R_{meter} + R_{source}}\]
 
@@ -517,13 +514,12 @@ The fractional loading error is:
 The loading error is negligible when \(R_{meter} \gg R_{source}\). A 10 MΩ meter measuring across a 1 kΩ source introduces only 0.01% error. The same meter measuring across a 1 MΩ source introduces nearly 9% error.
 </p>
 
-<div class="mascot ohmy" markdown>
-**Key Formula: Voltage Divider Loading Error**
+!!! mascot-thinking "Key Formula: Voltage Divider Loading Error"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[V_{measured} = V_{actual} \times \frac{R_{meter}}{R_{meter} + R_{source}}\]
+    \[V_{measured} = V_{actual} \times \frac{R_{meter}}{R_{meter} + R_{source}}\]
 
-The fractional error is \(R_{source}/(R_{meter} + R_{source})\). To keep error below 1%, you need \(R_{meter} > 99 \times R_{source}\) — at least 100× larger than the source impedance. Rule of thumb: a 10 MΩ DMM reads accurately in circuits with source impedance below ~100 kΩ.
-</div>
+    The fractional error is \(R_{source}/(R_{meter} + R_{source})\). To keep error below 1%, you need \(R_{meter} > 99 \times R_{source}\) — at least 100× larger than the source impedance. Rule of thumb: a 10 MΩ DMM reads accurately in circuits with source impedance below ~100 kΩ.
 
 <div style="background: #FFF7DD; border: 2px solid #F0D87A; border-radius: 10px; padding: 24px; margin: 1.5rem 0;">
 <p style="color: #B8860B; font-weight: 700; font-size: 1.08rem; margin-top: 0; margin-bottom: 14px;">Worked Example — Loading Error Calculation</p>
@@ -582,14 +578,13 @@ Electrical hazards are invisible and act faster than human reflexes. The safety 
 <li><strong>Never work alone on high-voltage equipment.</strong> At voltages above mains level (120/240 V AC), a second person must be present and know how to cut power and provide first aid.</li>
 </ol>
 
-<div class="mascot fusi" markdown>
-**Safety Warning: Electrical Shock and Capacitor Stored Energy**
-Even lab bench power supplies can deliver dangerous currents if a fault path exists through the body. At 50 V DC across dry skin, current through the chest can reach 5 mA — enough to be painful and disorienting. Mains-connected equipment (oscilloscopes, power supplies) shares a ground that is referenced to earth — probing line-voltage circuits with a standard oscilloscope probe can expose the chassis to mains potential and risk electrocution. Always use an isolation transformer when measuring inside mains-connected equipment, discharge large electrolytic capacitors through a resistor before touching internal nodes, and apply the one-hand rule whenever a circuit cannot be de-energized.
-</div>
+!!! mascot-warning "Safety Warning: Electrical Shock and Capacitor Stored Energy"
+    ![Sparky giving a safety warning](../../img/mascots/warning.png){ .mascot-admonition-img }
+    Even lab bench power supplies can deliver dangerous currents if a fault path exists through the body. At 50 V DC across dry skin, current through the chest can reach 5 mA — enough to be painful and disorienting. Mains-connected equipment (oscilloscopes, power supplies) shares a ground that is referenced to earth — probing line-voltage circuits with a standard oscilloscope probe can expose the chassis to mains potential and risk electrocution. Always use an isolation transformer when measuring inside mains-connected equipment, discharge large electrolytic capacitors through a resistor before touching internal nodes, and apply the one-hand rule whenever a circuit cannot be de-energized.
 
 ### Voltage Hazard Thresholds
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 | Voltage Range | Risk Level | Required Precautions |
 |--------------|------------|---------------------|

@@ -9,7 +9,7 @@ This page shows all Sparky mascot images and admonition styles for reference.
 Check that all images have a transparent background and do not have excessive
 padding around the drawing.
 
-Note that the images below have a dashed blue border so you can clearly see the padding.
+Note that the images below have a dashed gray border so you can clearly see the padding.
 
 
 
@@ -22,6 +22,10 @@ Note that the images below have a dashed blue border so you can clearly see the 
     Welcome to the Circuits course! I'm Sparky, your guide through the fascinating
     world of electronic circuits. Buckle up — we're about to discover how electrons
     flow, how components behave, and how to build real-world circuits!
+
+!!! mascot-definition "Sparky’s Definition — Electric Current"
+    ![Sparky the Lightbulb](../img/mascots/neutral.png){ .mascot-admonition-img }
+    Electric current is the rate at which charge passes a point in a circuit.
 
 !!! mascot-thinking "Sparky Thinking"
     ![Sparky thinking](../img/mascots/thinking.png){ .mascot-admonition-img }
@@ -54,27 +58,27 @@ Note that the images below have a dashed blue border so you can clearly see the 
     analyze everything from smartphone chargers to spacecraft power systems.
     Take a moment to appreciate what you just learned!
 
-## Image Boundry Tests
+## Image Boundary Tests
 
 <style type="text/css">
   .image-test img {
-    border: 1px dashed blue;
+    border: 1px dashed gray;
   }
 </style>
 
 <div class="image-test grid cards" markdown>
 1. Neutral
-![](../img/mascots/neutral.png){ width="150px"}
+![Sparky in the neutral pose](../img/mascots/neutral.png){ width="150px"}
 2. Welcome
-![](../img/mascots/welcome.png){ width="150px"}
+![Sparky in the welcome pose](../img/mascots/welcome.png){ width="150px"}
 3. Thinking
-![](../img/mascots/thinking.png){ width="150px"}
+![Sparky in the thinking pose](../img/mascots/thinking.png){ width="150px"}
 4. Tip
-![](../img/mascots/tip.png){ width="150px"}
+![Sparky in the tip pose](../img/mascots/tip.png){ width="150px"}
 5. Gentle Warning
-![](../img/mascots/warning.png){ width="150px"}
+![Sparky in the warning pose](../img/mascots/warning.png){ width="150px"}
 6. Encouraging
-![](../img/mascots/encouraging.png){ width="150px"}
+![Sparky in the encouraging pose](../img/mascots/encouraging.png){ width="150px"}
 7. Celebration
-![](../img/mascots/celebration.png){ width="150px"}
+![Sparky in the celebration pose](../img/mascots/celebration.png){ width="150px"}
 </div>

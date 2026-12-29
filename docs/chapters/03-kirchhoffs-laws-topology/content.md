@@ -29,7 +29,7 @@ Kirchhoff's two laws — the Current Law (KCL) and the Voltage Law (KVL) — are
 <strong style="color: #333;">Kirchhoff's Current Law</strong> is a direct consequence of the conservation of electric charge. It states that the algebraic sum of all currents entering and leaving any node in a circuit must equal zero. Every coulomb of charge that arrives at a node must also depart — charge cannot accumulate at a junction.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$\sum_{k=1}^{n} i_k = 0$$
 
@@ -37,16 +37,15 @@ $$\sum_{k=1}^{n} i_k = 0$$
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.5rem;">
 Equivalently, the total current flowing into a node equals the total current flowing out. By convention, currents entering a node are assigned positive signs and currents leaving are assigned negative signs. Consistent application of this sign convention ensures correct results.
-
-<div class="mascot rezi" markdown>
-**Definition: Kirchhoff's Current Law (KCL)**
-KCL states that the algebraic sum of all currents at any node in a circuit equals zero: \(\sum i_k = 0\). This is a direct consequence of conservation of charge — charge cannot accumulate at a junction. Equivalently, the sum of currents flowing **into** a node always equals the sum of currents flowing **out**.
-</div>
 </p>
+
+!!! mascot-definition "Sparky’s Definition — Kirchhoff's Current Law (KCL)"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    KCL states that the algebraic sum of all currents at any node in a circuit equals zero: \(\sum i_k = 0\). This is a direct consequence of conservation of charge — charge cannot accumulate at a junction. Equivalently, the sum of currents flowing **into** a node always equals the sum of currents flowing **out**.
 
 #### Diagram: KCL Node Visualization
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/kcl-node-viz/main.html" width="100%" height="500px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -71,7 +70,7 @@ Defining currents entering as positive: <span class="arithmatex">\(5 + 3 + I_3 =
 Therefore: <span class="arithmatex">\(I_3 = -8\)</span> A — the negative sign indicates current flows <strong>out</strong> of the node.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 10px 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-block" markdown>
 
 | Current | Direction | Value |
 |---------|-----------|-------|
@@ -91,15 +90,14 @@ Therefore: <span class="arithmatex">\(I_3 = -8\)</span> A — the negative sign 
 <strong style="color: #333;">Kirchhoff's Voltage Law</strong> is a consequence of conservation of energy. It states that the algebraic sum of all voltages around any closed loop in a circuit must equal zero. When traversing a closed path, voltage rises from sources are exactly balanced by voltage drops across resistive elements.
 </p>
 
-<div class="mascot ohmy" markdown>
-**Key Formula: Kirchhoff's Voltage Law (KVL)**
+!!! mascot-thinking "Key Formula: Kirchhoff's Voltage Law (KVL)"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[\sum_{k=1}^{n} v_k = 0\]
+    \[\sum_{k=1}^{n} v_k = 0\]
 
-Travel around any closed loop in any direction — the voltages across all elements must sum to zero. Assign **+** when you travel from − to + through a source or against current through a resistor; assign **−** otherwise. The loop direction you choose doesn't affect the final answer.
-</div>
+    Travel around any closed loop in any direction — the voltages across all elements must sum to zero. Assign **+** when you travel from − to + through a source or against current through a resistor; assign **−** otherwise. The loop direction you choose doesn't affect the final answer.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$\sum_{k=1}^{n} v_k = 0$$
 
@@ -119,7 +117,7 @@ Correct application of KVL requires a consistent sign convention. The standard a
 
 #### Diagram: KVL Loop Walkthrough
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/kvl-loop-walkthrough/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -136,7 +134,7 @@ Consider a circuit with a 12V battery and three series resistors: <span class="a
 First, determine the current using Ohm's Law:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 10px 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$I = \frac{V_{source}}{R_{total}} = \frac{12\text{V}}{2+3+1\;\Omega} = \frac{12\text{V}}{6\;\Omega} = 2\text{A}$$
 
@@ -146,7 +144,7 @@ $$I = \frac{V_{source}}{R_{total}} = \frac{12\text{V}}{2+3+1\;\Omega} = \frac{12
 Apply KVL starting at the battery's negative terminal, going clockwise:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 10px 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$+12\text{V} - (2\text{A})(2\;\Omega) - (2\text{A})(3\;\Omega) - (2\text{A})(1\;\Omega) = 0$$
 
@@ -167,7 +165,7 @@ The 12V supplied by the battery is entirely dissipated across the three resistor
 <strong style="color: #333;">Circuit topology</strong> is the study of how components are interconnected, independent of component type or value. Topological analysis determines the number of independent equations required to fully solve a circuit.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 24px 28px; margin: 1.5rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-block" markdown>
 
 | Term | Definition |
 |------|------------|
@@ -184,7 +182,7 @@ The 12V supplied by the battery is entirely dissipated across the three resistor
 The relationship between branches, nodes, and independent meshes is given by:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$b = n - 1 + m$$
 
@@ -196,7 +194,7 @@ where <span class="arithmatex">\(b\)</span> is the number of branches, <span cla
 
 #### Diagram: Circuit Topology Explorer
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/circuit-topology-explorer/main.html" width="100%" height="550px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -225,13 +223,12 @@ The <strong style="color: #333;">reference node</strong> serves as the zero-pote
 <p style="color: #2E7D32; font-weight: 700; font-size: 1.08rem; margin-top: 0; margin-bottom: 10px;">Reference Node Selection Guidelines</p>
 <p style="color: #333; line-height: 1.75; margin-bottom: 0;">
 Choose the node with the greatest number of connections to minimize the number of required equations. If a ground symbol is present in the schematic, use that node. The negative terminal of a voltage source is often a convenient choice.
-
-<div class="mascot cappy" markdown>
-**Pro Tip: Choose the Reference Node Strategically**
-Pick the node connected to the most branches as your reference (ground). This maximizes the number of node voltages that are directly known from voltage sources, reducing the number of equations you must solve. In a circuit with a battery, the battery's negative terminal is almost always the best reference node — it locks one node to 0 V and the other to the source voltage instantly.
-</div>
 </p>
 </div>
+
+!!! mascot-tip "Pro Tip: Choose the Reference Node Strategically"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    Pick the node connected to the most branches as your reference (ground). This maximizes the number of node voltages that are directly known from voltage sources, reducing the number of equations you must solve. In a circuit with a battery, the battery's negative terminal is almost always the best reference node — it locks one node to 0 V and the other to the source voltage instantly.
 
 ### Node Voltage Example
 
@@ -246,7 +243,7 @@ Consider a circuit with a 10V source, three nodes (A, B, and reference ground), 
 <p style="color: #555; line-height: 1.75;"><strong>Step 2:</strong> Define node voltages <span class="arithmatex">\(V_A\)</span> and <span class="arithmatex">\(V_B\)</span></p>
 <p style="color: #555; line-height: 1.75;"><strong>Step 3:</strong> Write KCL at each non-reference node. At node A (assuming all currents leaving):</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 10px 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$\frac{V_A - 10}{R_1} + \frac{V_A - V_B}{R_2} = 0$$
 
@@ -254,7 +251,7 @@ $$\frac{V_A - 10}{R_1} + \frac{V_A - V_B}{R_2} = 0$$
 
 <p style="color: #555; line-height: 1.75;">At node B:</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 10px 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$\frac{V_B - V_A}{R_2} + \frac{V_B - 0}{R_3} = 0$$
 
@@ -279,7 +276,7 @@ When a voltage source connects two non-reference nodes, the standard KCL equatio
 
 #### Diagram: Supernode Analysis
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/supernode-analysis/main.html" width="100%" height="480px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -302,14 +299,13 @@ The <strong style="color: #333;">mesh current method</strong> takes the compleme
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1rem;">
 When two meshes share a branch, the actual branch current is determined by the combination of both mesh currents:
-
-<div class="mascot sparky" markdown>
-**Common Mistake: Forgetting Shared-Branch Currents in Mesh Analysis**
-When two mesh currents pass through the same branch in **opposite** directions, the actual branch current is the **difference**, not the sum. Students often write \(I_{branch} = I_1 + I_2\) when it should be \(I_1 - I_2\). Always draw arrows for every mesh current before writing equations, and explicitly check the direction of each mesh current through each shared branch.
-</div>
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 24px 28px; margin: 1.5rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+!!! mascot-warning "Common Mistake: Forgetting Shared-Branch Currents in Mesh Analysis"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    When two mesh currents pass through the same branch in **opposite** directions, the actual branch current is the **difference**, not the sum. Students often write \(I_{branch} = I_1 + I_2\) when it should be \(I_1 - I_2\). Always draw arrows for every mesh current before writing equations, and explicitly check the direction of each mesh current through each shared branch.
+
+<div class="chapter-block" markdown>
 
 | Situation | Branch Current |
 |-----------|---------------|
@@ -330,7 +326,7 @@ Define mesh currents <span class="arithmatex">\(I_1\)</span> (left mesh, clockwi
 
 <p style="color: #555; line-height: 1.75;"><strong>Mesh 1 (left):</strong></p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 10px 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$V_s - I_1 R_1 - (I_1 - I_2)R_2 = 0$$
 
@@ -338,7 +334,7 @@ $$V_s - I_1 R_1 - (I_1 - I_2)R_2 = 0$$
 
 <p style="color: #555; line-height: 1.75;"><strong>Mesh 2 (right):</strong></p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 10px 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$-(I_2 - I_1)R_2 - I_2 R_3 = 0$$
 
@@ -348,7 +344,7 @@ $$-(I_2 - I_1)R_2 - I_2 R_3 = 0$$
 Rearranging into matrix form:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 10px 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$\begin{bmatrix} R_1 + R_2 & -R_2 \\ -R_2 & R_2 + R_3 \end{bmatrix} \begin{bmatrix} I_1 \\ I_2 \end{bmatrix} = \begin{bmatrix} V_s \\ 0 \end{bmatrix}$$
 
@@ -373,7 +369,7 @@ When a current source is shared between two meshes, a standard KVL equation cann
 
 #### Diagram: Mesh vs. Supermesh Comparison
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/mesh-supermesh-compare/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -400,7 +396,7 @@ Deactivating sources means:
 
 #### Diagram: Superposition Principle Demonstrator
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/superposition-demo/main.html" width="100%" height="550px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -412,7 +408,7 @@ Deactivating sources means:
 <strong style="color: #333;">Load resistance</strong> (<span class="arithmatex">\(R_L\)</span>) is the resistance of the component or subsystem being powered by a circuit. <strong style="color: #333;">Equivalent resistance</strong> (<span class="arithmatex">\(R_{eq}\)</span>) reduces a complex resistor network to a single resistance value that draws the same current from the source as the original network.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 24px 28px; margin: 1.5rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-block" markdown>
 
 | Configuration | Formula |
 |---------------|---------|
@@ -445,7 +441,7 @@ Two three-terminal resistor configurations frequently appear in circuit analysis
 Each wye resistor equals the product of the two adjacent delta resistors divided by the sum of all three delta resistors:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$R_1 = \frac{R_a R_b}{R_a + R_b + R_c} \qquad R_2 = \frac{R_b R_c}{R_a + R_b + R_c} \qquad R_3 = \frac{R_a R_c}{R_a + R_b + R_c}$$
 
@@ -457,7 +453,7 @@ $$R_1 = \frac{R_a R_b}{R_a + R_b + R_c} \qquad R_2 = \frac{R_b R_c}{R_a + R_b + 
 Each delta resistor equals the sum of all pairwise products of wye resistors divided by the opposite wye resistor:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$R_a = \frac{R_1 R_2 + R_2 R_3 + R_1 R_3}{R_3} \qquad R_b = \frac{R_1 R_2 + R_2 R_3 + R_1 R_3}{R_1} \qquad R_c = \frac{R_1 R_2 + R_2 R_3 + R_1 R_3}{R_2}$$
 
@@ -465,7 +461,7 @@ $$R_a = \frac{R_1 R_2 + R_2 R_3 + R_1 R_3}{R_3} \qquad R_b = \frac{R_1 R_2 + R_2
 
 #### Diagram: Delta-Wye Transformation Calculator
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/delta-wye-transform/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -490,7 +486,7 @@ $$R_a = \frac{R_1 R_2 + R_2 R_3 + R_1 R_3}{R_3} \qquad R_b = \frac{R_1 R_2 + R_2
 
 #### Diagram: Circuit Simplification Step-by-Step
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/circuit-simplification/main.html" width="100%" height="580px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -502,7 +498,7 @@ $$R_a = \frac{R_1 R_2 + R_2 R_3 + R_1 R_3}{R_3} \qquad R_b = \frac{R_1 R_2 + R_2
 With multiple analysis techniques available, the choice of method depends on the circuit characteristics:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 24px 28px; margin: 1.5rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-block" markdown>
 
 | Circuit Characteristic | Recommended Method |
 |-----------------------|-------------------|
@@ -532,7 +528,7 @@ For larger circuits, organizing the system of equations into matrix form enables
 <strong style="color: #333;">Node voltage formulation</strong> with <span class="arithmatex">\(n-1\)</span> unknowns:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$\mathbf{G} \mathbf{V} = \mathbf{I}$$
 
@@ -542,7 +538,7 @@ $$\mathbf{G} \mathbf{V} = \mathbf{I}$$
 <strong style="color: #333;">Mesh current formulation</strong> with <span class="arithmatex">\(m\)</span> unknowns:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$\mathbf{R} \mathbf{I} = \mathbf{V}$$
 
@@ -557,7 +553,7 @@ For circuits containing only passive elements and independent sources, both matr
 
 #### Diagram: Matrix Equation Builder
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/matrix-equation-builder/main.html" width="100%" height="550px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -565,7 +561,7 @@ For circuits containing only passive elements and independent sources, both matr
 
 ## Chapter Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter covered the fundamental laws and systematic methods for analyzing any DC circuit. Kirchhoff's Current Law enforces conservation of charge at nodes, while Kirchhoff's Voltage Law enforces conservation of energy around loops. Circuit topology — nodes, branches, loops, and meshes — determines the structure of analysis equations. The node voltage method and mesh current method provide systematic procedures that work for any linear circuit, with supernodes and supermeshes handling special source configurations. The superposition principle decomposes multi-source circuits into single-source problems. Delta-wye transformations enable simplification of circuits that cannot be reduced by series and parallel rules alone.
 </p>

@@ -33,7 +33,7 @@ Let's store some energy. (Unlike your coffee, these components actually return i
 
 ## Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter provides an in-depth examination of passive electronic components beyond basic resistors. Students will learn how capacitors store energy in electric fields and how inductors store energy in magnetic fields. The chapter covers series and parallel combinations of capacitors and inductors, mutual inductance between inductors, and the practical considerations of real versus ideal components. Understanding these energy storage elements is essential for analyzing dynamic circuits and filters in subsequent chapters. The chapter concludes with signal fundamentals — amplitude, frequency, phase, RMS value, and the decibel — forming the vocabulary needed for all AC and audio circuit work.
 </p>

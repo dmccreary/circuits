@@ -29,7 +29,7 @@ The chapter then applies these principles to audio engineering: how bass and tre
 
 ## Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter provides practical coverage of filter circuit design for audio and signal-processing applications. Students learn to design first-order RC and RL filters, second-order RLC band-pass filters, and introductory active filters using operational amplifiers. Filter specifications — cutoff frequency, resonant frequency, quality factor Q, bandwidth, roll-off rate, and gain — are connected to component selection using standard design equations. Audio applications ground the mathematics in real engineering context: bass and treble shelving filters, audio signal levels in dBV and dBu, headroom, dynamic range, and the microphone-to-speaker signal chain.
 </p>

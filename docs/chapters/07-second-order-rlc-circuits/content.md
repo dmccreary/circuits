@@ -45,7 +45,7 @@ A **second-order circuit** is any circuit whose behavior is described by a secon
 
 The general form of a second-order differential equation is:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\frac{d^2x}{dt^2} + 2\alpha\frac{dx}{dt} + \omega_0^2 x = f(t)\]
 
@@ -65,7 +65,7 @@ where \(x\) is the response (voltage or current), \(\alpha\) is the damping coef
 
 **Series RLC** — all components share the same current. Applying KVL and differentiating:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\frac{d^2i}{dt^2} + \frac{R}{L}\frac{di}{dt} + \frac{1}{LC}i = \frac{1}{L}\frac{dV_S}{dt}\]
 
@@ -75,7 +75,7 @@ Series RLC: \(\quad \alpha = \dfrac{R}{2L}, \qquad \omega_0 = \dfrac{1}{\sqrt{LC
 
 **Parallel RLC** — all components share the same voltage. Applying KCL:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 Parallel RLC: \(\quad \alpha = \dfrac{1}{2RC}, \qquad \omega_0 = \dfrac{1}{\sqrt{LC}}\)
 
@@ -83,10 +83,9 @@ Parallel RLC: \(\quad \alpha = \dfrac{1}{2RC}, \qquad \omega_0 = \dfrac{1}{\sqrt
 
 Notice that \(\omega_0\) is the same for both configurations — it depends only on L and C.
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Using the Wrong α Formula for Series vs Parallel**
-The damping coefficient \(\alpha\) has **different formulas** for series and parallel RLC circuits. Series: \(\alpha = R/2L\). Parallel: \(\alpha = 1/(2RC)\). Students frequently swap these — especially the placement of R. Notice that in series circuits, more R means more damping (larger \(\alpha\)), while in parallel circuits, more R means *less* damping (smaller \(\alpha\)). Always verify which topology you have before plugging in.
-</div>
+!!! mascot-warning "Common Mistake: Using the Wrong α Formula for Series vs Parallel"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    The damping coefficient \(\alpha\) has **different formulas** for series and parallel RLC circuits. Series: \(\alpha = R/2L\). Parallel: \(\alpha = 1/(2RC)\). Students frequently swap these — especially the placement of R. Notice that in series circuits, more R means more damping (larger \(\alpha\)), while in parallel circuits, more R means *less* damping (smaller \(\alpha\)). Always verify which topology you have before plugging in.
 
 <div class="msim-box"><button class="msim-btn" onclick="toggleFS(this)">⛶ Fullscreen</button>
 <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
@@ -144,7 +143,7 @@ drawRLC();
 
 To solve the homogeneous equation, assume \(x = Ae^{st}\). Substituting gives the **characteristic equation**:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[s^2 + 2\alpha s + \omega_0^2 = 0\]
 
@@ -166,7 +165,7 @@ The nature of the roots determines everything about the circuit response:
 
 The **natural frequency** \(\omega_0\) is the frequency at which an undamped circuit would oscillate forever — the circuit's preferred rhythm:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\omega_0 = \frac{1}{\sqrt{LC}} \text{ rad/s} \qquad f_0 = \frac{1}{2\pi\sqrt{LC}} \text{ Hz}\]
 
@@ -174,13 +173,12 @@ The **natural frequency** \(\omega_0\) is the frequency at which an undamped cir
 
 The natural frequency depends only on L and C, not on R. Resistance controls how quickly oscillations die out, but not their frequency.
 
-<div class="mascot ohmy" markdown>
-**Key Formula: Natural Frequency**
+!!! mascot-thinking "Key Formula: Natural Frequency"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[\omega_0 = \frac{1}{\sqrt{LC}} \text{ rad/s} \qquad f_0 = \frac{1}{2\pi\sqrt{LC}} \text{ Hz}\]
+    \[\omega_0 = \frac{1}{\sqrt{LC}} \text{ rad/s} \qquad f_0 = \frac{1}{2\pi\sqrt{LC}} \text{ Hz}\]
 
-The natural frequency is the same for both series and parallel RLC circuits — it depends only on L and C, not on R. Resistance controls damping (how fast oscillations die out) but not the oscillation frequency.
-</div>
+    The natural frequency is the same for both series and parallel RLC circuits — it depends only on L and C, not on R. Resistance controls damping (how fast oscillations die out) but not the oscillation frequency.
 
 | L (mH) | C (μF) | f₀ (Hz) | Audio Equivalent |
 |--------|--------|---------|------------------|
@@ -247,12 +245,11 @@ updateNF();
 
 The **damping ratio** \(\zeta\) is the single dimensionless number that classifies circuit response:
 
-<div class="mascot rezi" markdown>
-**Definition: Damping Ratio (ζ)**
-The damping ratio \(\zeta = \alpha/\omega_0\) is the dimensionless parameter that classifies the transient response of a second-order circuit. When \(\zeta > 1\) the response is overdamped (no oscillation); when \(\zeta = 1\) it is critically damped (fastest settling without overshoot); when \(\zeta < 1\) it is underdamped (oscillates while decaying). The quality factor \(Q = 1/(2\zeta)\) is its inverse.
-</div>
+!!! mascot-definition "Sparky’s Definition — Damping Ratio (ζ)"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    The damping ratio \(\zeta = \alpha/\omega_0\) is the dimensionless parameter that classifies the transient response of a second-order circuit. When \(\zeta > 1\) the response is overdamped (no oscillation); when \(\zeta = 1\) it is critically damped (fastest settling without overshoot); when \(\zeta < 1\) it is underdamped (oscillates while decaying). The quality factor \(Q = 1/(2\zeta)\) is its inverse.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\zeta = \frac{\alpha}{\omega_0}\]
 
@@ -273,7 +270,7 @@ Series RLC: \(\zeta = \dfrac{R}{2}\sqrt{\dfrac{C}{L}}\) &nbsp;&nbsp; Parallel RL
 
 When \(\zeta > 1\), the characteristic equation has two distinct negative real roots. The general solution is:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[x(t) = A_1 e^{s_1 t} + A_2 e^{s_2 t}\]
 
@@ -317,7 +314,7 @@ drawOD();
 
 When \(\zeta < 1\), the characteristic equation has complex conjugate roots, giving oscillatory behavior:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[s_{1,2} = -\alpha \pm j\omega_d \qquad \omega_d = \omega_0\sqrt{1 - \zeta^2}\]
 
@@ -329,7 +326,7 @@ The response oscillates at the **damped natural frequency** \(\omega_d\) while d
 
 **Percent Overshoot:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[PO = e^{-\pi\zeta/\sqrt{1-\zeta^2}} \times 100\%\]
 
@@ -375,7 +372,7 @@ drawUD();
 
 When \(\zeta = 1\), there is a repeated root \(s = -\alpha = -\omega_0\). The general solution is:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[x(t) = (A + Bt)e^{-\omega_0 t}\]
 
@@ -383,10 +380,9 @@ When \(\zeta = 1\), there is a repeated root \(s = -\alpha = -\omega_0\). The ge
 
 Critical damping gives the fastest possible return to equilibrium *without* overshoot. It's the design target for galvanometers, analog meters, automotive suspension, and camera stabilization — any application where overshoot is unacceptable but speed matters.
 
-<div class="mascot cappy" markdown>
-**Pro Tip: Critical Damping Is the Engineer's Sweet Spot**
-In most control and measurement applications, critically damped (\(\zeta = 1\)) is the ideal design target: you reach the final value as quickly as possible without oscillating past it. To achieve critical damping in a series RLC circuit, set \(R = 2\sqrt{L/C}\). In practice, designers often aim slightly underdamped (\(\zeta \approx 0.7\)) to allow a small, controlled overshoot in exchange for 30% faster settling.
-</div>
+!!! mascot-tip "Pro Tip: Critical Damping Is the Engineer's Sweet Spot"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    In most control and measurement applications, critically damped (\(\zeta = 1\)) is the ideal design target: you reach the final value as quickly as possible without oscillating past it. To achieve critical damping in a series RLC circuit, set \(R = 2\sqrt{L/C}\). In practice, designers often aim slightly underdamped (\(\zeta \approx 0.7\)) to allow a small, controlled overshoot in exchange for 30% faster settling.
 
 <div class="msim-box"><button class="msim-btn" onclick="toggleFS(this)">⛶ Fullscreen</button>
 <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px;">
@@ -426,7 +422,7 @@ drawDC();
 
 **Resonance** occurs when inductive reactance equals capacitive reactance:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[X_L = X_C \implies \omega_r L = \frac{1}{\omega_r C} \implies \omega_r = \frac{1}{\sqrt{LC}} = \omega_0\]
 
@@ -474,7 +470,7 @@ drawRes();
 
 The **quality factor** Q characterizes the sharpness of resonance and efficiency of energy storage:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 Series RLC: \(\displaystyle Q = \frac{\omega_0 L}{R} = \frac{1}{R}\sqrt{\frac{L}{C}}\)
 
@@ -486,7 +482,7 @@ Relationship to damping: \(\displaystyle Q = \frac{1}{2\zeta}\)
 
 Q also defines bandwidth:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[BW = \frac{f_0}{Q}\]
 

@@ -70,7 +70,7 @@ The standard <strong style="color: #333;">op-amp symbol</strong> is a triangle p
 The fundamental relationship is:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_{out} = A(V_+ - V_-)\]
 
@@ -99,12 +99,11 @@ where \(A\) is the open-loop gain (typically 100,000 to 1,000,000 for real op-am
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 Open-loop operation is therefore useless for linear amplification but is the basis of <strong>comparator</strong> circuits, where we <em>want</em> the output to saturate at one rail or the other.
-
-<div class="mascot sparky" markdown>
-**Common Mistake: Applying the Golden Rules Without Negative Feedback**
-The golden rules (\(V_+ = V_-\) and \(I_{in} = 0\)) apply **only** when negative feedback is present and the op-amp is operating in its linear region. Without negative feedback — or when the output is saturated at a rail — these rules are invalid. Always check that negative feedback exists and that your calculated output falls within the supply rails before trusting golden-rule results.
-</div>
 </p>
+
+!!! mascot-warning "Common Mistake: Applying the Golden Rules Without Negative Feedback"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    The golden rules (\(V_+ = V_-\) and \(I_{in} = 0\)) apply **only** when negative feedback is present and the op-amp is operating in its linear region. Without negative feedback — or when the output is saturated at a rail — these rules are invalid. Always check that negative feedback exists and that your calculated output falls within the supply rails before trusting golden-rule results.
 
 ### Closed-Loop Gain
 
@@ -112,7 +111,7 @@ The golden rules (\(V_+ = V_-\) and \(I_{in} = 0\)) apply **only** when negative
 <strong style="color: #333;">Closed-loop gain</strong> (\(A_{CL}\)) is the overall gain when a feedback network is connected from the output back to one of the inputs. Let \(\beta\) be the fraction of the output fed back to the inverting input. Then:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[A_{CL} = \frac{A_{OL}}{1 + A_{OL}\beta}\]
 
@@ -122,7 +121,7 @@ The golden rules (\(V_+ = V_-\) and \(I_{in} = 0\)) apply **only** when negative
 When \(A_{OL}\beta \gg 1\) (which is almost always true in practical circuits):
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[A_{CL} \approx \frac{1}{\beta}\]
 
@@ -175,16 +174,15 @@ The benefits of negative feedback go well beyond stability:
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 For an ideal op-amp operating with negative feedback, two simple rules solve almost every linear op-amp circuit. These are commonly called the <strong style="color: #333;">golden rules</strong>.
-
-<div class="mascot rezi" markdown>
-**Definition: The Op-Amp Golden Rules**
-For an ideal op-amp operating with **negative feedback**: (1) **Virtual Short** — the voltage at the inverting input equals the voltage at the non-inverting input (\(V_+ = V_-\)); (2) **No Input Current** — no current flows into either input terminal (\(I_+ = I_- = 0\)). These two rules, applied with KCL, are sufficient to analyze any linear op-amp circuit without knowing the open-loop gain.
-</div>
 </p>
+
+!!! mascot-definition "Sparky’s Definition — The Op-Amp Golden Rules"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    For an ideal op-amp operating with **negative feedback**: (1) **Virtual Short** — the voltage at the inverting input equals the voltage at the non-inverting input (\(V_+ = V_-\)); (2) **No Input Current** — no current flows into either input terminal (\(I_+ = I_- = 0\)). These two rules, applied with KCL, are sufficient to analyze any linear op-amp circuit without knowing the open-loop gain.
 
 ### Golden Rule 1 — Virtual Short
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_+ = V_-\]
 
@@ -196,7 +194,7 @@ The voltage at the inverting input equals the voltage at the non-inverting input
 
 ### Golden Rule 2 — No Input Current
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[I_+ = I_- = 0\]
 
@@ -212,7 +210,7 @@ No current flows into either input terminal. This follows from the infinite inpu
 <strong style="color: #333;">Virtual ground</strong> is the special — and extremely common — case of the virtual short when the non-inverting input is connected to actual ground:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_+ = 0 \quad \Rightarrow \quad V_- = 0\]
 
@@ -234,7 +232,7 @@ The inverting input node sits at exactly 0 V without being connected directly to
 
 #### Diagram: Op-Amp Golden Rules
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/opamp-golden-rules/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -246,7 +244,7 @@ The <strong style="color: #333;">inverting amplifier</strong> is the most widely
 
 ### Voltage Gain
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[A_V = -\frac{R_f}{R_i}, \qquad Z_{in} = R_i\]
 
@@ -254,15 +252,14 @@ The <strong style="color: #333;">inverting amplifier</strong> is the most widely
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 The negative sign indicates <strong>phase inversion</strong> — a positive input produces a negative output, and vice versa. The magnitude of gain is set entirely by the resistor ratio.
-
-<div class="mascot ohmy" markdown>
-**Key Formula: Inverting Amplifier Gain**
-
-\[A_V = -\frac{R_f}{R_i} \qquad Z_{in} = R_i\]
-
-The gain magnitude is the ratio of feedback to input resistors; the minus sign indicates phase inversion. Input impedance is simply \(R_i\) — lower input impedance than the non-inverting configuration. To get gain = −10 with \(R_i = 10\ \text{k}\Omega\), use \(R_f = 100\ \text{k}\Omega\).
-</div>
 </p>
+
+!!! mascot-thinking "Key Formula: Inverting Amplifier Gain"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
+
+    \[A_V = -\frac{R_f}{R_i} \qquad Z_{in} = R_i\]
+
+    The gain magnitude is the ratio of feedback to input resistors; the minus sign indicates phase inversion. Input impedance is simply \(R_i\) — lower input impedance than the non-inverting configuration. To get gain = −10 with \(R_i = 10\ \text{k}\Omega\), use \(R_f = 100\ \text{k}\Omega\).
 
 ### Step-by-Step Analysis Using the Golden Rules
 
@@ -324,7 +321,7 @@ The <strong style="color: #333;">non-inverting amplifier</strong> connects the i
 
 ### Voltage Gain
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[A_V = 1 + \frac{R_f}{R_i}, \qquad Z_{in} \approx \infty\]
 
@@ -352,7 +349,7 @@ Setting \(V_- = V_{in}\) and solving for \(V_{out}\):
 The <strong style="color: #333;">voltage follower</strong> (also called a <strong>unity-gain buffer</strong> or <strong>buffer amplifier</strong>) is the special case of the non-inverting amplifier where the output is connected directly to the inverting input (\(R_f = 0\), \(R_i = \infty\)).
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[A_V = 1, \qquad V_{out} = V_{in}\]
 
@@ -378,7 +375,7 @@ The gain is exactly 1 — the output follows the input. But why use a circuit th
 
 #### Diagram: Op-Amp Configurations
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/opamp-configurations/main.html" width="100%" height="420px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -392,7 +389,7 @@ The <strong style="color: #333;">summing amplifier</strong> extends the invertin
 
 **For different input resistors:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_{out} = -R_f\left(\frac{V_1}{R_1} + \frac{V_2}{R_2} + \frac{V_3}{R_3}\right)\]
 
@@ -400,7 +397,7 @@ The <strong style="color: #333;">summing amplifier</strong> extends the invertin
 
 **For equal input resistors \((R_1 = R_2 = R_3 = R)\):**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_{out} = -\frac{R_f}{R}(V_1 + V_2 + V_3)\]
 
@@ -426,7 +423,7 @@ Applications include audio mixing (combining microphone, instrument, and playbac
 The <strong style="color: #333;">difference amplifier</strong> subtracts one signal from another. With four equal resistors (all equal to \(R\)) or with a standard resistor ratio \(R_f/R_i\):
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_{out} = \frac{R_f}{R_i}(V_2 - V_1)\]
 
@@ -447,7 +444,7 @@ The <strong style="color: #333;">instrumentation amplifier</strong> (INA) solves
 - Excellent CMRR (80–120 dB typical)
 - Gain set by a single external resistor \(R_G\):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[A_V = 1 + \frac{2R}{R_G}\]
 
@@ -465,7 +462,7 @@ Applications include bridge sensor amplifiers (strain gauges, load cells), medic
 The <strong style="color: #333;">integrator</strong> replaces the feedback resistor \(R_f\) with a capacitor \(C\). The output is proportional to the time integral of the input:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_{out}(t) = -\frac{1}{RC}\int_0^t V_{in}(\tau)\, d\tau + V_{out}(0)\]
 
@@ -473,7 +470,7 @@ The <strong style="color: #333;">integrator</strong> replaces the feedback resis
 
 **In the frequency domain (s-domain transfer function):**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = -\frac{1}{j\omega RC}\]
 
@@ -507,7 +504,7 @@ The output ramps linearly from 0 V to −2 V in 1 ms. If the input remains const
 The <strong style="color: #333;">differentiator</strong> replaces the input resistor \(R_i\) with a capacitor \(C\). The output is proportional to the time derivative of the input:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_{out}(t) = -RC\frac{dV_{in}}{dt}\]
 
@@ -515,7 +512,7 @@ The <strong style="color: #333;">differentiator</strong> replaces the input resi
 
 **In the frequency domain:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = -j\omega RC\]
 
@@ -545,7 +542,7 @@ Real op-amps have finite <strong style="color: #333;">bandwidth</strong>. The op
 For a single-pole op-amp, the product of closed-loop gain and bandwidth is constant:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{GBW} = A_{CL} \times BW = \text{constant}\]
 
@@ -570,10 +567,9 @@ Op-amp with GBW = 10 MHz:
 **Design rule:** Always verify that \(A_{CL} \times f_{signal} < \text{GBW}\) before finalizing a design.
 </div>
 
-<div class="mascot cappy" markdown>
-**Pro Tip: Higher Gain Means Narrower Bandwidth — Plan Ahead**
-The gain-bandwidth product is fixed for a given op-amp: doubling the gain halves the usable bandwidth. If you need gain = 100 and bandwidth to 50 kHz, you need GBW ≥ 5 MHz. When cascading stages, split the gain between stages rather than putting it all in one. Two stages of ×10 each (total ×100) with a 1 MHz GBW op-amp will each reach 100 kHz bandwidth — far better than one stage of ×100 limited to 10 kHz.
-</div>
+!!! mascot-tip "Pro Tip: Higher Gain Means Narrower Bandwidth — Plan Ahead"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    The gain-bandwidth product is fixed for a given op-amp: doubling the gain halves the usable bandwidth. If you need gain = 100 and bandwidth to 50 kHz, you need GBW ≥ 5 MHz. When cascading stages, split the gain between stages rather than putting it all in one. Two stages of ×10 each (total ×100) with a 1 MHz GBW op-amp will each reach 100 kHz bandwidth — far better than one stage of ×100 limited to 10 kHz.
 
 ### Slew Rate
 
@@ -581,7 +577,7 @@ The gain-bandwidth product is fixed for a given op-amp: doubling the gain halves
 <strong style="color: #333;">Slew rate</strong> (SR) is the maximum rate at which the output voltage can change, regardless of the input. It arises from the finite current available to charge internal capacitances.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[SR = \left|\frac{dV_{out}}{dt}\right|_{max} \quad \text{in V/μs}\]
 
@@ -591,7 +587,7 @@ The gain-bandwidth product is fixed for a given op-amp: doubling the gain halves
 Slew rate limits performance on large-amplitude, high-frequency signals — even if the GBW is adequate for small signals. The maximum frequency at which a full output swing of peak value \(V_{peak}\) can be faithfully reproduced is:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f_{max} = \frac{SR}{2\pi V_{peak}}\]
 
@@ -636,7 +632,7 @@ Above approximately 8 kHz, the LM741 cannot faithfully reproduce a 10 V peak sin
 <strong style="color: #333;">CMRR</strong> quantifies how well an op-amp rejects signals that appear simultaneously (in common) on both inputs, such as 60 Hz power-line interference or ground noise.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{CMRR} = 20\log_{10}\!\left(\frac{A_{differential}}{A_{common}}\right)\ \text{dB}\]
 

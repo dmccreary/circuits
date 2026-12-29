@@ -53,7 +53,7 @@ Since \(i = C\,dV_C/dt\):
 
 Solving this first-order differential equation with initial condition \(V_C(0) = 0\):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[V_C(t) = V_S\left(1 - e^{-t/RC}\right)\]
 
@@ -75,7 +75,7 @@ The capacitor voltage starts at 0 and rises exponentially toward \(V_S\). The cu
 
 #### Diagram: RC Charging Circuit
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/rc-charging/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -85,7 +85,7 @@ The capacitor voltage starts at 0 and rises exponentially toward \(V_S\). The cu
 
 The product \(RC\) appears in the exponent and has units of seconds. It is called the **time constant** \(\tau\) (tau):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\tau = RC\]
 
@@ -98,10 +98,9 @@ The time constant is the single most important parameter describing a first-orde
 - At \(t = \tau\): the circuit is **63.2%** of the way from its initial to final value
 - At \(t = 5\tau\): the circuit is **99.3%** complete — engineers consider this "done"
 
-<div class="mascot rezi" markdown>
-**Definition: Time Constant (τ)**
-The time constant \(\tau\) is the characteristic time that determines how quickly a first-order circuit responds to a change. For an RC circuit \(\tau = RC\); for an RL circuit \(\tau = L/R\). After one time constant, the state variable has traveled 63.2% of the way from its initial to its final value. After five time constants, the response is 99.3% complete.
-</div>
+!!! mascot-definition "Sparky’s Definition — Time Constant (τ)"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    The time constant \(\tau\) is the characteristic time that determines how quickly a first-order circuit responds to a change. For an RC circuit \(\tau = RC\); for an RL circuit \(\tau = L/R\). After one time constant, the state variable has traveled 63.2% of the way from its initial to its final value. After five time constants, the response is 99.3% complete.
 
 **Physical interpretation:** \(\tau\) is the time it would take the capacitor to charge to \(V_S\) if the initial rate of change were maintained. It's the "natural pace" of the circuit.
 
@@ -111,7 +110,7 @@ The time constant applies equally to the discharging case.
 
 #### Diagram: Time Constant Explorer
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/time-constant/main.html" width="100%" height="440px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -123,7 +122,7 @@ Now consider a capacitor initially charged to \(V_0\), connected to a resistor a
 
 Applying KVL: \(V_C = -iR\) (current flows opposite to charging direction), which gives:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[V_C(t) = V_0\, e^{-t/RC} = V_0\, e^{-t/\tau}\]
 
@@ -136,14 +135,13 @@ The capacitor voltage decays exponentially from \(V_0\) toward 0. The time const
 !!! tip "Finding τ in a Complex Circuit"
     When finding the time constant, reduce the circuit seen by the capacitor (or inductor) to its Thévenin equivalent. Then \(\tau = R_{Th} \cdot C\) or \(\tau = L / R_{Th}\).
 
-<div class="mascot cappy" markdown>
-**Pro Tip: Find τ Using Thévenin Resistance**
-To find the time constant in any circuit, temporarily remove the capacitor (or inductor), kill all independent sources, and calculate the resistance looking into the two terminals where the component was connected. That is \(R_{Th}\), and \(\tau = R_{Th} \cdot C\) (or \(L/R_{Th}\) for RL). This Thévenin approach works for any circuit complexity and is far easier than solving the differential equation from scratch.
-</div>
+!!! mascot-tip "Pro Tip: Find τ Using Thévenin Resistance"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    To find the time constant in any circuit, temporarily remove the capacitor (or inductor), kill all independent sources, and calculate the resistance looking into the two terminals where the component was connected. That is \(R_{Th}\), and \(\tau = R_{Th} \cdot C\) (or \(L/R_{Th}\) for RL). This Thévenin approach works for any circuit complexity and is far easier than solving the differential equation from scratch.
 
 #### Diagram: RC Discharging Circuit
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/rc-discharging/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -155,7 +153,7 @@ An **RL circuit** pairs a resistor \(R\) with an inductor \(L\). It behaves as t
 
 **Energizing (switch closed at \(t = 0\), inductor initially uncharged):**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[i_L(t) = \frac{V_S}{R}\left(1 - e^{-t/\tau}\right)\]
 
@@ -167,7 +165,7 @@ where \(\tau = \frac{L}{R}\)
 
 **De-energizing (switch opened, inductor initially carrying current \(I_0\)):**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[i_L(t) = I_0\, e^{-t/\tau}\]
 
@@ -177,7 +175,7 @@ where \(\tau = \frac{L}{R}\)
 
 **The RL time constant:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\tau = \frac{L}{R}\]
 
@@ -188,15 +186,13 @@ where \(L\) is in henrys (H), \(R\) is in ohms (Ω), and \(\tau\) is in seconds 
 !!! warning "Inductor Voltage Spike"
     When you abruptly open a switch carrying inductor current, the inductor tries to maintain its current instantaneously, producing a very large voltage spike: \(v = L\,di/dt\) with \(di/dt \to \infty\). This can damage switches and semiconductors. In practice, a **freewheeling diode** or snubber circuit is placed across the inductor to provide a controlled discharge path.
 
-<div class="mascot fusi" markdown>
-**Safety Warning: Inductor Voltage Spikes Can Destroy Components**
-Never abruptly disconnect an inductor carrying current — the resulting voltage spike can reach hundreds or thousands of volts, destroying transistors, MOSFETs, and control ICs in microseconds. Always include a **freewheeling diode** (flyback diode) across any inductive load — motors, solenoids, relay coils — when driven by a semiconductor switch. The diode provides a safe discharge path and clamps the spike. This is not optional in a real circuit design.
-</div>
+!!! mascot-warning "Safety Warning: Inductor Voltage Spikes Can Destroy Components"
+    ![Sparky giving a safety warning](../../img/mascots/warning.png){ .mascot-admonition-img }
+    Never abruptly disconnect an inductor carrying current — the resulting voltage spike can reach hundreds or thousands of volts, destroying transistors, MOSFETs, and control ICs in microseconds. Always include a **freewheeling diode** (flyback diode) across any inductive load — motors, solenoids, relay coils — when driven by a semiconductor switch. The diode provides a safe discharge path and clamps the spike. This is not optional in a real circuit design.
 
-<div class="mascot sparky" markdown>
-**Common Mistake: RL Time Constant Behaves Opposite to RC**
-In an RC circuit, \(\tau = RC\) — increasing resistance *slows* the response. In an RL circuit, \(\tau = L/R\) — increasing resistance *speeds up* the response because higher R dissipates the inductor's stored energy faster. Students often apply RC intuition to RL circuits and get the direction of change backwards. Keep the formula visible: τ and R are in the same direction for RC, and opposite directions for RL.
-</div>
+!!! mascot-warning "Common Mistake: RL Time Constant Behaves Opposite to RC"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    In an RC circuit, \(\tau = RC\) — increasing resistance *slows* the response. In an RL circuit, \(\tau = L/R\) — increasing resistance *speeds up* the response because higher R dissipates the inductor's stored energy faster. Students often apply RC intuition to RL circuits and get the direction of change backwards. Keep the formula visible: τ and R are in the same direction for RC, and opposite directions for RL.
 
 **RC and RL duality:**
 
@@ -209,7 +205,7 @@ In an RC circuit, \(\tau = RC\) — increasing resistance *slows* the response. 
 
 #### Diagram: RL Circuit Charging
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/rl-charging/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -235,14 +231,13 @@ The DC steady-state value as \(t \to \infty\). Analyze the circuit at DC steady 
 - Capacitor → open circuit
 - Inductor → short circuit
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Continuity Applies Only to V_C and I_L — Not to Everything**
-Continuity at a switching instant means capacitor voltage and inductor current cannot jump. Other quantities — resistor voltages, resistor currents, inductor voltage, capacitor current — *can* jump instantaneously. A classic error is writing \(i_R(0^+) = i_R(0^-)\) for a resistor in series with a capacitor; in fact, \(i_R(0^+)\) equals \(V_S / R\) (the initial surge), which can be far from its pre-switch value.
-</div>
+!!! mascot-warning "Common Mistake: Continuity Applies Only to V_C and I_L — Not to Everything"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    Continuity at a switching instant means capacitor voltage and inductor current cannot jump. Other quantities — resistor voltages, resistor currents, inductor voltage, capacitor current — *can* jump instantaneously. A classic error is writing \(i_R(0^+) = i_R(0^-)\) for a resistor in series with a capacitor; in fact, \(i_R(0^+)\) equals \(V_S / R\) (the initial surge), which can be far from its pre-switch value.
 
 #### Diagram: Initial and Final Conditions
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/initial-final-conditions/main.html" width="100%" height="480px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -254,7 +249,7 @@ The complete response of a first-order circuit has two components:
 
 **Natural response** \(x_n(t)\): The circuit's response due to its initial stored energy, with no external forcing. It decays to zero:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[x_n(t) = A\, e^{-t/\tau}\]
 
@@ -264,7 +259,7 @@ The complete response of a first-order circuit has two components:
 
 **Complete response** = natural + forced:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[x(t) = x(\infty) + \bigl[x(0) - x(\infty)\bigr]\, e^{-t/\tau}\]
 
@@ -272,13 +267,12 @@ The complete response of a first-order circuit has two components:
 
 This is the **universal step-response formula** — it solves *any* first-order DC transient. Once you know \(x(0)\), \(x(\infty)\), and \(\tau\), you're done.
 
-<div class="mascot ohmy" markdown>
-**Key Formula: Universal First-Order Step Response**
+!!! mascot-thinking "Key Formula: Universal First-Order Step Response"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[x(t) = x(\infty) + \bigl[x(0) - x(\infty)\bigr]\, e^{-t/\tau}\]
+    \[x(t) = x(\infty) + \bigl[x(0) - x(\infty)\bigr]\, e^{-t/\tau}\]
 
-This single formula solves **any** first-order DC transient — RC or RL, charging or discharging. Find three numbers: the initial value \(x(0)\), the final value \(x(\infty)\), and the time constant \(\tau = R_{Th}C\) or \(L/R_{Th}\). Plug in and you're done.
-</div>
+    This single formula solves **any** first-order DC transient — RC or RL, charging or discharging. Find three numbers: the initial value \(x(0)\), the final value \(x(\infty)\), and the time constant \(\tau = R_{Th}C\) or \(L/R_{Th}\). Plug in and you're done.
 
 **Procedure for first-order transient analysis:**
 
@@ -289,7 +283,7 @@ This single formula solves **any** first-order DC transient — RC or RL, chargi
 
 #### Diagram: RC and RL Circuit Applications
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/rc-rl-applications/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -315,7 +309,7 @@ Kill the source (short); Thévenin resistance seen by C = R1 ∥ R2 = (6k × 12k
 
 **Step 4 — Complete response:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[V_C(t) = 16 + (0 - 16)\,e^{-t/0.04} = 16\left(1 - e^{-25t}\right) \text{ V}, \quad t \geq 0\]
 

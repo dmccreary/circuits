@@ -49,7 +49,7 @@ Real resistors come in various forms, but the most common type you'll encounter 
 
 #### Diagram: Resistor Physical Structure
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/resistor-physical-structure/main.html" width="100%" height="400px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -61,12 +61,11 @@ If physics has \(E = mc^2\), then electrical engineering has Ohm's Law. It's equ
 
 Georg Simon Ohm discovered this relationship in 1827, and engineers have been grateful ever since.
 
-<div class="mascot rezi" markdown>
-**Definition: Ohm's Law**
-Ohm's Law states that the voltage \(V\) across a resistor is directly proportional to the current \(I\) through it, with the constant of proportionality being the resistance \(R\): \(V = IR\). This relationship holds for any **ohmic** (linear) component — one whose resistance remains constant regardless of the applied voltage or current.
-</div>
+!!! mascot-definition "Sparky’s Definition — Ohm's Law"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    Ohm's Law states that the voltage \(V\) across a resistor is directly proportional to the current \(I\) through it, with the constant of proportionality being the resistance \(R\): \(V = IR\). This relationship holds for any **ohmic** (linear) component — one whose resistance remains constant regardless of the applied voltage or current.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 **Ohm's Law**
 
@@ -93,7 +92,7 @@ Many students find the "Ohm's Law Triangle" helpful for remembering the three fo
 
 #### Diagram: Ohm's Law Triangle
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/ohms-triangle/main.html" width="100%" height="350px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -107,7 +106,7 @@ Nine milliamps. That's enough current to light an LED, run a small sensor, or po
 
 #### Diagram: Ohm's Law Calculator
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/ohms-law-calculator/main.html" width="100%" height="450px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -117,7 +116,7 @@ Nine milliamps. That's enough current to light an LED, run a small sensor, or po
 
 Current flowing through a resistor converts electrical energy into heat. The rate of this energy conversion is **power**, measured in watts (W). This matters because resistors have power ratings — exceed them, and you'll get a dramatic (and smoky) demonstration of why specifications exist.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$P = V \cdot I = I^2 \cdot R = \frac{V^2}{R}$$
 
@@ -137,10 +136,9 @@ Every resistor has a **power rating** — the maximum power it can safely dissip
 
 Smart engineers practice **derating** — operating a component below its maximum specifications to improve reliability and lifespan. A common rule of thumb: derate to 50–70% of the rated maximum. If your calculation shows 0.4W dissipation, use a 1W resistor, not a 1/2W unit right at the edge.
 
-<div class="mascot cappy" markdown>
-**Pro Tip: Always Derate Resistors**
-Never select a resistor with a power rating that exactly matches your calculated dissipation. If your circuit dissipates 0.3 W, a 1/4 W (0.25 W) resistor will fail, and a 1/2 W unit running at 60% is borderline. Pick the next standard rating that gives you at least 2× headroom — in this case, a 1 W resistor. Your circuit will run cooler, the resistor will last longer, and you'll thank yourself when you revisit the design years later.
-</div>
+!!! mascot-tip "Pro Tip: Always Derate Resistors"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    Never select a resistor with a power rating that exactly matches your calculated dissipation. If your circuit dissipates 0.3 W, a 1/4 W (0.25 W) resistor will fail, and a 1/2 W unit running at 60% is borderline. Pick the next standard rating that gives you at least 2× headroom — in this case, a 1 W resistor. Your circuit will run cooler, the resistor will last longer, and you'll thank yourself when you revisit the design years later.
 
 ---
 
@@ -170,7 +168,7 @@ Those colored bands on resistors aren't decorative — they encode the resistanc
 
 #### Diagram: Resistor Color Code Reader
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/resistor-color-code/main.html" width="100%" height="500px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -215,7 +213,7 @@ Key properties of series circuits:
 - **Voltages add up** to equal the source voltage
 - **Resistances add directly**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$R_{total} = R_1 + R_2 + R_3 + \cdots + R_n$$
 
@@ -225,7 +223,7 @@ The total resistance is always larger than any individual resistor.
 
 #### Diagram: Series Circuit Analysis
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/series-circuit/main.html" width="100%" height="500px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -241,7 +239,7 @@ Key properties of parallel circuits:
 - **Currents add up** to equal the total current from the source
 - **Resistances combine reciprocally**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$\frac{1}{R_{total}} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots + \frac{1}{R_n}$$
 
@@ -253,17 +251,16 @@ $$R_{total} = \frac{R_1 \cdot R_2}{R_1 + R_2}$$
 
 A key insight: **the total resistance of a parallel combination is always less than the smallest individual resistor**. Adding more parallel paths makes it easier for current to flow.
 
-<div class="mascot ohmy" markdown>
-**Key Formula: Parallel Resistance**
+!!! mascot-thinking "Key Formula: Parallel Resistance"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[\frac{1}{R_{total}} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots + \frac{1}{R_n} \qquad \text{(two resistors: } R_{total} = \frac{R_1 R_2}{R_1 + R_2}\text{)}\]
+    \[\frac{1}{R_{total}} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots + \frac{1}{R_n} \qquad \text{(two resistors: } R_{total} = \frac{R_1 R_2}{R_1 + R_2}\text{)}\]
 
-The parallel combination is always **less** than the smallest resistor. For two equal resistors in parallel, the result is exactly half of one resistor.
-</div>
+    The parallel combination is always **less** than the smallest resistor. For two equal resistors in parallel, the result is exactly half of one resistor.
 
 #### Diagram: Parallel Circuit Analysis
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/parallel-circuit/main.html" width="100%" height="500px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -284,7 +281,7 @@ This is like simplifying a complex fraction: you work from the inside out, reduc
 
 #### Diagram: Series-Parallel Analysis
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/series-parallel-circuit/main.html" width="100%" height="550px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -294,7 +291,7 @@ This is like simplifying a complex fraction: you work from the inside out, reduc
 
 Take two resistors in series, connect them to a voltage source, and tap the middle point. Congratulations — you've built a **voltage divider**, one of the most useful circuits in electronics.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$V_{out} = V_{in} \cdot \frac{R_2}{R_1 + R_2}$$
 
@@ -313,7 +310,7 @@ Here's a trap that catches beginners: voltage dividers work perfectly when nothi
 
 #### Diagram: Voltage Divider Calculator
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/voltage-divider/main.html" width="100%" height="450px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -323,7 +320,7 @@ Here's a trap that catches beginners: voltage dividers work perfectly when nothi
 
 Just as voltage divides in series circuits, current divides in parallel circuits. A **current divider** lets you calculate how current splits between parallel branches.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 For two parallel resistors:
 
@@ -339,10 +336,9 @@ Notice: more current flows through the **smaller** resistance — the path of le
 
     When in doubt, use Ohm's Law directly rather than memorizing formulas you might misapply.
 
-<div class="mascot sparky" markdown>
-**Common Mistake: The Current Divider Formula Is "Backwards"**
-Students memorize the voltage divider as \(V_{out} = V_{in} \cdot \frac{R_2}{R_1 + R_2}\) and then write the current divider as \(I_1 = I_{total} \cdot \frac{R_1}{R_1 + R_2}\) — which is wrong. The correct formula uses the **other** resistor in the numerator: \(I_1 = I_{total} \cdot \frac{R_2}{R_1 + R_2}\). More current flows through the path with **lower** resistance. If you forget, just use Ohm's Law directly: find the common voltage across both branches, then divide by each resistance.
-</div>
+!!! mascot-warning "Common Mistake: The Current Divider Formula Is “Backwards”"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    Students memorize the voltage divider as \(V_{out} = V_{in} \cdot \frac{R_2}{R_1 + R_2}\) and then write the current divider as \(I_1 = I_{total} \cdot \frac{R_1}{R_1 + R_2}\) — which is wrong. The correct formula uses the **other** resistor in the numerator: \(I_1 = I_{total} \cdot \frac{R_2}{R_1 + R_2}\). More current flows through the path with **lower** resistance. If you forget, just use Ohm's Law directly: find the common voltage across both branches, then divide by each resistance.
 
 ---
 
@@ -361,7 +357,7 @@ The three terminals are: End terminal 1, Wiper (the moving contact), and End ter
 
 #### Diagram: Potentiometer as Voltage Divider
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/potentiometer/main.html" width="100%" height="400px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -371,7 +367,7 @@ The three terminals are: End terminal 1, Wiper (the moving contact), and End ter
 
 In ideal circuit analysis, we assume wires have zero resistance. In reality, every wire has some resistance, determined by:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 $$R_{wire} = \rho \cdot \frac{L}{A}$$
 
@@ -407,7 +403,7 @@ Not all components are linear (diodes and transistors aren't), but resistive cir
 
 #### Diagram: Linear vs Nonlinear I-V Characteristics
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/linear-vs-nonlinear/main.html" width="100%" height="400px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -454,7 +450,7 @@ The current divides according to the inverse resistance ratio: twice as much cur
 
 ## Chapter Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter built on basic quantities to develop practical circuit analysis skills. Ohm's Law (\(V = IR\)) in its three forms is the foundation for all resistive circuit analysis. Series circuits share the same current while voltages and resistances add. Parallel circuits share the same voltage while currents add and resistances combine reciprocally. The voltage divider and current divider are fundamental building blocks that appear in nearly every circuit design. Resistor color codes encode component values; tolerances specify manufacturing variation; power ratings must be respected to prevent failure. Derating improves reliability. Wire resistance, while often negligible, matters in high-current or precision applications. The linearity of resistive circuits enables superposition and other powerful analysis techniques.
 </p>

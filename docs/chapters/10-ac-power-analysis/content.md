@@ -27,7 +27,7 @@ AC power analysis distinguishes between three types of power — real, reactive,
 
 **Instantaneous power** is the power at any specific instant:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[p(t) = v(t) \cdot i(t)\]
 
@@ -43,7 +43,7 @@ This reveals two components: a **constant term** (the average power) and an **os
 
 **Real power** (also called average power or active power) is the time-averaged power over one complete cycle. It represents the power that actually does useful work — heating elements, turning motors, producing light and sound.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[P = V_{rms} I_{rms} \cos\theta = I_{rms}^2 R\]
 
@@ -53,10 +53,9 @@ Measured in **watts (W)**. \(\theta = \theta_v - \theta_i\) is the phase angle b
 
 The factor \(\cos\theta\) is the **power factor** — it determines how much of the apparent power does useful work. Your electric bill is based on real power (kilowatt-hours).
 
-<div class="mascot rezi" markdown>
-**Definition: Real (Average) Power**
-Real power \(P\) is the time-averaged power consumed by a load, measured in watts (W): \(P = V_{rms} I_{rms} \cos\theta = I_{rms}^2 R\). It represents energy that is actually converted into heat, light, or mechanical work. The power factor \(\cos\theta\) tells you what fraction of the apparent power is real — your electricity bill charges for real power, not apparent power.
-</div>
+!!! mascot-definition "Sparky’s Definition — Real (Average) Power"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    Real power \(P\) is the time-averaged power consumed by a load, measured in watts (W): \(P = V_{rms} I_{rms} \cos\theta = I_{rms}^2 R\). It represents energy that is actually converted into heat, light, or mechanical work. The power factor \(\cos\theta\) tells you what fraction of the apparent power is real — your electricity bill charges for real power, not apparent power.
 
 | Phase Angle θ | cos θ | Interpretation |
 |---------------|-------|----------------|
@@ -67,7 +66,7 @@ Real power \(P\) is the time-averaged power consumed by a load, measured in watt
 
 #### Diagram: RMS Value Calculator
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/rms-calculation/main.html" width="100%" height="480px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -77,7 +76,7 @@ Real power \(P\) is the time-averaged power consumed by a load, measured in watt
 
 **Reactive power** (Q) represents energy oscillating between the source and reactive elements without being consumed. It's measured in **volt-amperes reactive (VAR)**.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[Q = V_{rms} I_{rms} \sin\theta = I_{rms}^2 X\]
 
@@ -87,10 +86,9 @@ Inductive loads: \(Q > 0\) (lagging). Capacitive loads: \(Q < 0\) (leading).
 
 Reactive power doesn't do useful work, but it still requires current to flow — meaning larger wires, transformers, and generators must be sized to carry it. This is why utilities penalize poor power factor.
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Thinking Reactive Power Is "Wasted"**
-Reactive power \(Q\) is not wasted — it is energy that oscillates back and forth between the source and reactive elements (inductors and capacitors) but is never consumed. The problem is that it requires real current to flow through real wire resistance, causing genuine power loss (\(I^2 R\)) in the distribution system. So reactive power itself isn't wasted, but the extra current it demands **does** cause real losses in transmission lines.
-</div>
+!!! mascot-warning "Common Mistake: Thinking Reactive Power Is “Wasted”"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    Reactive power \(Q\) is not wasted — it is energy that oscillates back and forth between the source and reactive elements (inductors and capacitors) but is never consumed. The problem is that it requires real current to flow through real wire resistance, causing genuine power loss (\(I^2 R\)) in the distribution system. So reactive power itself isn't wasted, but the extra current it demands **does** cause real losses in transmission lines.
 
 ---
 
@@ -98,7 +96,7 @@ Reactive power \(Q\) is not wasted — it is energy that oscillates back and for
 
 **Apparent power** (S) is the product of RMS voltage and RMS current — the total "power handling" demanded from the source. Measured in **volt-amperes (VA)**.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[S = V_{rms} I_{rms} \qquad S^2 = P^2 + Q^2\]
 
@@ -119,19 +117,18 @@ The motor does only 960 W of work, but the supply must have capacity for 1,200 V
 
 **Complex power** combines real and reactive power into a single complex number:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\mathbf{S} = P + jQ = \mathbf{V}_{rms}\, \mathbf{I}_{rms}^* = I_{rms}^2 Z\]
 
 where \(\mathbf{I}^*\) is the complex conjugate of the current phasor.
 
-<div class="mascot ohmy" markdown>
-**Key Formula: Complex Power**
+!!! mascot-thinking "Key Formula: Complex Power"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[\mathbf{S} = P + jQ = \mathbf{V}_{rms}\,\mathbf{I}_{rms}^* = I_{rms}^2 Z\]
+    \[\mathbf{S} = P + jQ = \mathbf{V}_{rms}\,\mathbf{I}_{rms}^* = I_{rms}^2 Z\]
 
-Use the **complex conjugate** of the current phasor (\(\mathbf{I}^*\)), not the current itself. This ensures the real part gives \(P = I^2 R\) and the imaginary part gives \(Q = I^2 X\). Forgetting the conjugate gives a result with opposite sign for \(Q\).
-</div>
+    Use the **complex conjugate** of the current phasor (\(\mathbf{I}^*\)), not the current itself. This ensures the real part gives \(P = I^2 R\) and the imaginary part gives \(Q = I^2 X\). Forgetting the conjugate gives a result with opposite sign for \(Q\).
 
 </div>
 
@@ -148,7 +145,7 @@ Use the **complex conjugate** of the current phasor (\(\mathbf{I}^*\)), not the 
 
 The power triangle shows the geometric relationship between P, Q, and S — they form a right triangle:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[S = \sqrt{P^2 + Q^2} \qquad PF = \cos\theta = \frac{P}{S} \qquad \tan\theta = \frac{Q}{P}\]
 
@@ -189,14 +186,13 @@ The power triangle is identical in shape to the impedance triangle (\(|Z|\), R, 
 
 **Benefits:** reduced line current, less I²R loss, increased infrastructure capacity, avoided utility penalties.
 
-<div class="mascot cappy" markdown>
-**Pro Tip: Power Factor Correction Always Uses Capacitors in Parallel**
-Industrial loads (motors, transformers) are inductive and draw lagging current — they need VARs supplied from the grid. Adding a capacitor **in parallel** with the load provides those VARs locally, reducing the reactive current the utility must supply. Always connect the correction capacitor in parallel with the load, never in series — series connection changes the impedance seen by the load and alters circuit behavior unpredictably.
-</div>
+!!! mascot-tip "Pro Tip: Power Factor Correction Always Uses Capacitors in Parallel"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    Industrial loads (motors, transformers) are inductive and draw lagging current — they need VARs supplied from the grid. Adding a capacitor **in parallel** with the load provides those VARs locally, reducing the reactive current the utility must supply. Always connect the correction capacitor in parallel with the load, never in series — series connection changes the impedance seen by the load and alters circuit behavior unpredictably.
 
 **Correction formula** — to improve from \(\theta_1\) to \(\theta_2\):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[Q_C = P(\tan\theta_1 - \tan\theta_2) \qquad C = \frac{Q_C}{\omega\, V_{rms}^2}\]
 
@@ -220,7 +216,7 @@ Each passive component has distinct power behavior:
 
 **Resistors** — voltage and current are in phase (\(\theta = 0\)):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[P_R = I_{rms}^2 R = \frac{V_{rms}^2}{R} \qquad Q_R = 0\]
 
@@ -228,7 +224,7 @@ Each passive component has distinct power behavior:
 
 **Capacitors** — current leads voltage by 90°, no real power consumed:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[P_C = 0 \qquad Q_C = -\frac{V_{rms}^2}{X_C} \quad \text{(negative — supplies VARs)}\]
 
@@ -236,7 +232,7 @@ Each passive component has distinct power behavior:
 
 **Inductors** — current lags voltage by 90°, no real power consumed:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[P_L = 0 \qquad Q_L = \frac{V_{rms}^2}{X_L} \quad \text{(positive — absorbs VARs)}\]
 
@@ -254,7 +250,7 @@ Each passive component has distinct power behavior:
 
 For maximum power transfer from a source with internal impedance \(Z_s = R_s + jX_s\) to load \(Z_L\):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[Z_L = Z_s^* = R_s - jX_s \qquad P_{max} = \frac{|V_s|^2}{4R_s}\]
 
@@ -270,7 +266,7 @@ At conjugate matching: \(R_L = R_s\) (equal resistances) and \(X_L = -X_s\) (rea
 
 **Efficiency:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\eta = \frac{P_{out}}{P_{in}} \times 100\%\]
 
@@ -286,7 +282,7 @@ At conjugate matching: \(R_L = R_s\) (equal resistances) and \(X_L = -X_s\) (rea
 
 **Power gain** measures amplification:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[A_P = \frac{P_{out}}{P_{in}} \qquad A_P(dB) = 10\log_{10}\!\left(\frac{P_{out}}{P_{in}}\right)\]
 
@@ -304,7 +300,7 @@ At conjugate matching: \(R_L = R_s\) (equal resistances) and \(X_L = -X_s\) (rea
 
 **Step 2 — Powers:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[P = I^2 R = (2.4)^2(30) = 172.8 \text{ W}\]
 \[Q = I^2 X_L = (2.4)^2(40) = 230.4 \text{ VAR}\]

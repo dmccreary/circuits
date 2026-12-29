@@ -37,7 +37,7 @@ Circuits behave the same way. They do not treat all frequencies equally. Some ci
 
 The **transfer function** \(H(j\omega)\) is the ratio of the output phasor to the input phasor as a function of angular frequency \(\omega = 2\pi f\):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = \frac{\mathbf{V}_{out}(j\omega)}{\mathbf{V}_{in}(j\omega)}\]
 
@@ -45,12 +45,11 @@ The **transfer function** \(H(j\omega)\) is the ratio of the output phasor to th
 
 Because \(H(j\omega)\) is a complex number, it has both magnitude and phase:
 
-<div class="mascot rezi" markdown>
-**Definition: Transfer Function**
-The transfer function \(H(j\omega) = \mathbf{V}_{out}/\mathbf{V}_{in}\) is a complex-valued function of frequency that fully characterizes a linear circuit's input-output relationship. Its magnitude \(|H|\) gives the gain (or attenuation) at each frequency; its phase \(\angle H\) gives the phase shift. At DC (\(\omega = 0\)) and as \(\omega \to \infty\), the transfer function reduces to simple voltage-divider ratios.
-</div>
+!!! mascot-definition "Sparky’s Definition — Transfer Function"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    The transfer function \(H(j\omega) = \mathbf{V}_{out}/\mathbf{V}_{in}\) is a complex-valued function of frequency that fully characterizes a linear circuit's input-output relationship. Its magnitude \(|H|\) gives the gain (or attenuation) at each frequency; its phase \(\angle H\) gives the phase shift. At DC (\(\omega = 0\)) and as \(\omega \to \infty\), the transfer function reduces to simple voltage-divider ratios.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = |H(j\omega)|\,\angle\,\phi(\omega)\]
 
@@ -65,7 +64,7 @@ where:
 
 **Example — RC low-pass filter:** For a series resistor \(R\) followed by a shunt capacitor \(C\) with output taken across the capacitor:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = \frac{Z_C}{Z_R + Z_C} = \frac{\dfrac{1}{j\omega C}}{R + \dfrac{1}{j\omega C}} = \frac{1}{1 + j\omega RC}\]
 
@@ -86,7 +85,7 @@ where:
 
 The **magnitude response** tells us the gain (or attenuation) that the circuit applies to signals of each frequency. It is often expressed in **decibels (dB)**:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\left|H(j\omega)\right|_{\mathrm{dB}} = 20\log_{10}\left|H(j\omega)\right|\]
 
@@ -114,7 +113,7 @@ The decibel scale is used because:
 
 The **phase response** \(\phi(\omega)\) tells us the phase shift that the circuit introduces at each frequency:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\phi(\omega) = \angle H(j\omega) = \theta_{\mathrm{out}} - \theta_{\mathrm{in}}\]
 
@@ -128,7 +127,7 @@ Sign conventions:
 
 #### Diagram: Filter Frequency Response
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/filter-frequency-response/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -145,7 +144,7 @@ A **Bode plot** is a pair of graphs that display the frequency response of a cir
 
 A **decade** is a 10× change in frequency. An **octave** is a 2× change in frequency.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[1\ \mathrm{decade} \approx 3.32\ \mathrm{octaves} \qquad 1\ \mathrm{octave} \approx 0.301\ \mathrm{decades}\]
 
@@ -166,7 +165,7 @@ Roll-off rates are quoted in **dB/decade** (more common in the US) or **dB/octav
 
 The **cutoff frequency** \(f_c\) (also called the **corner frequency** or **break frequency**) is the frequency at which the magnitude response falls to \(1/\sqrt{2} \approx 0.707\) of its passband maximum — exactly \(-3\) dB:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\left|H(j\omega_c)\right| = \frac{\left|H\right|_{\max}}{\sqrt{2}} \approx 0.707\left|H\right|_{\max}\]
 
@@ -180,7 +179,7 @@ When \(|H|\) drops to \(0.707\), power drops to \((0.707)^2 = 0.5\) — exactly 
 
 **For the first-order RC filter**, the cutoff frequency is found by setting \(|H(j\omega_c)| = 1/\sqrt{2}\):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f_c = \frac{1}{2\pi RC} \qquad \omega_c = \frac{1}{RC}\ \mathrm{rad/s}\]
 
@@ -195,19 +194,18 @@ At the cutoff frequency of a first-order filter:
 !!! tip "Three Names, One Frequency"
     Cutoff frequency, corner frequency, break frequency, and half-power frequency all refer to the same point \(f_c\). In Bode plot construction, "corner" is most common because it is where the asymptotic approximation "corners" or bends.
 
-<div class="mascot ohmy" markdown>
-**Key Formula: Cutoff Frequency**
+!!! mascot-thinking "Key Formula: Cutoff Frequency"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[f_c = \frac{1}{2\pi RC} \qquad \omega_c = \frac{1}{RC}\ \text{rad/s}\]
+    \[f_c = \frac{1}{2\pi RC} \qquad \omega_c = \frac{1}{RC}\ \text{rad/s}\]
 
-At \(f_c\): magnitude is \(-3\) dB (0.707× passband), phase is \(\pm 45°\). This formula applies to first-order RC filters. For RL filters use \(\omega_c = R/L\). For higher-order filters, the cutoff frequency is set by component values in the prototype design.
-</div>
+    At \(f_c\): magnitude is \(-3\) dB (0.707× passband), phase is \(\pm 45°\). This formula applies to first-order RC filters. For RL filters use \(\omega_c = R/L\). For higher-order filters, the cutoff frequency is set by component values in the prototype design.
 
 ## 11.6 Roll-Off Rate and Filter Order
 
 The **roll-off rate** describes how quickly the magnitude response decreases beyond the cutoff frequency. It is determined by the **filter order** — the number of independent reactive elements (capacitors and inductors) in the filter circuit.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{Roll-off} = -20n\ \mathrm{dB/decade} = -6n\ \mathrm{dB/octave}\]
 
@@ -268,10 +266,9 @@ The phase transitions from \(0°\) to \(-90°\) across roughly two decades cente
 
 The actual phase at the corner is exactly \(-45°\), and the asymptote error peaks at about \(5.7°\) at one decade above or below the corner.
 
-<div class="mascot cappy" markdown>
-**Pro Tip: The Asymptotic Bode Plot Is Accurate Enough for Most Design**
-The straight-line (asymptotic) Bode approximation has a maximum error of only 3 dB at the corner frequency and less than 1 dB more than a decade away. For hand calculations, design iterations, and quick sanity checks, this is more than adequate. Only use the exact formula when you need to verify a final design or are very close to a specification boundary.
-</div>
+!!! mascot-tip "Pro Tip: The Asymptotic Bode Plot Is Accurate Enough for Most Design"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    The straight-line (asymptotic) Bode approximation has a maximum error of only 3 dB at the corner frequency and less than 1 dB more than a decade away. For hand calculations, design iterations, and quick sanity checks, this is more than adequate. Only use the exact formula when you need to verify a final design or are very close to a specification boundary.
 
 ### Step-by-Step Bode Plot Construction
 
@@ -293,7 +290,7 @@ The straight-line (asymptotic) Bode approximation has a maximum error of only 3 
 
 **General factored form:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(s) = K\,\frac{(s - z_1)(s - z_2)\cdots}{(s - p_1)(s - p_2)\cdots}\]
 
@@ -322,10 +319,9 @@ For passive RC circuits, poles appear at negative real values on the \(s\)-plane
 !!! note "Poles Determine Filter Order"
     The number of poles equals the filter order and equals the number of independent reactive elements. Count poles — not zeros — to determine the roll-off rate.
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Confusing Poles and Zeros on a Bode Plot**
-A **pole** causes the magnitude slope to drop by 20 dB/decade and the phase to shift −90°. A **zero** causes the slope to increase by 20 dB/decade and the phase to shift +90°. These are opposite effects, and mixing them up produces completely wrong Bode plots. Remember: poles are in the **denominator** (they make the denominator larger → gain decreases); zeros are in the **numerator** (they make the numerator larger → gain increases).
-</div>
+!!! mascot-warning "Common Mistake: Confusing Poles and Zeros on a Bode Plot"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    A **pole** causes the magnitude slope to drop by 20 dB/decade and the phase to shift −90°. A **zero** causes the slope to increase by 20 dB/decade and the phase to shift +90°. These are opposite effects, and mixing them up produces completely wrong Bode plots. Remember: poles are in the **denominator** (they make the denominator larger → gain decreases); zeros are in the **numerator** (they make the numerator larger → gain increases).
 
 ## 11.9 Filter Types
 
@@ -335,7 +331,7 @@ A **filter** is a circuit designed to pass signals in certain frequency ranges (
 
 **Passes** frequencies below the cutoff; **blocks** frequencies above the cutoff.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = \frac{1}{1 + j\omega/\omega_c} \qquad f_c = \frac{1}{2\pi RC}\ \text{(first-order RC)}\]
 
@@ -350,7 +346,7 @@ A **filter** is a circuit designed to pass signals in certain frequency ranges (
 
 **Passes** frequencies above the cutoff; **blocks** frequencies below the cutoff.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = \frac{j\omega/\omega_c}{1 + j\omega/\omega_c} \qquad f_c = \frac{1}{2\pi RC}\ \text{(first-order RC)}\]
 
@@ -365,7 +361,7 @@ A **filter** is a circuit designed to pass signals in certain frequency ranges (
 
 **Passes** a band of frequencies between \(f_L\) and \(f_H\); **blocks** frequencies outside this band.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f_0 = \sqrt{f_L \cdot f_H} \quad \text{(center frequency)} \qquad BW = f_H - f_L \quad \text{(bandwidth)}\]
 
@@ -403,7 +399,7 @@ The **quality factor** \(Q\) measures selectivity: high \(Q\) means a narrow, se
 
 **Circuit:** Series \(R\), shunt \(C\), output across \(C\).
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = \frac{1}{1 + j\omega RC} \qquad f_c = \frac{1}{2\pi RC}\]
 
@@ -426,7 +422,7 @@ The exact value: \(|H| = 1/\sqrt{1+10^2} = 1/\sqrt{101} \approx 0.0995 = -20.04\
 
 **Circuit:** Series \(C\), shunt \(R\), output across \(R\).
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = \frac{j\omega RC}{1 + j\omega RC} \qquad f_c = \frac{1}{2\pi RC}\]
 
@@ -442,7 +438,7 @@ Phase transitions from \(+90°\) at DC to \(0°\) at high frequency, passing thr
 
 **Circuit:** Series \(R\)–\(L\)–\(C\), output taken across \(R\).
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = \frac{R}{R + j\left(\omega L - \dfrac{1}{\omega C}\right)}\]
 
@@ -466,7 +462,7 @@ This is a highly selective filter — useful for AM radio receiver tuning.
 
 For a second-order low-pass with natural frequency \(\omega_0\) and damping ratio \(\zeta\):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[H(j\omega) = \frac{\omega_0^2}{(j\omega)^2 + 2\zeta\omega_0(j\omega) + \omega_0^2}\]
 

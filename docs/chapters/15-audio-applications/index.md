@@ -29,7 +29,7 @@ The chapter closes with practical design considerations — grounding strategies
 
 ## Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter applies the amplifier and signal-analysis concepts from Chapters 12–14 to the practical domain of audio electronics. Students will understand the complete audio signal chain — from microphone to speaker — and learn to analyze each stage for gain, noise, and distortion. Key quantitative tools include signal-to-noise ratio (SNR), thermal noise calculations, total harmonic distortion (THD), and intermodulation distortion (IMD). Power amplifier classes (A, AB, D) are compared for efficiency and linearity. The chapter concludes with professional grounding and shielding techniques that control noise in real systems.
 </p>

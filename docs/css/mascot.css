@@ -14,6 +14,7 @@
 /* ---- Shared base for all mascot admonitions ---- */
 /* Override MkDocs Material's default smaller admonition font size
    so mascot admonition text matches the body text exactly. */
+.md-typeset .admonition.mascot-definition,
 .md-typeset .admonition.mascot-welcome,
 .md-typeset .admonition.mascot-thinking,
 .md-typeset .admonition.mascot-tip,
@@ -29,6 +30,11 @@
 .md-typeset details.mascot-encouraging,
 .md-typeset details.mascot-neutral {
   font-size: inherit;
+}
+
+/* Keep floated portraits inside short callouts. */
+.md-typeset .admonition[class*="mascot-"] {
+  display: flow-root;
 }
 
 /* ---- Welcome (chapter openings) — orange ---- */
@@ -91,15 +97,24 @@
   color: white;
 }
 
-/* ---- Encourage (difficult content) — blue ---- */
+/* ---- Encourage (difficult content) — olive ---- */
 .md-typeset .admonition.mascot-encouraging,
 .md-typeset details.mascot-encouraging {
-  border-color: #0277bd;
-  background-color: #e1f5fe;
+  border-color: #526342;
+  background-color: #f3f6ed;
 }
 .md-typeset .mascot-encouraging > .admonition-title,
 .md-typeset .mascot-encouraging > summary {
-  background-color: #0277bd;
+  background-color: #526342;
+  color: white;
+}
+
+/* Definitions use Sparky's neutral pose and the current theme's text color. */
+.md-typeset .admonition.mascot-definition {
+  border-color: var(--mascot-secondary);
+}
+.md-typeset .mascot-definition > .admonition-title {
+  background-color: var(--mascot-secondary);
   color: white;
 }
 
@@ -130,8 +145,18 @@
 .mascot-admonition-img {
   float: left;
   width: var(--mascot-size);
-  height: var(--mascot-size);
+  height: auto;
   /* margin: top right bottom left */
-  margin: 0 .5em 0 0;
+  margin: 0 .5em .5em 0;
   object-fit: contain;
+}
+
+/* Fit warnings to the portrait without reserving a square image slot. */
+.md-typeset .mascot-warning > .admonition-title + p {
+  margin-block: .5em;
+}
+
+.md-typeset .mascot-warning .mascot-admonition-img {
+  width: min(106px, 28%);
+  margin-left: -.25em;
 }

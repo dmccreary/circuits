@@ -77,14 +77,13 @@ Noise added by the first stage is amplified by every stage that follows. A 2 μV
 </p>
 </div>
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Thinking Later Stages Don't Matter for Noise**
-Students often assume that since the preamp dominates, noise in later stages is irrelevant. In reality, every stage contributes noise **referred back to the input** divided by the gain preceding it. If a late-stage op-amp adds 10 μV of noise after 1000× of total preceding gain, its input-referred contribution is 10 nV — negligible. But if that late stage has only 10× preceding gain, its contribution is 1 μV — significant. Always compute noise contributions in terms of **input-referred noise** before dismissing any stage.
-</div>
+!!! mascot-warning "Common Mistake: Thinking Later Stages Don't Matter for Noise"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    Students often assume that since the preamp dominates, noise in later stages is irrelevant. In reality, every stage contributes noise **referred back to the input** divided by the gain preceding it. If a late-stage op-amp adds 10 μV of noise after 1000× of total preceding gain, its input-referred contribution is 10 nV — negligible. But if that late stage has only 10× preceding gain, its contribution is 1 μV — significant. Always compute noise contributions in terms of **input-referred noise** before dismissing any stage.
 
 #### Diagram: Audio Signal Chain
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/audio-signal-chain/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -108,7 +107,7 @@ A <strong style="color: #333;">preamplifier</strong> (preamp) takes a weak, low-
 Most modern preamplifiers are built around low-noise op-amps in non-inverting or instrumentation amplifier configurations. The non-inverting topology is preferred because its input impedance is set by the op-amp's differential input resistance (typically very high) rather than by feedback resistors.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 **Non-inverting preamplifier gain:**
 
@@ -183,14 +182,13 @@ In a <strong style="color: #333;">Class B</strong> amplifier, two complementary 
 | AB | 180°–360° | ~60% | Low | Moderate | Most audio amplifiers |
 | D | Switching | >90% | Low (modern) | Low | Portable, subwoofers |
 
-<div class="mascot fusi" markdown>
-**Safety Warning: Power Amplifier High Voltages and Heat**
-Power amplifiers operate at supply rails of ±20 V to ±70 V and deliver amperes of current into speaker loads. Even brief contact with an energized output stage can cause serious electrical burns. Always discharge large filter capacitors before working inside a powered-down amplifier — a 10,000 μF capacitor charged to 70 V stores enough energy to cause injury. Heatsinks on Class A and AB amplifiers routinely reach 60–80 °C during operation; allow adequate cooling time before touching internal components.
-</div>
+!!! mascot-warning "Safety Warning: Power Amplifier High Voltages and Heat"
+    ![Sparky giving a safety warning](../../img/mascots/warning.png){ .mascot-admonition-img }
+    Power amplifiers operate at supply rails of ±20 V to ±70 V and deliver amperes of current into speaker loads. Even brief contact with an energized output stage can cause serious electrical burns. Always discharge large filter capacitors before working inside a powered-down amplifier — a 10,000 μF capacitor charged to 70 V stores enough energy to cause injury. Heatsinks on Class A and AB amplifiers routinely reach 60–80 °C during operation; allow adequate cooling time before touching internal components.
 
 #### Diagram: Audio Amplifier Chain
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/audio-amp-chain/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -198,14 +196,13 @@ Power amplifiers operate at supply rails of ±20 V to ±70 V and deliver amperes
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 Every real amplifier adds some noise to the signal. The <strong style="color: #333;">signal-to-noise ratio (SNR)</strong> quantifies how much louder the desired signal is compared to the unwanted noise — the higher the SNR, the cleaner the audio.
-
-<div class="mascot rezi" markdown>
-**Definition: Signal-to-Noise Ratio (SNR)**
-SNR is the ratio of desired signal power to noise power, expressed in decibels: \(SNR = 20\log_{10}(V_{signal}/V_{noise})\ \text{dB}\). A higher SNR means cleaner audio. Professional audio systems target SNR > 90 dB; studio-grade converters exceed 110 dB. The noise floor sets the quietest level the system can reproduce.
-</div>
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+!!! mascot-definition "Sparky’s Definition — Signal-to-Noise Ratio (SNR)"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    SNR is the ratio of desired signal power to noise power, expressed in decibels: \(SNR = 20\log_{10}(V_{signal}/V_{noise})\ \text{dB}\). A higher SNR means cleaner audio. Professional audio systems target SNR > 90 dB; studio-grade converters exceed 110 dB. The noise floor sets the quietest level the system can reproduce.
+
+<div class="chapter-block">
 
 \[SNR = 20\log_{10}\!\left(\frac{V_{signal}}{V_{noise}}\right) \text{ dB}\]
 
@@ -230,7 +227,7 @@ The <strong style="color: #333;">noise floor</strong> is the RMS noise voltage p
 A microphone preamplifier outputs a maximum signal of 2 V RMS. Its noise floor is measured at 20 μV RMS. What is the SNR?
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[SNR = 20\log_{10}\!\left(\frac{2\ \text{V}}{20 \times 10^{-6}\ \text{V}}\right) = 20\log_{10}(100{,}000) = 20 \times 5 = 100\ \text{dB}\]
 
@@ -246,7 +243,7 @@ A 100 dB SNR is professional quality. At maximum volume, the noise is 100,000 ti
 <strong style="color: #333;">Dynamic range</strong> is closely related to SNR — it is the ratio between the maximum undistorted output level and the noise floor, measured in dB. For an amplifier that clips at 10 V RMS with a 10 μV noise floor:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[DR = 20\log_{10}\!\left(\frac{10\ \text{V}}{10 \times 10^{-6}\ \text{V}}\right) = 20\log_{10}(10^6) = 120\ \text{dB}\]
 
@@ -256,17 +253,16 @@ A 100 dB SNR is professional quality. At maximum volume, the noise is 100,000 ti
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 <strong style="color: #333;">Thermal noise</strong> (also called Johnson-Nyquist noise) is the fundamental noise generated by the random thermal motion of electrons in any resistor at any temperature above absolute zero. It is not a design flaw — it is a consequence of thermodynamics. No resistor, no matter how well manufactured, can produce less than this noise.
-
-<div class="mascot ohmy" markdown>
-**Key Formula: Thermal Noise Voltage**
-
-\[V_{noise} = \sqrt{4 k_B T R \,\Delta f}\]
-
-At room temperature (T = 290 K), a 10 kΩ resistor in a 20 kHz audio bandwidth produces: \(V_{noise} = \sqrt{4 \times 1.38\times10^{-23} \times 290 \times 10^4 \times 20000} \approx 1.8\ \mu\text{V RMS}\). Keep input resistances low and bandwidths narrow to minimize noise.
-</div>
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+!!! mascot-thinking "Key Formula: Thermal Noise Voltage"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
+
+    \[V_{noise} = \sqrt{4 k_B T R \,\Delta f}\]
+
+    At room temperature (T = 290 K), a 10 kΩ resistor in a 20 kHz audio bandwidth produces: \(V_{noise} = \sqrt{4 \times 1.38\times10^{-23} \times 290 \times 10^4 \times 20000} \approx 1.8\ \mu\text{V RMS}\). Keep input resistances low and bandwidths narrow to minimize noise.
+
+<div class="chapter-block">
 
 \[V_{noise} = \sqrt{4 k_B T R \,\Delta f}\]
 
@@ -292,7 +288,7 @@ Three factors control thermal noise:
 A microphone has a source resistance of 10 kΩ. At room temperature (300 K) over the full audio bandwidth (20 Hz to 20 kHz, Δf = 20,000 Hz), what is the minimum possible noise voltage?
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 **Step 1:** Substitute values.
 
@@ -333,7 +329,7 @@ Multiple independent noise sources (thermal noise, op-amp voltage noise, op-amp 
 The origin is the non-linear term in the amplifier's transfer function. A linear amplifier has \(V_{out} = A \cdot V_{in}\). A real amplifier has additional terms:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[V_{out} = a_1 V_{in} + a_2 V_{in}^2 + a_3 V_{in}^3 + \cdots\]
 
@@ -356,7 +352,7 @@ Harmonics have distinct perceptual characters that explain why some distorting a
 <strong style="color: #333;">Total Harmonic Distortion (THD)</strong> expresses the combined harmonic content as a percentage of the fundamental amplitude:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[THD = \frac{\sqrt{V_2^2 + V_3^2 + V_4^2 + \cdots}}{V_1} \times 100\%\]
 
@@ -377,7 +373,7 @@ A spectrum analyzer measures the following at the output of a power amplifier (1
 | 3rd (\(V_3\)) | 3 kHz | 8.0 mV |
 | 4th (\(V_4\)) | 4 kHz | 3.0 mV |
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[THD = \frac{\sqrt{(0.015)^2 + (0.008)^2 + (0.003)^2}}{10} \times 100\%\]
 
@@ -413,7 +409,7 @@ Real audio contains many simultaneous frequencies — instruments, voices, overt
 Consider two input tones at frequencies \(f_1\) and \(f_2\). The \(a_2\) (quadratic) non-linearity produces second-order IMD products:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{2nd-order IMD: } f_1 + f_2 \quad \text{and} \quad |f_1 - f_2|\]
 
@@ -479,7 +475,7 @@ Soft clipping emphasizes even harmonics (2nd, 4th) more than odd harmonics, whic
 <strong style="color: #333;">Headroom</strong> is the margin between the normal operating signal level and the clipping threshold, measured in dB. Professional equipment maintains at least 20 dB of headroom above nominal operating level to handle transient peaks without clipping. Digital audio systems express this as the margin below 0 dBFS (digital full scale).
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{Headroom} = 20\log_{10}\!\left(\frac{V_{clip}}{V_{nominal}}\right) \text{ dB}\]
 
@@ -499,12 +495,11 @@ In a <strong style="color: #333;">star ground</strong> topology, all circuit gro
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 Star grounding ensures that high-current return paths (power supply, output stage) share no impedance with sensitive low-level signal returns (preamplifier input, A/D converter reference). The classic symptom of a ground loop is 50 Hz or 60 Hz hum in the audio — the AC mains frequency.
-
-<div class="mascot cappy" markdown>
-**Pro Tip: Use a Star Ground and Keep High-Current Paths Away from Signal Paths**
-Route all ground returns to a single star point on the PCB. Never let the output stage return current share a trace with the preamplifier input ground. A practical rule: run separate ground traces from (1) the input connector, (2) each op-amp stage, and (3) the power supply decoupling capacitors — all meeting at one star point near the power supply. If you hear 60 Hz hum, suspect a ground loop as the first culprit.
-</div>
 </p>
+
+!!! mascot-tip "Pro Tip: Use a Star Ground and Keep High-Current Paths Away from Signal Paths"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    Route all ground returns to a single star point on the PCB. Never let the output stage return current share a trace with the preamplifier input ground. A practical rule: run separate ground traces from (1) the input connector, (2) each op-amp stage, and (3) the power supply decoupling capacitors — all meeting at one star point near the power supply. If you hear 60 Hz hum, suspect a ground loop as the first culprit.
 
 ### Shielded Cables
 
@@ -518,7 +513,7 @@ A <strong style="color: #333;">shielded cable</strong> surrounds the signal cond
 <strong style="color: #333;">Balanced connections</strong> transmit the audio signal on two conductors simultaneously, with the signal on one conductor being the polarity-inverted copy of the signal on the other (differential transmission). Any noise induced along the cable — mains hum, RF interference — appears equally on both conductors (common-mode noise). The balanced receiver, implemented as a differential amplifier or instrumentation amplifier with high CMRR, subtracts the two signals, canceling the common-mode noise while doubling the desired differential signal.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{Noise rejection (dB)} = \text{CMRR of receiver (dB)}\]
 

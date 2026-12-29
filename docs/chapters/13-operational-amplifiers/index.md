@@ -29,7 +29,7 @@ The chapter then systematically develops the fundamental configurations: the inv
 
 ## Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter provides comprehensive coverage of operational amplifiers, the foundational building blocks of analog electronics. Students will master the ideal op-amp model and discover how negative feedback transforms enormous open-loop gain into precise, predictable closed-loop behavior governed by just two golden rules. The chapter develops all fundamental op-amp configurations — inverting, non-inverting, voltage follower, summing, difference, instrumentation, integrator, and differentiator — through systematic analysis and worked design examples. Practical limitations including gain-bandwidth product, slew rate, input offset voltage, bias current, CMRR, and saturation are addressed to prepare students for real-world op-amp selection and design.
 </p>

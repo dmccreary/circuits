@@ -94,6 +94,8 @@ circuits/
 
 ## Contributing
 
+Start with the [Circuits content generation guide](CONTENT-GENERATION-GUIDE.md) for course authoring and verification.
+
 We welcome contributions to improve the course content, add new simulations, or enhance the AI-powered features!
 
 ### Reporting Issues
@@ -116,11 +118,13 @@ Please use [GitHub Issues](https://github.com/dmccreary/circuits/issues) to:
    - For simulations: Add HTML/JS files in `docs/sims/`
    - For utilities: Add Python scripts in `src/`
 
-3. **Test your changes**:
+3. **Test your changes** with the same site generator used by GitHub Actions.
+
    ```bash
-   mkdocs serve
+   zensical build --strict
    ```
-   Visit `http://localhost:8000` to preview your changes
+
+   With a preview server running, visit `http://localhost:8000/circuits/` and check the affected pages.
 
 4. **Commit your changes** with a descriptive message:
    ```bash

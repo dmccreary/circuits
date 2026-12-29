@@ -29,7 +29,7 @@ By the end of this chapter, you will be able to identify all four fundamental fi
 
 ## Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter introduces frequency response analysis — the study of how a circuit's output magnitude and phase vary with input frequency. Students will learn to derive and interpret transfer functions, construct Bode magnitude and phase plots using asymptotic approximations, and identify the cutoff frequency, roll-off rate, and filter type for any linear circuit. The chapter concludes with practical RC and RLC filter designs and an introduction to poles, zeros, and filter order as tools for shaping frequency response.
 </p>

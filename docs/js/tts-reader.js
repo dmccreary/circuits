@@ -4,7 +4,7 @@
  * Supports sentence-level highlighting, auto-scroll, click-to-jump,
  * progress UI, and active reading indicator.
  *
- * Targets: <details class="video-overview"> elements on chapter pages.
+ * Targets: details.video-overview and [data-tts-summary] elements on chapter pages.
  * Adapted from the EE2301 intelligent textbook TTS reader.
  */
 (function () {
@@ -218,7 +218,7 @@
       label.textContent = 'Resume';
     } else {
       icon.textContent = '\u25B6';
-      label.textContent = 'Listen to Overview';
+      label.textContent = btn.dataset.listenLabel;
       if (controls) controls.classList.remove('tts-active');
     }
   }
@@ -292,7 +292,7 @@
 
   function startSpeaking(btn, details, startChunk) {
     stopSpeaking();
-    details.open = true;
+    if (details.matches('details')) details.open = true;
 
     var result = buildChunksFromSpans(details);
 
@@ -359,8 +359,15 @@
     var playBtn = document.createElement('button');
     playBtn.className = 'tts-btn tts-play';
     playBtn.type = 'button';
-    playBtn.setAttribute('aria-label', 'Listen to chapter overview');
-    playBtn.innerHTML = '<span class="tts-icon">\u25B6</span> <span class="tts-label">Listen to Overview</span>';
+    var inlineSummary = details.hasAttribute('data-tts-summary');
+    playBtn.dataset.listenLabel = inlineSummary ? 'Listen to Summary' : 'Listen to Overview';
+    if (inlineSummary) {
+      container.classList.add('tts-summary-footer');
+    } else {
+      playBtn.setAttribute('aria-label', 'Listen to chapter overview');
+    }
+    playBtn.innerHTML = '<span class="tts-icon">\u25B6</span> <span class="tts-label"></span>';
+    updateButton(playBtn, 'idle');
     playBtn.addEventListener('click', function () {
       togglePlay(playBtn, details);
     });
@@ -406,7 +413,9 @@
     container.appendChild(playBtn);
     container.appendChild(stopBtn);
     container.appendChild(progressWrap);
-    details.parentNode.insertBefore(container, details);
+    // Keep playback controls at the end of the chapter.
+    var page = details.closest('.md-content__inner') || details.parentNode;
+    page.appendChild(container);
 
     /* Click-to-jump: delegated handler on details element */
     details.addEventListener('click', function (e) {
@@ -443,7 +452,7 @@
   }
 
   function init() {
-    var overviews = document.querySelectorAll('details.video-overview');
+    var overviews = document.querySelectorAll('details.video-overview, [data-tts-summary]');
     for (var i = 0; i < overviews.length; i++) {
       addControls(overviews[i]);
     }

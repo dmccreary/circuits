@@ -27,11 +27,14 @@ Filters are circuits designed to selectively pass or block signals based on thei
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 Every time you turn up the bass on a speaker system, tune a radio to your favourite station, or record a voice while suppressing background hiss, a <strong style="color: #333;">filter circuit</strong> is doing the work. Filters are selective frequency processors — they pass some frequencies largely unchanged while attenuating others.
+</p>
 
-<div class="mascot rezi" markdown>
-**Definition: Filter**
-A filter is a circuit that selectively passes signals in a specified frequency range (the **passband**) while attenuating signals in other ranges (the **stopband**). Filters are characterized by their type (low-pass, high-pass, band-pass, band-stop), their cutoff frequency \(f_c\), and their roll-off rate in dB/decade. The boundary between passband and stopband is conventionally defined at the −3 dB point.
-</div> Chapter 11 showed you how to describe and measure this behaviour using transfer functions and Bode plots. Now it is time to design circuits that actually produce those responses.
+!!! mascot-definition "Sparky’s Definition — Filter"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    A filter is a circuit that selectively passes signals in a specified frequency range (the **passband**) while attenuating signals in other ranges (the **stopband**). Filters are characterized by their type (low-pass, high-pass, band-pass, band-stop), their cutoff frequency \(f_c\), and their roll-off rate in dB/decade. The boundary between passband and stopband is conventionally defined at the −3 dB point.
+
+<p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
+Chapter 11 showed you how to describe and measure this behaviour using transfer functions and Bode plots. Now it is time to design circuits that actually produce those responses.
 </p>
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
@@ -54,19 +57,19 @@ The <strong style="color: #333;">RC low-pass filter</strong> consists of a serie
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.6rem;"><strong>Transfer function (voltage divider with \(Z_C = 1/(j\omega C)\)):</strong></p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[H(j\omega) = \frac{Z_C}{R + Z_C} = \frac{1}{1 + j\omega RC}\]
 </div>
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.6rem;">The <strong>cutoff frequency</strong> is the frequency at which \(|H| = 1/\sqrt{2} \approx 0.707\) (-3 dB):</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[f_c = \frac{1}{2\pi RC}\]
 </div>
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.8rem;"><strong>Design equation:</strong> Given a target \(f_c\), choose C and solve for R:</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[R = \frac{1}{2\pi f_c C}\]
 </div>
 
@@ -90,21 +93,21 @@ The <strong style="color: #333;">RC low-pass filter</strong> consists of a serie
 The <strong style="color: #333;">RC high-pass filter</strong> places the capacitor in series and takes the output across the resistor. At low frequencies C blocks the signal; at high frequencies C passes it and the output appears fully across R.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[H(j\omega) = \frac{R}{R + 1/(j\omega C)} = \frac{j\omega RC}{1 + j\omega RC}\]
 </div>
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.6rem;">The cutoff frequency is identical to the low-pass version with the same R and C:
+</p>
 
-<div class="mascot ohmy" markdown>
-**Key Formula: RC Filter Cutoff Frequency**
+!!! mascot-thinking "Key Formula: RC Filter Cutoff Frequency"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[f_c = \frac{1}{2\pi RC} \qquad R = \frac{1}{2\pi f_c C}\]
+    \[f_c = \frac{1}{2\pi RC} \qquad R = \frac{1}{2\pi f_c C}\]
 
-This single formula applies to both low-pass and high-pass RC filters — the same R and C give the same \(f_c\), just with different topologies. To design: pick a convenient capacitor value (e.g., 10 nF), then calculate the required resistor. Round to the nearest standard E24 value.
-</div></p>
+    This single formula applies to both low-pass and high-pass RC filters — the same R and C give the same \(f_c\), just with different topologies. To design: pick a convenient capacitor value (e.g., 10 nF), then calculate the required resistor. Round to the nearest standard E24 value.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[f_c = \frac{1}{2\pi RC}\]
 </div>
 
@@ -126,11 +129,11 @@ The phase of the RC high-pass filter runs from +90° at very low frequencies dow
 The <strong style="color: #333;">RL low-pass filter</strong> places a series inductor L with the output taken across the resistor R (to ground). At low frequencies the inductor's impedance \(X_L = \omega L\) is small and nearly all the voltage appears across R. At high frequencies \(X_L\) is large and the output is attenuated.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[H(j\omega) = \frac{R}{R + j\omega L} = \frac{1}{1 + j\omega L/R}\]
 </div>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[f_c = \frac{R}{2\pi L}\]
 </div>
 
@@ -140,7 +143,7 @@ The <strong style="color: #333;">RL low-pass filter</strong> places a series ind
 The <strong style="color: #333;">RL high-pass filter</strong> takes the output across the inductor L. At high frequencies the inductor's impedance is large and most of the voltage drops across it; at low frequencies it is small and the output is near zero.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[H(j\omega) = \frac{j\omega L}{R + j\omega L} = \frac{j\omega L/R}{1 + j\omega L/R}\]
 \[f_c = \frac{R}{2\pi L}\]
 </div>
@@ -158,7 +161,7 @@ At audio frequencies, inductors needed for low cutoff frequencies would need to 
 
 #### Diagram: First-Order Filter Explorer
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/first-order-filters/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -178,25 +181,25 @@ In a series RLC circuit with the output taken across R, the impedances of L and 
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.6rem;"><strong>Transfer function:</strong></p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[H(j\omega) = \frac{R}{R + j\omega L + 1/(j\omega C)} = \frac{j\omega R/L}{(j\omega)^2 + (R/L)(j\omega) + 1/(LC)}\]
 </div>
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.6rem;"><strong>Resonant frequency</strong> (where inductive and capacitive impedances cancel, \(\omega_0 L = 1/(\omega_0 C)\)):</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[f_0 = \frac{1}{2\pi\sqrt{LC}}\]
 </div>
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.6rem;"><strong>Quality factor Q</strong> — the ratio of stored energy to dissipated energy per cycle; equivalently, the ratio \(f_0/BW\):</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[Q = \frac{1}{R}\sqrt{\frac{L}{C}} = \frac{f_0}{BW}\]
 </div>
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.6rem;"><strong>Bandwidth</strong> (the frequency range between the two -3 dB points):</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[BW = \frac{R}{2\pi L} = \frac{f_0}{Q}\]
 </div>
 
@@ -250,13 +253,13 @@ Given specifications \(f_0\) and Q (or equivalently \(f_0\) and BW), the design 
 
 #### Diagram: Second-Order Filter Explorer
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/second-order-filter/main.html" width="100%" height="340px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 #### Diagram: RLC Circuit Simulator
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/rlc-circuit/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -274,10 +277,9 @@ Given specifications \(f_0\) and Q (or equivalently \(f_0\) and BW), the design 
 
 **Disadvantages:** Gain ≤ 1, loading changes response, large inductors needed at audio frequencies, limited Q in some topologies.
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Loading Shifts the Cutoff Frequency of Passive Filters**
-When you connect a load resistor \(R_L\) across the output of an RC low-pass filter, \(R_L\) appears in parallel with the capacitor's Thevenin network — it effectively reduces the resistance in the RC time constant. The actual cutoff frequency becomes \(f_c = 1/(2\pi (R \| R_L) C)\), which is **higher** than designed. Always verify that \(R_L \gg R\) for a passive filter, or use an active filter (with an op-amp output stage) to eliminate loading entirely.
-</div>
+!!! mascot-warning "Common Mistake: Loading Shifts the Cutoff Frequency of Passive Filters"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    When you connect a load resistor \(R_L\) across the output of an RC low-pass filter, \(R_L\) appears in parallel with the capacitor's Thevenin network — it effectively reduces the resistance in the RC time constant. The actual cutoff frequency becomes \(f_c = 1/(2\pi (R \| R_L) C)\), which is **higher** than designed. Always verify that \(R_L \gg R\) for a passive filter, or use an active filter (with an op-amp output stage) to eliminate loading entirely.
 
 ### 12.4.2 Active Filters
 
@@ -289,10 +291,9 @@ When you connect a load resistor \(R_L\) across the output of an RC low-pass fil
 
 **Disadvantages:** Power supply required, gain-bandwidth product of op-amp limits high-frequency operation, adds noise and potential distortion.
 
-<div class="mascot cappy" markdown>
-**Pro Tip: Choose Active Filters for Audio, Passive for RF**
-At audio frequencies (20 Hz–20 kHz), inductors large enough for useful filter designs would be bulky, expensive, and lossy — active RC filters are almost always the better choice. At radio frequencies (MHz and above), op-amps run out of bandwidth, making passive LC or transmission-line filters necessary. The crossover point is roughly 1 MHz: below it, prefer active; above it, passive.
-</div>
+!!! mascot-tip "Pro Tip: Choose Active Filters for Audio, Passive for RF"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    At audio frequencies (20 Hz–20 kHz), inductors large enough for useful filter designs would be bulky, expensive, and lossy — active RC filters are almost always the better choice. At radio frequencies (MHz and above), op-amps run out of bandwidth, making passive LC or transmission-line filters necessary. The crossover point is roughly 1 MHz: below it, prefer active; above it, passive.
 
 | Property | Passive | Active |
 |----------|---------|--------|
@@ -309,7 +310,7 @@ At audio frequencies (20 Hz–20 kHz), inductors large enough for useful filter 
 An inverting op-amp with a capacitor \(C_f\) in parallel with the feedback resistor \(R_f\) and input resistor \(R_i\) forms a first-order active low-pass filter:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[H(j\omega) = -\frac{R_f/R_i}{1 + j\omega R_f C_f}\]
 </div>
 
@@ -323,7 +324,7 @@ DC gain magnitude: \(|A_{DC}| = R_f/R_i\). Cutoff frequency: \(f_c = 1/(2\pi R_f
 The Sallen-Key topology uses one op-amp (configured as a unity-gain buffer or with gain) plus four passive components to realise a second-order response without any inductor. For the equal-component unity-gain version (\(R_1 = R_2 = R\), \(C_1 = C_2 = C\)):
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[f_c = \frac{1}{2\pi RC}\qquad Q = 0.5\quad(\text{Butterworth when gain} = 1)\]
 </div>
 
@@ -381,7 +382,7 @@ A <strong style="color: #333;">treble filter</strong> acts on frequencies above 
 A general first-order shelving filter has a transfer function of the form:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[H_{shelf}(j\omega) = A_{HF} \cdot \frac{1 + j\omega/\omega_z}{1 + j\omega/\omega_p}\]
 </div>
 
@@ -399,7 +400,7 @@ Audio engineers express signal levels in decibels relative to a specific voltage
 
 ### 12.7.1 dBV
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[\text{dBV} = 20\log_{10}\!\left(\frac{V_{rms}}{1\ \text{V}}\right)\]
 </div>
 
@@ -417,7 +418,7 @@ Audio engineers express signal levels in decibels relative to a specific voltage
 
 ### 12.7.2 dBu
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[\text{dBu} = 20\log_{10}\!\left(\frac{V_{rms}}{0.775\ \text{V}}\right)\]
 </div>
 
@@ -442,7 +443,7 @@ The relationship between the two scales: \(\text{dBu} = \text{dBV} + 2.21\). Equ
 <strong style="color: #333;">Amplifier gain</strong> in audio circuits is expressed in dB:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[A_{dB} = 20\log_{10}\!\left(\frac{V_{out}}{V_{in}}\right)\]
 </div>
 
@@ -469,7 +470,7 @@ In a cascade of stages, the total gain in dB is the arithmetic sum of individual
 <strong style="color: #333;">Headroom</strong> is the margin in decibels between the nominal operating level and the maximum level before clipping (distortion) occurs:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[\text{Headroom (dB)} = \text{Maximum level (dBu)} - \text{Nominal level (dBu)}\]
 </div>
 
@@ -483,7 +484,7 @@ Professional audio equipment is typically designed for a nominal level of +4 dBu
 <strong style="color: #333;">Dynamic range</strong> is the span between the loudest undistorted signal and the noise floor:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 \[\text{Dynamic Range (dB)} = \text{Maximum level (dBu)} - \text{Noise floor (dBu)}\]
 </div>
 

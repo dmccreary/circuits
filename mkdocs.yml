@@ -12,11 +12,10 @@ nav:
   - Chapters:
     - List of Chapters: chapters/index.md
     - 1. Electric Charge and Quantities:
-      - Overview: chapters/01-electric-charge-basic-quantities/index.md
-      - Content: chapters/01-electric-charge-basic-quantities/content.md
-      - Glossary: chapters/01-electric-charge-basic-quantities/glossary.md
+      - chapters/01-electric-charge-basic-quantities/index.md
       - Problems: chapters/01-electric-charge-basic-quantities/problems.md
       - Quiz: chapters/01-electric-charge-basic-quantities/quiz.md
+      - Annotated References: chapters/01-electric-charge-basic-quantities/references.md
     - 2. Ohm's Law and Configurations:
       - Overview: chapters/02-ohms-law-basic-configurations/index.md
       - Content: chapters/02-ohms-law-basic-configurations/content.md
@@ -260,7 +259,7 @@ nav:
 
   - About:
     - About This Course: about.md
-    - Course Mascots: mascots.md
+    - Sparky the Lightbulb: mascots.md
     - Course Description: course-description.md
     - Circuits:
       - List of Circuits: circuits/index.md
@@ -352,7 +351,6 @@ markdown_extensions:
 
 extra_css:
   - css/extra.css
-  - css/mascots.css
   - css/mascot.css
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
 

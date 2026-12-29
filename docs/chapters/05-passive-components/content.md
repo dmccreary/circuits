@@ -29,12 +29,11 @@ A **capacitor** is a component that stores energy in an **electric field**. In i
 
 The relationship between charge and voltage defines **capacitance** \(C\):
 
-<div class="mascot rezi" markdown>
-**Definition: Capacitance**
-Capacitance \(C\) is the measure of a component's ability to store electric charge per unit voltage: \(C = Q/V\), measured in farads (F). A capacitor stores energy in the electric field between two conductors separated by a dielectric. Its defining circuit equation is \(i_C = C\,dv_C/dt\) — current flows only when voltage is **changing**.
-</div>
+!!! mascot-definition "Sparky’s Definition — Capacitance"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    Capacitance \(C\) is the measure of a component's ability to store electric charge per unit voltage: \(C = Q/V\), measured in farads (F). A capacitor stores energy in the electric field between two conductors separated by a dielectric. Its defining circuit equation is \(i_C = C\,dv_C/dt\) — current flows only when voltage is **changing**.
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[C = \frac{Q}{V}\]
 
@@ -44,7 +43,7 @@ where \(C\) is capacitance in farads (F), \(Q\) is charge in coulombs (C), and \
 
 For a parallel plate capacitor, capacitance depends on physical dimensions:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[C = \varepsilon_0 \varepsilon_r \frac{A}{d}\]
 
@@ -54,7 +53,7 @@ where \(\varepsilon_0 = 8.854 \times 10^{-12}\) F/m is the permittivity of free 
 
 #### Diagram: Parallel Plate Capacitor
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/parallel-plate-capacitor/main.html" width="100%" height="420px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -64,7 +63,7 @@ The unit of capacitance is the **farad** (F), named after Michael Faraday. One f
 
 Since \(Q = CV\), differentiating both sides with respect to time:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[i_C = C \frac{dv_C}{dt}\]
 
@@ -75,17 +74,16 @@ This is the defining equation of a capacitor. Two immediate consequences:
 1. **A capacitor passes no DC current.** If \(dv/dt = 0\) (constant voltage), then \(i = 0\). Capacitors block DC.
 2. **Voltage across a capacitor cannot change instantaneously.** An instantaneous voltage change (\(dv/dt \to \infty\)) would require infinite current, which is physically impossible.
 
-<div class="mascot ohmy" markdown>
-**Key Formula: Capacitor V-I Relationship**
+!!! mascot-thinking "Key Formula: Capacitor V-I Relationship"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
 
-\[i_C = C\frac{dv_C}{dt} \qquad v_C(t) = \frac{1}{C}\int i_C\,dt + v_C(0)\]
+    \[i_C = C\frac{dv_C}{dt} \qquad v_C(t) = \frac{1}{C}\int i_C\,dt + v_C(0)\]
 
-Current flows through a capacitor only when its voltage is **changing**. At DC steady state (\(dv/dt = 0\)), a capacitor carries zero current — it behaves as an **open circuit**.
-</div>
+    Current flows through a capacitor only when its voltage is **changing**. At DC steady state (\(dv/dt = 0\)), a capacitor carries zero current — it behaves as an **open circuit**.
 
 #### Diagram: Capacitor I-V Characteristics
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/iv-characteristics/main.html" width="100%" height="420px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -95,7 +93,7 @@ Current flows through a capacitor only when its voltage is **changing**. At DC s
 
 Unlike a resistor, which dissipates energy as heat, a capacitor stores energy and can return it to the circuit later. The energy stored in a charged capacitor is:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[E_C = \frac{1}{2} C V^2\]
 
@@ -116,7 +114,7 @@ Capacitors combine differently from resistors — the formulas are *swapped*.
 
 **Capacitors in parallel** — plates effectively add together:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[C_{eq} = C_1 + C_2 + C_3 + \cdots\]
 
@@ -124,7 +122,7 @@ Capacitors combine differently from resistors — the formulas are *swapped*.
 
 **Capacitors in series** — same charge on each, voltages add:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\frac{1}{C_{eq}} = \frac{1}{C_1} + \frac{1}{C_2} + \frac{1}{C_3} + \cdots\]
 
@@ -135,16 +133,15 @@ For two capacitors: \(\displaystyle C_{eq} = \frac{C_1 C_2}{C_1 + C_2}\)
 !!! tip "Memory Aid"
     Capacitors combine like resistors but with the series/parallel rules **reversed**: parallel capacitors add directly (like series resistors), and series capacitors use the reciprocal formula (like parallel resistors).
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Mixing Up Series/Parallel Rules for Capacitors**
-The combination rules for capacitors are the **opposite** of resistors. Parallel capacitors **add** (\(C_{eq} = C_1 + C_2\)), just like series resistors. Series capacitors use the **reciprocal formula**, just like parallel resistors. Students who memorize only the resistor rules and flip them randomly will get this wrong half the time. Remember: more plates in parallel → more capacitance → they add directly.
-</div>
+!!! mascot-warning "Common Mistake: Mixing Up Series/Parallel Rules for Capacitors"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    The combination rules for capacitors are the **opposite** of resistors. Parallel capacitors **add** (\(C_{eq} = C_1 + C_2\)), just like series resistors. Series capacitors use the **reciprocal formula**, just like parallel resistors. Students who memorize only the resistor rules and flip them randomly will get this wrong half the time. Remember: more plates in parallel → more capacitance → they add directly.
 
 Series combination increases the effective plate separation (lower capacitance, higher voltage rating). Parallel combination increases effective plate area (higher capacitance).
 
 #### Diagram: Capacitor Combinations
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/capacitor-combinations/main.html" width="100%" height="480px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -156,7 +153,7 @@ An **inductor** is a component that stores energy in a **magnetic field**. In it
 
 The defining relationship for an inductor:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[v_L = L \frac{di_L}{dt}\]
 
@@ -171,7 +168,7 @@ Two key consequences, perfectly dual to the capacitor:
 
 **Inductance formula for a solenoid:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[L = \mu_0 \mu_r \frac{N^2 A}{\ell}\]
 
@@ -181,7 +178,7 @@ where \(N\) is the number of turns, \(A\) is the cross-sectional area, \(\ell\) 
 
 #### Diagram: Inductor Explorer
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/inductor/main.html" width="100%" height="420px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -191,7 +188,7 @@ where \(N\) is the number of turns, \(A\) is the cross-sectional area, \(\ell\) 
 
 The energy stored in an inductor's magnetic field:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[E_L = \frac{1}{2} L I^2\]
 
@@ -199,10 +196,9 @@ The energy stored in an inductor's magnetic field:
 
 The **duality** between capacitors and inductors is complete:
 
-<div class="mascot cappy" markdown>
-**Pro Tip: DC Steady-State Shortcuts**
-At DC steady state (all transients have died away), apply these two rules instantly: **Capacitor → open circuit** (no DC current flows through it), **Inductor → short circuit** (no voltage across it). These shortcuts let you find initial conditions and final values without solving differential equations. Replace every capacitor with a break in the wire and every inductor with a wire, then solve the remaining resistive circuit using Ohm's Law.
-</div>
+!!! mascot-tip "Pro Tip: DC Steady-State Shortcuts"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    At DC steady state (all transients have died away), apply these two rules instantly: **Capacitor → open circuit** (no DC current flows through it), **Inductor → short circuit** (no voltage across it). These shortcuts let you find initial conditions and final values without solving differential equations. Replace every capacitor with a break in the wire and every inductor with a wire, then solve the remaining resistive circuit using Ohm's Law.
 
 | Property | Capacitor | Inductor |
 |----------|-----------|----------|
@@ -221,7 +217,7 @@ Inductors combine exactly like resistors (assuming no mutual coupling):
 
 **Inductors in series:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[L_{eq} = L_1 + L_2 + L_3 + \cdots\]
 
@@ -229,7 +225,7 @@ Inductors combine exactly like resistors (assuming no mutual coupling):
 
 **Inductors in parallel:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\frac{1}{L_{eq}} = \frac{1}{L_1} + \frac{1}{L_2} + \cdots\]
 
@@ -245,7 +241,7 @@ When two inductors are placed near each other, the magnetic field of one can inf
 
 If current \(i_1\) changes in inductor 1, it induces a voltage in inductor 2:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[v_2 = M \frac{di_1}{dt}\]
 
@@ -253,7 +249,7 @@ If current \(i_1\) changes in inductor 1, it induces a voltage in inductor 2:
 
 The **coupling coefficient** \(k\) describes how tightly the inductors are coupled:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[k = \frac{M}{\sqrt{L_1 L_2}}, \quad 0 \le k \le 1\]
 
@@ -265,7 +261,7 @@ The **coupling coefficient** \(k\) describes how tightly the inductors are coupl
 
 For inductors in series with mutual inductance:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[L_{eq} = L_1 + L_2 \pm 2M\]
 
@@ -275,7 +271,7 @@ For inductors in series with mutual inductance:
 
 #### Diagram: Mutual Inductance and Transformers
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/mutual-inductance/main.html" width="100%" height="480px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -302,7 +298,7 @@ The components you've been analyzing are **ideal**: a capacitor is purely capaci
 
 #### Diagram: Real Capacitor Model
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/real-capacitor-model/main.html" width="100%" height="480px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -314,7 +310,7 @@ Before diving into AC circuits, we need the vocabulary to describe signals that 
 
 A **sinusoidal signal** (the most important signal in electrical engineering) is described by:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[v(t) = V_m \sin(\omega t + \phi)\]
 
@@ -335,7 +331,7 @@ where \(V_m\) is the **peak (amplitude)**, \(\omega = 2\pi f\) is the **angular 
 
 **RMS value:** For a sinusoid, the **Root Mean Square (RMS)** value is:
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[V_{rms} = \frac{V_m}{\sqrt{2}} \approx 0.707 V_m\]
 
@@ -356,7 +352,7 @@ The **decibel (dB)** is a logarithmic unit for expressing ratios of power, volta
 
 **Power ratio:**
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\text{dB} = 10 \log_{10}\!\left(\frac{P_2}{P_1}\right)\]
 
@@ -364,7 +360,7 @@ The **decibel (dB)** is a logarithmic unit for expressing ratios of power, volta
 
 **Voltage ratio** (assuming equal impedances):
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px 28px; margin: 1rem 0 1.2rem 0; text-align: center; box-shadow: 0 2px 8px rgba(90,61,237,0.07);" markdown>
+<div class="chapter-equation" markdown>
 
 \[\text{dB} = 20 \log_{10}\!\left(\frac{V_2}{V_1}\right)\]
 
@@ -386,7 +382,7 @@ The **human hearing range** spans approximately 20 Hz to 20,000 Hz (20 kHz). In 
 
 #### Diagram: Decibel Scale Explorer
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/decibel-scale/main.html" width="100%" height="480px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 

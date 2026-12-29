@@ -29,7 +29,7 @@ This chapter introduces the three damping regimes (overdamped, critically damped
 
 ## Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter analyzes circuits containing both inductors and capacitors, whose behavior is governed by second-order differential equations. Students will learn how to classify circuit responses as overdamped, underdamped, or critically damped based on the relationship between the damping coefficient and natural frequency. The chapter covers series and parallel RLC configurations, the quality factor, resonant frequency, bandwidth, and the physical phenomenon of resonance. Interactive simulations let students observe how changing R, L, and C shifts damping behavior and resonance peaks in real time.
 </p>

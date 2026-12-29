@@ -31,11 +31,14 @@ Every circuit you have analysed so far has a well-defined response to a sinusoid
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 The key is a remarkable result discovered by Jean-Baptiste Joseph Fourier around 1807: <strong style="color: #333;">any periodic signal can be expressed as a sum of sinusoids</strong>. This is the Fourier series.
+</p>
 
-<div class="mascot rezi" markdown>
-**Definition: Fourier Series**
-A Fourier series represents any periodic signal \(f(t)\) with period \(T\) as a DC component plus an infinite sum of harmonically related sinusoids: \(f(t) = a_0 + \sum_{n=1}^{\infty}[a_n\cos(n\omega_0 t) + b_n\sin(n\omega_0 t)]\), where \(\omega_0 = 2\pi/T\) is the fundamental angular frequency. Each sinusoidal term is called a **harmonic**; the \(n\)th harmonic has frequency \(nf_0\).
-</div> Once a signal is expressed as a sum of sinusoids, linearity means you can apply the transfer function to each sinusoid independently and add the results. The Fourier series thereby transforms a difficult problem — system response to an arbitrary waveform — into a family of easy problems, each solved with the phasor techniques already in your toolkit.
+!!! mascot-definition "Sparky’s Definition — Fourier Series"
+    ![Sparky the Lightbulb](../../img/mascots/neutral.png){ .mascot-admonition-img }
+    A Fourier series represents any periodic signal \(f(t)\) with period \(T\) as a DC component plus an infinite sum of harmonically related sinusoids: \(f(t) = a_0 + \sum_{n=1}^{\infty}[a_n\cos(n\omega_0 t) + b_n\sin(n\omega_0 t)]\), where \(\omega_0 = 2\pi/T\) is the fundamental angular frequency. Each sinusoidal term is called a **harmonic**; the \(n\)th harmonic has frequency \(nf_0\).
+
+<p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
+Once a signal is expressed as a sum of sinusoids, linearity means you can apply the transfer function to each sinusoid independently and add the results. The Fourier series thereby transforms a difficult problem — system response to an arbitrary waveform — into a family of easy problems, each solved with the phasor techniques already in your toolkit.
 </p>
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
@@ -52,7 +55,7 @@ This chapter builds the Fourier series from first principles, develops the coeff
 A signal \(f(t)\) is <strong style="color: #333;">periodic with period \(T\)</strong> if \(f(t + T) = f(t)\) for all \(t\). The <strong style="color: #333;">Fourier series</strong> represents any such signal as a DC offset plus an infinite sum of cosine and sine terms:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f(t) = a_0 + \sum_{n=1}^{\infty} \bigl[a_n \cos(n\omega_0 t) + b_n \sin(n\omega_0 t)\bigr]\]
 
@@ -70,7 +73,7 @@ The three coefficient formulas follow from the orthogonality of sines and cosine
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.4rem;"><strong>DC component (average value):</strong></p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[a_0 = \frac{1}{T}\int_0^T f(t)\, dt\]
 
@@ -78,7 +81,7 @@ The three coefficient formulas follow from the orthogonality of sines and cosine
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.4rem;"><strong>Cosine coefficients</strong> (for \(n = 1, 2, 3, \ldots\)):</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[a_n = \frac{2}{T}\int_0^T f(t)\cos(n\omega_0 t)\, dt\]
 
@@ -86,7 +89,7 @@ The three coefficient formulas follow from the orthogonality of sines and cosine
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.4rem;"><strong>Sine coefficients</strong> (for \(n = 1, 2, 3, \ldots\)):</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[b_n = \frac{2}{T}\int_0^T f(t)\sin(n\omega_0 t)\, dt\]
 
@@ -94,15 +97,14 @@ The three coefficient formulas follow from the orthogonality of sines and cosine
 
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 1.2rem;">
 The limits of integration can be any convenient interval of length \(T\), such as \([-T/2,\ T/2]\). Choose whichever limits make the integrand simplest.
-
-<div class="mascot ohmy" markdown>
-**Key Formula: Fourier Coefficient Integrals**
-
-\[a_0 = \frac{1}{T}\int_0^T f(t)\,dt \qquad a_n = \frac{2}{T}\int_0^T f(t)\cos(n\omega_0 t)\,dt \qquad b_n = \frac{2}{T}\int_0^T f(t)\sin(n\omega_0 t)\,dt\]
-
-\(a_0\) is the **average value** (DC component). The factor of \(2/T\) in \(a_n\) and \(b_n\) — but \(1/T\) in \(a_0\) — is a common source of errors; don't apply the factor of 2 to the DC term.
-</div>
 </p>
+
+!!! mascot-thinking "Key Formula: Fourier Coefficient Integrals"
+    ![Sparky thinking](../../img/mascots/thinking.png){ .mascot-admonition-img }
+
+    \[a_0 = \frac{1}{T}\int_0^T f(t)\,dt \qquad a_n = \frac{2}{T}\int_0^T f(t)\cos(n\omega_0 t)\,dt \qquad b_n = \frac{2}{T}\int_0^T f(t)\sin(n\omega_0 t)\,dt\]
+
+    \(a_0\) is the **average value** (DC component). The factor of \(2/T\) in \(a_n\) and \(b_n\) — but \(1/T\) in \(a_0\) — is a common source of errors; don't apply the factor of 2 to the DC term.
 
 ### Amplitude–Phase Form
 
@@ -110,7 +112,7 @@ The limits of integration can be any convenient interval of length \(T\), such a
 It is often more intuitive to combine the cosine and sine terms into a single sinusoid with amplitude \(c_n\) and phase \(\phi_n\):
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[c_n = \sqrt{a_n^2 + b_n^2}, \qquad \phi_n = -\arctan\!\left(\frac{b_n}{a_n}\right)\]
 
@@ -120,7 +122,7 @@ It is often more intuitive to combine the cosine and sine terms into a single si
 The equivalent amplitude–phase Fourier series is then:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f(t) = a_0 + \sum_{n=1}^{\infty} c_n \cos(n\omega_0 t + \phi_n)\]
 
@@ -143,7 +145,7 @@ Because the Fourier series decomposes a signal into individual sinusoids, and be
 The <strong style="color: #333;">fundamental frequency</strong> \(f_0\) is the reciprocal of the period:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f_0 = \frac{1}{T}\]
 
@@ -178,7 +180,7 @@ Harmonics with \(n = 1, 3, 5, \ldots\) are called <strong>odd harmonics</strong>
 
 #### Diagram: Harmonic Explorer
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/harmonic-explorer/main.html" width="100%" height="260px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -223,7 +225,7 @@ This means you can calculate total power either from the waveform directly or fr
 
 #### Diagram: Time to Frequency Domain
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/time-to-frequency/main.html" width="100%" height="320px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -239,7 +241,7 @@ This means you can calculate total power either from the waveform directly or fr
 A waveform has <strong style="color: #333;">even symmetry</strong> if it is symmetric about the vertical axis:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f(-t) = f(t) \quad \text{for all } t\]
 
@@ -248,7 +250,7 @@ A waveform has <strong style="color: #333;">even symmetry</strong> if it is symm
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.8rem;">
 Because the product of an even function with the odd function \(\sin(n\omega_0 t)\) is odd and integrates to zero over a symmetric interval:</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{Even symmetry} \implies b_n = 0 \text{ for all } n \quad \text{(cosine terms only)}\]
 
@@ -262,7 +264,7 @@ Because the product of an even function with the odd function \(\sin(n\omega_0 t
 A waveform has <strong style="color: #333;">odd symmetry</strong> if it is antisymmetric about the vertical axis:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f(-t) = -f(t) \quad \text{for all } t\]
 
@@ -272,7 +274,7 @@ A waveform has <strong style="color: #333;">odd symmetry</strong> if it is antis
 By the same orthogonality argument, the product of an odd function with the even function \(\cos(n\omega_0 t)\) integrates to zero, and the average value is also zero:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{Odd symmetry} \implies a_0 = 0,\quad a_n = 0 \text{ for all } n \quad \text{(sine terms only, no DC)}\]
 
@@ -286,7 +288,7 @@ By the same orthogonality argument, the product of an odd function with the even
 A waveform has <strong style="color: #333;">half-wave symmetry</strong> if the second half of each period is the negative of the first half:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f\!\left(t + \tfrac{T}{2}\right) = -f(t) \quad \text{for all } t\]
 
@@ -295,7 +297,7 @@ A waveform has <strong style="color: #333;">half-wave symmetry</strong> if the s
 <p style="color: #555; line-height: 1.85; font-size: 1.02rem; margin-bottom: 0.8rem;">
 When this condition holds, the contributions from even-numbered harmonics cancel over a full period:</p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{Half-wave symmetry} \implies a_n = b_n = 0 \text{ for even } n \quad \text{(odd harmonics only)}\]
 
@@ -318,10 +320,9 @@ Always inspect the waveform for all three symmetries before integrating. A wavef
 </p>
 </div>
 
-<div class="mascot cappy" markdown>
-**Pro Tip: Check Symmetry Before Computing Any Integrals**
-Before touching a Fourier coefficient integral, spend 30 seconds checking all three symmetries: even (\(f(-t) = f(t)\) → all \(b_n = 0\)), odd (\(f(-t) = -f(t)\) → all \(a_n = 0\) and \(a_0 = 0\)), half-wave (\(f(t+T/2) = -f(t)\) → all even harmonics = 0). A typical square wave has both odd and half-wave symmetry, cutting the work to just computing \(b_n\) for odd \(n\) — eliminating \(a_0\), all \(a_n\), and all even \(b_n\) in one inspection.
-</div>
+!!! mascot-tip "Pro Tip: Check Symmetry Before Computing Any Integrals"
+    ![Sparky giving a tip](../../img/mascots/tip.png){ .mascot-admonition-img }
+    Before touching a Fourier coefficient integral, spend 30 seconds checking all three symmetries: even (\(f(-t) = f(t)\) → all \(b_n = 0\)), odd (\(f(-t) = -f(t)\) → all \(a_n = 0\) and \(a_0 = 0\)), half-wave (\(f(t+T/2) = -f(t)\) → all even harmonics = 0). A typical square wave has both odd and half-wave symmetry, cutting the work to just computing \(b_n\) for odd \(n\) — eliminating \(a_0\), all \(a_n\), and all even \(b_n\) in one inspection.
 
 ## 14.6 Common Waveforms and Their Spectra
 
@@ -335,7 +336,7 @@ Three waveforms appear so often in electronics that their Fourier series are wor
 A square wave of amplitude \(A\) alternates between \(+A\) and \(-A\) with 50 % duty cycle. It has odd symmetry and half-wave symmetry, so only odd sine terms survive.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f(t) = \frac{4A}{\pi}\left[\sin(\omega_0 t) + \frac{1}{3}\sin(3\omega_0 t) + \frac{1}{5}\sin(5\omega_0 t) + \cdots\right] = \frac{4A}{\pi}\sum_{\substack{n=1 \\ n \text{ odd}}}^{\infty} \frac{\sin(n\omega_0 t)}{n}\]
 
@@ -354,7 +355,7 @@ Spectral characteristics:</p>
 A triangle wave of amplitude \(A\) ramps linearly between \(+A\) and \(-A\). Depending on placement, it can have even or odd symmetry; it always has half-wave symmetry.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f(t) = \frac{8A}{\pi^2}\left[\sin(\omega_0 t) - \frac{1}{9}\sin(3\omega_0 t) + \frac{1}{25}\sin(5\omega_0 t) - \cdots\right] = \frac{8A}{\pi^2}\sum_{\substack{n=1 \\ n \text{ odd}}}^{\infty} \frac{(-1)^{(n-1)/2}}{n^2}\sin(n\omega_0 t)\]
 
@@ -373,7 +374,7 @@ Spectral characteristics:</p>
 A sawtooth wave of amplitude \(A\) ramps linearly from \(-A\) to \(+A\) then resets abruptly. It lacks half-wave symmetry and (centred at the origin) has odd symmetry only, so all harmonics appear.
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f(t) = \frac{2A}{\pi}\left[\sin(\omega_0 t) - \frac{1}{2}\sin(2\omega_0 t) + \frac{1}{3}\sin(3\omega_0 t) - \cdots\right] = \frac{2A}{\pi}\sum_{n=1}^{\infty} \frac{(-1)^{n+1}}{n}\sin(n\omega_0 t)\]
 
@@ -395,10 +396,9 @@ Spectral characteristics:</p>
 | Triangle | Odd only (\(n = 1, 3, 5, \ldots\)) | \(1/n^2\) | Smooth (no discontinuity in \(f\)) |
 | Sawtooth | All (\(n = 1, 2, 3, \ldots\)) | \(1/n\) | Sharp reset |
 
-<div class="mascot sparky" markdown>
-**Common Mistake: Assuming Square and Triangle Waves Have the Same Harmonic Decay**
-Both square and triangle waves contain only **odd** harmonics, so students sometimes assume their spectra look the same. They don't — the amplitude of the \(n\)th harmonic decays as \(1/n\) for a square wave but as \(1/n^2\) for a triangle wave. This means the triangle wave's higher harmonics are far weaker: at the 9th harmonic, the triangle is 81× weaker than the square at the same fundamental level. Smoother waveform = faster amplitude decay.
-</div>
+!!! mascot-warning "Common Mistake: Assuming Square and Triangle Waves Have the Same Harmonic Decay"
+    ![Sparky warning about a common mistake](../../img/mascots/warning.png){ .mascot-admonition-img }
+    Both square and triangle waves contain only **odd** harmonics, so students sometimes assume their spectra look the same. They don't — the amplitude of the \(n\)th harmonic decays as \(1/n\) for a square wave but as \(1/n^2\) for a triangle wave. This means the triangle wave's higher harmonics are far weaker: at the 9th harmonic, the triangle is 81× weaker than the square at the same fundamental level. Smoother waveform = faster amplitude decay.
 
 ## 14.7 Applications
 
@@ -414,7 +414,7 @@ Every musical instrument produces a distinctive harmonic profile. A flute playin
 When a sinusoidal signal passes through a nonlinear amplifier, the output contains harmonics not present in the input. <strong>Total harmonic distortion (THD)</strong> quantifies this:
 </p>
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[\text{THD} = \frac{\sqrt{c_2^2 + c_3^2 + c_4^2 + \cdots}}{c_1} \times 100\,\%\]
 
@@ -432,7 +432,7 @@ Because a low-pass filter attenuates high-frequency harmonics, it smooths sharp 
 
 #### Diagram: Signal Distortion Types
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 18px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="microsim-frame">
 <iframe src="/circuits/sims/distortion-types/main.html" width="100%" height="260px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
@@ -464,7 +464,7 @@ The waveform is neither even nor odd (it is not symmetric about \(t = 0\)), and 
 
 ### Step 2 — DC Coefficient \(a_0\)
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[a_0 = \frac{1}{T}\int_0^T f(t)\, dt = \frac{1}{T}\int_0^{T/2} A\, dt = \frac{1}{T}\cdot A\cdot\frac{T}{2} = \frac{A}{2}\]
 
@@ -476,7 +476,7 @@ The DC component equals the average value: the waveform is \(A\) for half the pe
 
 ### Step 3 — Cosine Coefficients \(a_n\)
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[a_n = \frac{2}{T}\int_0^{T/2} A\cos(n\omega_0 t)\, dt = \frac{2A}{T}\left[\frac{\sin(n\omega_0 t)}{n\omega_0}\right]_0^{T/2}\]
 
@@ -492,7 +492,7 @@ All cosine coefficients vanish because \(\sin(n\pi) = 0\) for every integer \(n\
 
 ### Step 4 — Sine Coefficients \(b_n\)
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[b_n = \frac{2}{T}\int_0^{T/2} A\sin(n\omega_0 t)\, dt = \frac{2A}{T}\left[-\frac{\cos(n\omega_0 t)}{n\omega_0}\right]_0^{T/2} = \frac{2A}{T}\cdot\frac{1 - \cos(n\pi)}{n\omega_0}\]
 
@@ -520,7 +520,7 @@ Even harmonics vanish; odd harmonics have \(b_n = 2A/(n\pi)\).
 
 ### Step 5 — Complete Fourier Series
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 10px; padding: 16px 20px; margin: 1.2rem 0;">
+<div class="chapter-block">
 
 \[f(t) = \frac{A}{2} + \frac{2A}{\pi}\left[\sin(\omega_0 t) + \frac{1}{3}\sin(3\omega_0 t) + \frac{1}{5}\sin(5\omega_0 t) + \cdots\right]\]
 

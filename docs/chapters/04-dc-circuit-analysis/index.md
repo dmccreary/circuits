@@ -29,7 +29,7 @@ This chapter covers advanced circuit analysis techniques including Thevenin's an
 
 ## Summary
 
-<div style="background: #EEF4FF; border: 2px solid #A8C8FF; border-radius: 12px; padding: 20px 24px; margin: 1rem 0; box-shadow: 0 2px 8px rgba(90,61,237,0.07);">
+<div class="chapter-block">
 <p style="color: #333; line-height: 1.85; font-size: 1.02rem; margin: 0;">
 This chapter covers advanced circuit analysis techniques including Thevenin's and Norton's theorems, which allow complex circuits to be simplified to equivalent forms. Students will learn source transformation, the maximum power transfer theorem, and how to analyze two-port networks. The chapter also addresses practical considerations like input and output resistance and the loading effect. After completing this chapter, students will be able to simplify complex circuits, design for maximum power transfer, and understand how connecting circuits together affects their behavior.
 </p>

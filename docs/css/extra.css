@@ -54,6 +54,39 @@
     max-width: 100%;
 }
 
+/* Opt in per chapter. Keep wide tables inside the theme's scroll area. */
+.md-typeset .chapter-tables table:not([class]) {
+    font-size: .75rem;
+}
+
+.md-typeset .chapter-tables table:not([class]) :is(th, td) {
+    padding: .7em .85em;
+}
+
+.chapter-tables .equation-reference {
+    margin: 1rem 0;
+    padding: clamp(8px, 2vw, 20px);
+    background: #F8F6FF;
+    border: 2px solid #D4C8FF;
+    border-radius: 12px;
+}
+
+.chapter-tables .equation-reference .md-typeset__scrollwrap {
+    margin: 0;
+    overflow-x: auto;
+}
+
+.chapter-tables .equation-reference .md-typeset__table {
+    display: block;
+    padding: 0;
+    margin: 0;
+}
+
+.md-typeset .chapter-tables .equation-reference table:not([class]) {
+    display: table;
+    width: 100%;
+}
+
 /* Chapter section headings — h2 (major sections like 1.1, 1.2 …) */
 .md-typeset .unit1-styled h2 {
     color: #5A3EED !important;
@@ -110,9 +143,71 @@ details.video-overview[open] > summary {
     padding-bottom: 0.5rem;
 }
 
-/* Remove blue iframe border inside styled chapters */
-.unit1-styled iframe {
-    border: none !important;
+/* Blue frames identify interactive MicroSims only. */
+.microsim-frame {
+    background: #EEF4FF;
+    border: 2px solid #A8C8FF;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 1rem 0;
+    box-shadow: 0 2px 8px rgba(90,61,237,0.07);
+}
+
+iframe {
+    width: 100%;
+    border: none;
+}
+
+iframe[src*="/sims/"], iframe[src="main.html"] {
+    border: 2px solid #A8C8FF;
+}
+
+.microsim-frame iframe {
+    border: none;
+}
+
+.chapter-block {
+    margin: 1.2rem 0;
+}
+
+/* Keep display math flush with prose, including inside admonitions.
+   Zensical centers the Arithmatex child with important auto margins.
+   Raw HTML blocks can also contain KaTeX without that wrapper. */
+.md-typeset .chapter-block:has(.katex-display),
+.md-typeset div.arithmatex {
+    margin: 0;
+}
+
+.md-typeset .katex-display {
+    margin: 0;
+    padding-block: .35em;
+    overflow-x: auto;
+    text-align: left;
+}
+
+/* Auto-render inserts an anonymous span around the display. Making it
+   a block prevents an empty line box above and below the equation. */
+.md-typeset span:has(> .katex-display),
+.md-typeset div.arithmatex > .katex-display {
+    display: block;
+    margin-inline: 0 !important;
+    padding-inline: 0;
+    width: auto;
+}
+
+.md-typeset .katex-display > .katex {
+    text-align: inherit;
+}
+
+/* Opt in only for a standalone headline equation. */
+.md-typeset .equation-centered .katex-display {
+    text-align: center;
+}
+
+/* Use a neutral frame for editorial notes and reference material. */
+.md-typeset details:not([class]),
+.md-typeset :is(.admonition, details):is(.note, .info, .abstract, .prompt, .notices) {
+    border-color: #787878;
 }
 
 /* Container to control the iframe size and scaling */
@@ -120,12 +215,6 @@ details.video-overview[open] > summary {
     width: 100%;
     position: relative;
     overflow: hidden;
-  }
-
-  /* Iframe styles */
-  iframe {
-    width: 100%;
-    border: solid 2px blue;
   }
 
   /* if a div with <div class="upper-alpha"> wraps a list, then number A.B.C.D etc */
@@ -385,6 +474,30 @@ details.video-overview[open] > summary {
   font-size: 0.85rem;
 }
 
+.md-typeset .tts-controls.tts-summary-footer {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.md-typeset .tts-summary-footer .tts-btn {
+  min-height: 32px;
+  padding: 0.2rem 0.1rem;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--md-typeset-a-color);
+  font-size: 0.72rem;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.md-typeset .tts-summary-footer .tts-icon,
+.md-typeset .tts-summary-footer:not(.tts-active) .tts-stop {
+  display: none;
+}
+
 /* ── Sentence Highlighting ──────────────────────────────────────────────── */
 
 .md-typeset details.video-overview .tts-sentence {
@@ -463,19 +576,19 @@ details.video-overview[open] > summary {
 /* ── Active Reading Indicator (pulsing glow on details box) ─────────────── */
 
 @keyframes tts-details-glow {
-  0%, 100% { box-shadow: 0 0 6px rgba(0, 191, 255, 0.15); }
-  50%      { box-shadow: 0 0 14px rgba(0, 191, 255, 0.35); }
+  0%, 100% { box-shadow: 0 0 6px rgba(212, 160, 23, 0.15); }
+  50%      { box-shadow: 0 0 14px rgba(212, 160, 23, 0.35); }
 }
 
 .md-typeset details.video-overview.tts-details-active {
-  border-color: #00BFFF !important;
+  border-color: var(--md-accent-fg-color) !important;
   animation: tts-details-glow 3s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .md-typeset details.video-overview.tts-details-active {
     animation: none;
-    box-shadow: 0 0 10px rgba(0, 191, 255, 0.25);
+    box-shadow: 0 0 10px rgba(212, 160, 23, 0.25);
   }
 }
 
