@@ -376,7 +376,7 @@ Superposition relies on linearity, so it does not apply to circuits containing n
 #### Diagram: Superposition Principle Demonstrator
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/superposition-demo/main.html" title="Superposition principle demonstrator" width="100%" height="550px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/superposition-demo/main.html" title="Superposition principle demonstrator" width="100%" height="650px" scrolling="no"></iframe>
 </div>
 
 ## 3.7 Load Resistance and Equivalent Resistance

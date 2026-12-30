@@ -141,7 +141,7 @@ Charging from zero to \(V_S\) moves charge \(Q = CV_S\) through the source, whic
 #### Diagram: RC Charging Circuit
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/rc-charging/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/rc-charging/main.html" width="100%" height="645px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 **Try it:** note \(\tau = R_1C\) for the starting values, then predict what doubling \(R_1\) does to the charging curve and to the initial current. Change the slider, start the simulation and compare.
@@ -189,7 +189,7 @@ An **exponential response** is a voltage or current whose distance from its fina
 #### Diagram: Time Constant Explorer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/time-constant/main.html" width="100%" height="440px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/time-constant/main.html" width="100%" height="525px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 **Try it:** change \(R\) or \(C\) and watch what stays the same. The percentages at \(1\tau\) through \(5\tau\) do not move. Only the time scale changes.
@@ -222,7 +222,7 @@ The minus sign says that the actual current flows out of the positive plate, opp
 #### Diagram: RC Discharging Circuit
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/rc-discharging/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/rc-discharging/main.html" width="100%" height="530px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 **Try it:** predict the voltage and the remaining energy at \(t = \tau\), then run the discharge. Voltage falls to 36.8%, but energy depends on voltage squared and falls to 13.5%.
@@ -328,7 +328,7 @@ A clamp also sets how fast the current dies. Continue the relay example with \(I
 #### Diagram: RL Circuit Charging
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/rl-charging/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/rl-charging/main.html" width="100%" height="645px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 **Try it:** predict how doubling \(R_1\) changes both the final current and the time constant. Then change the slider and check both.
@@ -377,7 +377,7 @@ The **final conditions** are the values that voltages and currents approach as \
 #### Diagram: Initial and Final Conditions
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/initial-final-conditions/main.html" width="100%" height="480px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/initial-final-conditions/main.html" width="100%" height="535px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 **Try it:** choose a circuit preset, write down your own values for \(0^+\) and \(\infty\), then step through the analysis to check them.

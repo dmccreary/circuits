@@ -433,7 +433,7 @@ Breadboards add parasitic effects. Adjacent strips have a few picofarads between
 #### Diagram: Animated Switch Types
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/animated-switches/main.html" title="Animated current flow through two switches" width="100%" height="440px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/animated-switches/main.html" title="Animated current flow through two switches" width="100%" height="520px" scrolling="no"></iframe>
 </div>
 
 **Try it.** Before pressing anything, predict which combinations of the two switches let current flow. Then test all four. A breadboard version needs two switches in series with an LED and a resistor.

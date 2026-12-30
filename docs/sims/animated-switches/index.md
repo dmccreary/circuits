@@ -8,7 +8,7 @@ og:image: sims/animated-switches/animated-switches.png
 
 # Animated Switches MicroSim
 
-<iframe src="main.html" width="100%" height="520px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="525px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 

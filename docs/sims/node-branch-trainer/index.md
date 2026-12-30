@@ -5,7 +5,7 @@ description: Interactive trainer for identifying nodes and branches in a circuit
 
 # Circuit Node & Branch Identifier
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="505px" scrolling="no"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 

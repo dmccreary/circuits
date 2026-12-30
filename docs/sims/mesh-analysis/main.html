@@ -181,8 +181,8 @@ function drawCircuit() {
   circle(C_X, SRC_CY, SRC_R * 2);
   fill(0); noStroke();
   textFont('sans-serif'); textSize(15); textAlign(CENTER, CENTER);
-  text('+', C_X, SRC_CY - 14);
-  text('−', C_X, SRC_CY + 14);
+  text('−', C_X, SRC_CY - 14);   // − on top: Vs2 drives Mesh 2 clockwise
+  text('+', C_X, SRC_CY + 14);
   textSize(12); textAlign(RIGHT, CENTER);
   text('Vs2=' + vs2 + 'V', C_X - SRC_R - 6, SRC_CY);
 

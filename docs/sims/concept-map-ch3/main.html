@@ -161,92 +161,92 @@ const info = {
     title: 'Chapter 1 — Fundamentals',
     desc: 'Electric charge, voltage, current, power, and resistance — the building blocks of all circuit analysis.',
     eq: 'V = IR, P = VI, Q = It',
-    section: '../01-electric-charge-basic-quantities/'
+    section: '../../chapters/01-electric-charge-basic-quantities/'
   },
   ch2: {
     title: 'Chapter 2 — Ohm\'s Law & Configurations',
     desc: 'Ohm\'s Law relates voltage, current, and resistance. Series and parallel circuits provide the basis for combining components.',
     eq: 'R_series = R₁+R₂+…, 1/R_parallel = 1/R₁+1/R₂+…',
-    section: '../02-ohms-law-basic-configurations/'
+    section: '../../chapters/02-ohms-law-basic-configurations/'
   },
   topology: {
     title: 'Nodes & Branches — Circuit Topology',
     desc: 'Circuit topology describes the structure of connections. A node is where components meet; a branch is a path between two nodes containing one element.',
     eq: 'b = n − 1 + m',
     sim: '../../sims/circuit-topology-explorer/main.html',
-    section: '#33-topology'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#33-circuit-topology'
   },
   deltawye: {
     title: 'Delta-Wye (Δ-Y) Transformation',
     desc: 'Converts between delta and wye resistor configurations. Essential for simplifying bridge circuits that cannot be reduced by series/parallel rules alone.',
     eq: 'R_Y = (R_Δ₁ · R_Δ₂) / (R_Δ₁+R_Δ₂+R_Δ₃)',
     sim: '../../sims/delta-wye-transform/main.html',
-    section: '#38-delta-wye'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#38-delta-and-wye-configurations'
   },
   kcl: {
     title: 'KCL — Kirchhoff\'s Current Law',
     desc: 'The algebraic sum of all currents at any node equals zero. This is conservation of charge: every coulomb entering a node must also leave.',
     eq: 'ΣI = 0 at every node',
     sim: '../../sims/kcl-node-viz/main.html',
-    section: '#31-kcl'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#31-kirchhoffs-current-law-kcl'
   },
   loops: {
     title: 'Loops & Meshes',
     desc: 'A loop is any closed path through a circuit. A mesh is a loop that contains no other loops inside it — the smallest possible loop in a planar circuit.',
     eq: 'KCL: n−1 equations, KVL: m equations',
     sim: '../../sims/circuit-topology-explorer/main.html',
-    section: '#33-topology'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#33-circuit-topology'
   },
   kvl: {
     title: 'KVL — Kirchhoff\'s Voltage Law',
     desc: 'The algebraic sum of all voltages around any closed loop equals zero. This is conservation of energy: voltage rises equal voltage drops.',
     eq: 'ΣV = 0 around every loop',
     sim: '../../sims/kvl-loop-walkthrough/main.html',
-    section: '#32-kvl'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#32-kirchhoffs-voltage-law-kvl'
   },
   nodevolt: {
     title: 'Node Voltage Method',
     desc: 'A systematic technique that uses KCL to write equations in terms of node voltages. Requires n−1 equations for n nodes. Best when the circuit has few nodes.',
     eq: 'G·V = I (conductance matrix form)',
     sim: '../../sims/supernode-analysis/main.html',
-    section: '#34-node-voltage'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#34-the-node-voltage-method'
   },
   superpos: {
     title: 'Superposition Principle',
     desc: 'In a linear circuit, the total response equals the sum of individual responses from each independent source acting alone. Deactivate voltage sources (short) and current sources (open).',
     eq: 'I_total = I′ (from V₁) + I″ (from I₁)',
     sim: '../../sims/superposition-demo/main.html',
-    section: '#36-superposition'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#36-the-superposition-principle'
   },
   meshcur: {
     title: 'Mesh Current Method',
     desc: 'A systematic technique that uses KVL to write equations in terms of mesh currents. Requires m equations for m meshes. Best when the circuit has few meshes.',
     eq: 'R·I = V (resistance matrix form)',
     sim: '../../sims/mesh-supermesh-compare/main.html',
-    section: '#35-mesh-current'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#35-the-mesh-current-method'
   },
   supernode: {
     title: 'Supernode',
     desc: 'When a voltage source connects two non-reference nodes, enclose both nodes as a supernode. Write KCL for the boundary and add V_a − V_b = V_s as a constraint.',
-    section: '#34-node-voltage'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#34-the-node-voltage-method'
   },
   matrix: {
     title: 'Matrix Methods',
     desc: 'For larger circuits, organize node voltage or mesh current equations into matrix form (GV=I or RI=V) for systematic solving. Both matrices are symmetric for passive circuits.',
     eq: 'GV = I or RI = V',
-    section: '#311-matrix'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#311-systematic-analysis-the-matrix-approach'
   },
   supermesh: {
     title: 'Supermesh',
     desc: 'When a current source is shared between two meshes, combine them into a supermesh. Write KVL around the outer loop and add I₂ − I₁ = I_s as a constraint.',
-    section: '#35-mesh-current'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#35-the-mesh-current-method'
   },
   simplify: {
     title: 'Circuit Simplification',
     desc: 'Reduce complex circuits to simpler equivalents using series/parallel combination, delta-wye transformation, superposition, and matrix methods.',
     eq: 'Series: R₁+R₂, Parallel: R₁R₂/(R₁+R₂)',
     sim: '../../sims/circuit-simplification/main.html',
-    section: '#39-simplification'
+    section: '../../chapters/03-kirchhoffs-laws-topology/#39-circuit-simplification'
   }
 };
 

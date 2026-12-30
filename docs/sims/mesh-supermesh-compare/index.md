@@ -5,7 +5,7 @@ description: Side-by-side comparison of standard mesh analysis and supermesh ana
 
 # Mesh vs Supermesh Comparison
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="525px" scrolling="no"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 

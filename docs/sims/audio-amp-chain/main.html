@@ -27,6 +27,12 @@
     max-width: 720px;
     width: 100%;
   }
+  /* Scale the 700px drawing to fit narrower frames */
+  #canvas-container canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+  }
   #controls {
     background: #f0f0f0;
     border: 1px solid #ccc;
@@ -89,7 +95,6 @@
 <body>
 <h1>Audio Amplifier Chain</h1>
 <div id="canvas-container">
-  <canvas id="myCanvas" width="700" height="360"></canvas>
 </div>
 <div id="controls">
   <div class="control-row">

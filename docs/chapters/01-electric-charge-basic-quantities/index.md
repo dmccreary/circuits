@@ -77,7 +77,7 @@ Here's a fun fact that trips up a lot of students: in most circuits, the actual 
 #### Diagram: Water Flow Analogy for Electric Current
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/water-flow-analogy/main.html" width="100%" height="450px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/water-flow-analogy/main.html" width="100%" height="500px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 <details markdown="1">
@@ -175,7 +175,7 @@ One watt equals one joule per second. These three forms are all equivalent; use 
 #### Diagram: Power Triangle Visualization
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/power-triangle/main.html" width="100%" height="400px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/power-triangle/main.html" width="100%" height="450px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ### A Note on Energy Units
@@ -264,7 +264,7 @@ The key insight is that ground doesn't necessarily mean "connected to the physic
 #### Diagram: Ground Symbol Reference
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/ground-symbols/main.html" width="100%" height="350px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/ground-symbols/main.html" width="100%" height="420px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ---

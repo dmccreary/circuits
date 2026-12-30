@@ -8,7 +8,7 @@ og:image: sims/light-bulb/light-bulb.png
 
 # Light Bulb Circuit MicroSim
 
-<iframe src="main.html" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="485px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 

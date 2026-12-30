@@ -5,7 +5,7 @@ description: Interactive Bode plot for RC low-pass and high-pass filters. Adjust
 
 # RC Filter Frequency Response MicroSim
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="530px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 

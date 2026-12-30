@@ -5,13 +5,17 @@ description: Interactive demonstration of the superposition principle showing ho
 
 # Superposition Principle Demonstrator
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="655px" scrolling="no"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 
 ## Description
 
-This MicroSim decomposes a circuit with two independent sources into two sub-circuits, each with one source active and the other replaced by its internal resistance (voltage source → short, current source → open). The contribution of each source to the selected branch current or node voltage is shown separately, and the superposition sum is compared to the full-circuit result. Toggle sources on and off to build intuition.
+This MicroSim decomposes a circuit with two independent sources into two sub-circuits, each with one source active and the other replaced by its internal resistance (voltage source → short, current source → open). The contribution of each source to the current through \(R_1\) is shown separately, along with their sum.
+
+Current through \(R_1\) counts as positive when it flows left to right, from \(V_s\) toward node A. The current source pushes current into node A, so its share flows through \(R_1\) the other way and is negative. With the starting values, \(V_s\) alone gives 2.40 mA and \(I_s\) alone gives −1.20 mA, so the total is 1.20 mA.
+
+**Try it:** find a value of \(I_s\) that makes the total current through \(R_1\) zero. Then check it with \(I_s R_3 = V_s\).
 
 ## Key Concepts
 

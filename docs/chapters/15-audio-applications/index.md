@@ -84,7 +84,7 @@ For example, suppose a 1 mV microphone must produce 20 V RMS across a loudspeake
 #### Diagram: Audio Signal Chain
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/audio-signal-chain/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/audio-signal-chain/main.html" width="100%" height="470px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 Predict the output level before moving a control. In this model the power amplifier adds 30 dB, and any level above +10 dBV is flagged as clipping. Start with a −50 dBV microphone and 40 dB of preamp gain, then lower **Volume** until the power-stage clipping indicator disappears.
@@ -191,7 +191,7 @@ To deliver 50 W, a 60% efficient Class AB amplifier draws 83 W and turns 33 W in
 #### Diagram: Audio Amplifier Chain
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/audio-amp-chain/main.html" width="100%" height="520px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/audio-amp-chain/main.html" width="100%" height="615px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 With the microphone at −50 dBV, predict the preamp gain at which the output passes this model's +6 dBV preamp limit. Then raise **Preamp Gain**, select the Preamp stage and watch the waveform peaks.

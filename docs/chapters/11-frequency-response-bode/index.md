@@ -183,7 +183,7 @@ A phase angle corresponds to a time shift of \(\lvert\phi\rvert/(360° f)\). In 
 #### Diagram: Filter Frequency Response
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/filter-frequency-response/main.html" width="100%" height="360px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/filter-frequency-response/main.html" width="100%" height="525px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 **Try it:** this simulation plots magnitude only. Open it with the Full page link to reach all the controls. Predict which way the curve moves when you increase \(R\), then check. Switch between Low-Pass and High-Pass and confirm that both curves pass through \(-3\) dB at the same \(f_c\).

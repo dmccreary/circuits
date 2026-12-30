@@ -5,7 +5,7 @@ description: Interactive tool that builds the conductance matrix (G) and source 
 
 # Matrix Equation Builder
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="555px" scrolling="no"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 

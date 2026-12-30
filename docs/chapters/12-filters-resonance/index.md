@@ -193,7 +193,7 @@ Low audio cutoffs need large inductors: 20 Hz with 1 kΩ requires about 8 H. RC 
 Before you move a slider, predict what happens to the RC and RL curves when you raise \(f_c\) tenfold. Then change \(f_c\) and watch both move together, and change \(R\) to see how the required \(C\) and \(L\) change while the curves stay put.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/first-order-filters/main.html" title="First-order RC and RL filter comparison" width="100%" height="360px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/first-order-filters/main.html" title="First-order RC and RL filter comparison" width="100%" height="635px" scrolling="no"></iframe>
 </div>
 
 <a id="second-order-filters"></a>
@@ -275,7 +275,7 @@ Build \(C\) from 22 nF in parallel with 3.3 nF, and use 62 Ω total series resis
 Predict what raising \(Q\) from 0.707 to 10 does to the low-pass curve near \(f_0\), then try it. Switch to band-pass and watch the width between the −3 dB crossings shrink as \(Q\) rises.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/second-order-filter/main.html" title="Second-order filter frequency response" width="100%" height="340px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/second-order-filter/main.html" title="Second-order filter frequency response" width="100%" height="535px" scrolling="no"></iframe>
 </div>
 
 #### Diagram: RLC Circuit Simulator
@@ -283,7 +283,7 @@ Predict what raising \(Q\) from 0.707 to 10 does to the low-pass curve near \(f_
 This simulator shows the same resonance in the time domain. Start it, close the switch and watch the ringing; then increase \(R\) and find where the oscillation stops. A circuit that rings longer has a higher \(Q\) and a narrower frequency response.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/rlc-circuit/main.html" title="Series RLC transient response" width="100%" height="520px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/rlc-circuit/main.html" title="Series RLC transient response" width="100%" height="655px" scrolling="no"></iframe>
 </div>
 
 ## 12.4 Passive vs. Active Filters

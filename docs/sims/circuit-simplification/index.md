@@ -5,7 +5,7 @@ description: Step-by-step animated resistor network reduction tool that highligh
 
 # Circuit Simplification Steps
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="585px" scrolling="no"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 
