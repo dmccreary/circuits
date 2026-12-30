@@ -83,11 +83,23 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Interactive 2D visualization of electrical circuits based on content similarity using D3.js force-directed layout.
 
+-   **[Circuit Simplification](./circuit-simplification/index.md)**
+
+    ![Circuit Simplification](./circuit-simplification/circuit-simplification.png)
+
+    Reduce a bridge circuit one step at a time, using a delta-wye conversion followed by series and parallel combinations.
+
 -   **[Circuit Symbol Flashcards](./circuit-symbol-flashcards/index.md)**
 
     ![Circuit Symbol Flashcards](./circuit-symbol-flashcards/circuit-symbol-flashcards.png)
 
     Interactive flashcard trainer for learning circuit schematic symbols with flip animation and quiz mode.
+
+-   **[Circuit Topology Explorer](./circuit-topology-explorer/index.md)**
+
+    ![Circuit Topology Explorer](./circuit-topology-explorer/circuit-topology-explorer.png)
+
+    Count the nodes, branches, loops and meshes in example circuits and check the relationship between them.
 
 -   **[Complex Number Visualizer](./complex-number-viz/index.md)**
 
@@ -96,6 +108,8 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     Plot a complex number on the complex plane and follow the worked conversion between rectangular form a + jb and polar form, with a quiz mode for practice.
 
 -   **[Current Meter](./current-meter/index.md)**
+
+    ![Current Meter](./current-meter/current-meter.png)
 
     Animated current meter showing how current is measured in a simple circuit.
 
@@ -110,6 +124,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Decibel Scale](./decibel-scale/decibel-scale.png)
 
     Interactive dB calculator converting between linear ratios and decibels, with a vertical audio SPL reference scale.
+
+-   **[Delta-Wye Transform](./delta-wye-transform/index.md)**
+
+    ![Delta-Wye Transform](./delta-wye-transform/delta-wye-transform.png)
+
+    Convert a three-terminal resistor network between delta and wye forms and compare the resistor values.
 
 -   **[Diode](./diode/index.md)**
 
@@ -175,11 +195,29 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Step-through MicroSim for finding V(0-), V(0+), V(∞), and τ in RC and RL switching circuits.
 
+-   **[Intermodulation Distortion Lab](./intermodulation-distortion/index.md)**
+
+    ![Intermodulation Distortion Lab](./intermodulation-distortion/intermodulation-distortion.png)
+
+    Pass two tones through a nonlinear amplifier and see which harmonics and intermodulation products appear in the spectrum.
+
+-   **[KCL Node Visualization](./kcl-node-viz/index.md)**
+
+    ![KCL Node Visualization](./kcl-node-viz/kcl-node-viz.png)
+
+    Adjust the currents entering and leaving a node and check whether they sum to zero, as Kirchhoff's Current Law requires.
+
 -   **[Kirchhoff's Laws](./kirchhoffs-law/index.md)**
 
     ![Kirchhoff's Laws](./kirchhoffs-law/kirchhoffs-law.png)
 
     Interactive MicroSim teaching KVL, KCL, mesh current method, and node voltage method using a live two-mesh circuit with adjustable components.
+
+-   **[KVL Loop Walkthrough](./kvl-loop-walkthrough/index.md)**
+
+    ![KVL Loop Walkthrough](./kvl-loop-walkthrough/kvl-loop-walkthrough.png)
+
+    Walk around a circuit loop one element at a time, adding voltage rises and drops until they sum to zero.
 
 -   **[Learning Graph](./learning-graph/index.md)**
 
@@ -197,6 +235,24 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Interactive circuit simulation with a switch-controlled light bulb showing animated current flow.
 
+-   **[Linear vs Nonlinear I-V](./linear-vs-nonlinear/index.md)**
+
+    ![Linear vs Nonlinear I-V](./linear-vs-nonlinear/linear-vs-nonlinear.png)
+
+    Compare the straight I-V line of a resistor with the exponential curve of a diode at the same applied voltage.
+
+-   **[Matrix Equation Builder](./matrix-equation-builder/index.md)**
+
+    ![Matrix Equation Builder](./matrix-equation-builder/matrix-equation-builder.png)
+
+    Build the matrix equation for a resistor circuit and see how each entry relates to the components.
+
+-   **[Mesh vs Supermesh](./mesh-supermesh-compare/index.md)**
+
+    ![Mesh vs Supermesh](./mesh-supermesh-compare/mesh-supermesh-compare.png)
+
+    Compare standard mesh analysis with a supermesh, where two meshes share a current source.
+
 -   **[Mutual Inductance](./mutual-inductance/index.md)**
 
     ![Mutual Inductance](./mutual-inductance/mutual-inductance.png)
@@ -208,6 +264,18 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Natural Frequency Calculator](./natural-frequency-calculator/natural-frequency-calculator.png)
 
     Interactive calculator for the natural frequency of an LC circuit, showing the inverse square root relationship on a log-log plot.
+
+-   **[Node and Branch Identifier](./node-branch-trainer/index.md)**
+
+    ![Node and Branch Identifier](./node-branch-trainer/node-branch-trainer.png)
+
+    Practice marking the nodes and branches in circuits at three difficulty levels, then check your answers.
+
+-   **[Ohm's Law Calculator](./ohms-law-calculator/index.md)**
+
+    ![Ohm's Law Calculator](./ohms-law-calculator/ohms-law-calculator.png)
+
+    Set any two of voltage, current and resistance and see the third calculated, along with the power.
 
 -   **[Ohm's Law Triangle](./ohms-triangle/index.md)**
 
@@ -232,6 +300,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Oscilloscope Guide](./oscilloscope/oscilloscope.png)
 
     Interactive oscilloscope simulator with graticule, triggered waveform display, V/div, T/div, trigger controls, and automatic measurements.
+
+-   **[Parallel Circuit Analysis](./parallel-circuit/index.md)**
+
+    ![Parallel Circuit Analysis](./parallel-circuit/parallel-circuit.png)
+
+    Solve a three-resistor parallel circuit in stages and see how the source current divides between the branches.
 
 -   **[Parallel Plate Capacitor](./parallel-plate-capacitor/index.md)**
 
@@ -262,6 +336,18 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Phasor Transformation](./phasor-transform/phasor-transform.png)
 
     Animate a rotating phasor on the complex plane and observe how its real-axis projection generates a time-domain sinusoid.
+
+-   **[Potentiometer Voltage Divider](./potentiometer/index.md)**
+
+    ![Potentiometer Voltage Divider](./potentiometer/potentiometer.png)
+
+    Move the wiper of a potentiometer and see how its position sets the output voltage.
+
+-   **[Power Dissipation Calculator](./power-dissipation-calc/index.md)**
+
+    ![Power Dissipation Calculator](./power-dissipation-calc/power-dissipation-calc.png)
+
+    Calculate the power in a resistor from any two of voltage, current and resistance, then compare it with the power rating.
 
 -   **[Power Triangle](./power-triangle/index.md)**
 
@@ -299,6 +385,18 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Interactive simulation showing resistor symbols with different values in horizontal and vertical orientations.
 
+-   **[Resistor Color Code Reader](./resistor-color-code/index.md)**
+
+    ![Resistor Color Code Reader](./resistor-color-code/resistor-color-code.png)
+
+    Choose the color bands on a resistor and read its resistance, tolerance and range, or test yourself in quiz mode.
+
+-   **[Resistor Physical Structure](./resistor-physical-structure/index.md)**
+
+    ![Resistor Physical Structure](./resistor-physical-structure/resistor-physical-structure.png)
+
+    Explore the labeled parts of a resistor and watch the color bands change with the resistance.
+
 -   **[Resonance Comparison](./resonance-comparison/index.md)**
 
     ![Resonance Comparison](./resonance-comparison/resonance-comparison.png)
@@ -329,6 +427,18 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Design second-order RLC filters by adjusting center frequency and Q factor across Low-Pass, High-Pass, and Band-Pass configurations.
 
+-   **[Series Circuit Analysis](./series-circuit/index.md)**
+
+    ![Series Circuit Analysis](./series-circuit/series-circuit.png)
+
+    Solve a three-resistor series circuit in stages and see how the source voltage divides between the resistors.
+
+-   **[Series-Parallel Circuit Analysis](./series-parallel-circuit/index.md)**
+
+    ![Series-Parallel Circuit Analysis](./series-parallel-circuit/series-parallel-circuit.png)
+
+    Reduce a mixed resistor network to one equivalent resistance in stages, then work back to the voltages and currents.
+
 -   **[Signal Parameters](./signal-parameters/index.md)**
 
     ![Signal Parameters](./signal-parameters/signal-parameters.png)
@@ -340,6 +450,24 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Sinusoidal Waveform Anatomy](./sinusoid-anatomy/sinusoid-anatomy.png)
 
     Label the peak, peak-to-peak, RMS level, period, zero crossings and phase shift of a sinusoid while sliders change amplitude, frequency and phase.
+
+-   **[Square Wave Through an RC Filter](./square-wave-rc-filter/index.md)**
+
+    ![Square Wave Through an RC Filter](./square-wave-rc-filter/square-wave-rc-filter.png)
+
+    See how a low-pass RC filter scales and shifts each harmonic of a square wave and rounds its shape.
+
+-   **[Supernode Analysis](./supernode-analysis/index.md)**
+
+    ![Supernode Analysis](./supernode-analysis/supernode-analysis.png)
+
+    Use a supernode to solve for node voltages when a voltage source connects two non-reference nodes.
+
+-   **[Superposition Demonstrator](./superposition-demo/index.md)**
+
+    ![Superposition Demonstrator](./superposition-demo/superposition-demo.png)
+
+    Turn on one source at a time and compare each contribution with the current when both sources are active.
 
 -   **[Switch](./switch/index.md)**
 

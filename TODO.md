@@ -1,5 +1,16 @@
 # TODO
 
+## Cover image corrections (deferred)
+
+`docs/img/cover.png` is the landing page cover and the social media preview. Two of its diagrams have technical errors. The generation prompt is `docs/img/cover-image-prompt.md`.
+
+- [ ] Phasor diagram (bottom right): label the arrow **V**, not `jω`. `jω` is a frequency variable, not a phasor.
+- [ ] Phasor diagram: move `|V|` next to the arrow, since the magnitude is the arrow's length. It now sits beside the dashed vertical projection.
+- [ ] Bode plot (bottom center): space the decades equally on the log frequency axis. The gap from 10² to 10³ is now about twice as wide as the gaps on either side.
+- [ ] Bode plot: put the −3 dB marker level with the −3 tick. It now sits above it.
+- [ ] Update the prompt before regenerating. It asks for the `jω` label, and it does not mention equal decade spacing or the marker position.
+- [ ] Keep the size at 1200x630 and check the new image on the landing page at desktop and phone widths.
+
 ## Phone layout (deferred)
 
 Found while checking Chapter 2 at 375px wide. Desktop layout is the current priority.
