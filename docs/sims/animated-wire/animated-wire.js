@@ -1,4 +1,5 @@
 // Animated Wire Circuit Simulation
+// CANVAS_HEIGHT: 480
 // This simulation draws a square wire circuit with animated circles moving along 
 // the wires simulating the flow of electric current by representing electron flow.
 // The speed and spacing of the circles can be controlled with sliders, 

@@ -89,7 +89,7 @@ To go back, read off the magnitude and angle and restore the frequency: \(\mathb
 #### Diagram: Phasor Transformation Visualizer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/phasor-transform/main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/phasor-transform/main.html" width="100%" height="476px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -192,7 +192,7 @@ so the sum is \(14.14\cos(\omega t + 45^\circ)\) V. The same rule serves KCL: tw
 #### Diagram: Phasor Addition Visualizer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/phasor-addition/main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/phasor-addition/main.html" width="100%" height="504px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -462,7 +462,7 @@ Real inductors lose ideal behavior when the core saturates at high current and w
 #### Diagram: Reactance vs Frequency
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/reactance-frequency/main.html" width="100%" height="450px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/reactance-frequency/main.html" width="100%" height="464px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -610,7 +610,7 @@ For a series RL circuit with \(R = 30\) Ω and \(X_L = 40\) Ω, the impedance is
 #### Diagram: Impedance Triangle Explorer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/impedance-triangle/main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/impedance-triangle/main.html" width="100%" height="504px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -813,7 +813,7 @@ A 10 V peak source at \(\omega = 1000\) rad/s feeds \(R_1 = 100\) Ω in series w
 #### Diagram: Phasor Domain Circuit Solver
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/phasor-circuit-solver/main.html" width="100%" height="550px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/phasor-circuit-solver/main.html" width="100%" height="554px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -934,7 +934,7 @@ Whether either one passes or rejects a frequency depends on **where you take the
 #### Diagram: Series vs Parallel Resonance
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/resonance-comparison/main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/resonance-comparison/main.html" width="100%" height="504px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -1074,7 +1074,7 @@ Require at least 20 dB of attenuation (\(\lvert\mathbf{H}\rvert \le 0.1\)) in th
 #### Diagram: Bandwidth and Selectivity
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/bandwidth-selectivity/main.html" width="100%" height="450px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/bandwidth-selectivity/main.html" width="100%" height="454px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">

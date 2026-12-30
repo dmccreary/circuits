@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 546 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -8,35 +9,35 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; margin: 0; padding: 10px; background: #fff; }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 8px; background: #fff; }
         .sim-container { max-width: 720px; margin: 0 auto; }
-        h3 { text-align: center; margin: 0 0 8px; font-size: 1.1em; color: #222; }
+        h3 { text-align: center; margin: 0 0 2px; font-size: 1.1em; color: #222; }
 
-        .chart-block { margin-bottom: 6px; }
+        .chart-block { margin-bottom: 2px; }
         .chart-label {
             text-align: center;
             font-size: 0.80em;
             font-weight: bold;
             color: #555;
-            margin-bottom: 2px;
+            margin-bottom: 0;
         }
 
         .controls {
             background: #f0f0f0;
             border-radius: 6px;
-            padding: 8px 14px;
-            margin-top: 6px;
+            padding: 6px 14px 8px;
+            margin-top: 2px;
         }
 
         .control-row {
             display: flex;
             align-items: center;
-            margin: 5px 0;
-            flex-wrap: wrap;
-            gap: 6px;
+            margin: 3px 0;
+            min-height: 24px;
+            gap: 2px;
         }
         .control-label {
-            min-width: 230px;
+            min-width: 200px;
             text-align: right;
             padding-right: 10px;
             font-size: 0.85em;
@@ -63,21 +64,20 @@
         .thd-row {
             display: flex;
             align-items: center;
-            margin: 6px 0;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 8px;
         }
         .thd-row-label {
             font-size: 0.85em;
-            font-family: 'Courier New', monospace;
             color: #333;
         }
         .thd-badge {
             display: inline-block;
-            padding: 4px 14px;
+            padding: 3px 10px;
             border-radius: 12px;
             font-weight: bold;
-            font-size: 1.0em;
+            min-width: 78px;
+            text-align: center;
+            font-size: 0.95em;
             font-family: 'Courier New', monospace;
             color: #fff;
         }
@@ -108,7 +108,8 @@
             gap: 6px;
             font-size: 0.85em;
             color: #333;
-            margin: 5px 0;
+            min-height: 24px;
+            margin: 3px 0 3px 202px;
         }
         .check-row input[type=checkbox] {
             accent-color: #1565C0;
@@ -116,7 +117,8 @@
         }
         .check-row label { cursor: pointer; }
 
-        .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+        /* Reset, spectrum scale and THD share one row */
+        .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 5px; }
         .action-btn {
             padding: 5px 14px;
             border: none;
@@ -132,11 +134,19 @@
             background: #E3F2FD;
             border-left: 3px solid #1565C0;
             border-radius: 4px;
-            padding: 6px 10px;
+            padding: 4px 10px;
             margin-top: 6px;
+            display: flex;
+            align-items: center;
+            min-height: 38px;   /* two lines, so the height does not change with the text */
             font-size: 0.82em;
             color: #333;
             font-style: italic;
+        }
+        @media (max-width: 500px) {   /* phone: label above its slider */
+            .control-row { flex-wrap: wrap; }
+            .control-label { flex: 1 0 100%; min-width: 0; text-align: left; }
+            .check-row { margin-left: 0; }
         }
     </style>
 </head>
@@ -147,13 +157,13 @@
     <!-- Waveform chart -->
     <div class="chart-block">
         <div class="chart-label">Input &amp; Output Waveforms (3 cycles)</div>
-        <div style="position:relative; height:200px;"><canvas id="waveChart"></canvas></div>
+        <div style="position:relative; height:170px;"><canvas id="waveChart"></canvas></div>
     </div>
 
     <!-- Spectrum chart -->
     <div class="chart-block">
         <div class="chart-label">Frequency Spectrum</div>
-        <div style="position:relative; height:160px;"><canvas id="specChart"></canvas></div>
+        <div style="position:relative; height:140px;"><canvas id="specChart"></canvas></div>
     </div>
 
     <!-- Controls -->
@@ -177,7 +187,7 @@
             <input type="range" id="driveSlider" min="0" max="1.5" step="0.01" value="0.7" oninput="onSlider()">
         </div>
 
-        <!-- Distortion amount (hidden for None, Hard Clip, IMD) -->
+        <!-- Distortion amount (hidden for None and IMD, which do not use it) -->
         <div class="control-row" id="distAmtRow">
             <span class="control-label" id="distAmtLabel">Distortion amount: 0.50</span>
             <input type="range" id="distAmtSlider" min="0" max="1" step="0.01" value="0.5" oninput="onSlider()">
@@ -185,30 +195,26 @@
 
         <!-- Two-tone test checkbox -->
         <div class="check-row" id="twoToneRow" style="display:none;">
-            <input type="checkbox" id="twoToneChk" onchange="onSlider()">
-            <label for="twoToneChk">Two-tone test (IMD)</label>
+            <input type="checkbox" id="twoToneChk" checked onchange="onSlider()">
+            <label for="twoToneChk">Two-tone test: add a second input tone at 1.5f</label>
         </div>
 
-        <!-- Scale toggle -->
-        <div class="scale-toggle" style="margin: 6px 0;">
-            Spectrum scale:
-            <button class="scale-btn active" id="btnLinear" onclick="setScale('linear')">Linear</button>
-            <button class="scale-btn"        id="btnDB"     onclick="setScale('dB')">dB</button>
-        </div>
-
-        <!-- THD display -->
-        <div class="thd-row">
-            <span class="thd-row-label">Total Harmonic Distortion:</span>
-            <span class="thd-badge" id="thdBadge">THD: 0.00%</span>
+        <!-- Reset, scale toggle and THD display -->
+        <div class="btn-row">
+            <button class="action-btn" onclick="resetSim()">&#8635; Reset</button>
+            <div class="scale-toggle">
+                Spectrum scale:
+                <button class="scale-btn active" id="btnLinear" onclick="setScale('linear')">Linear</button>
+                <button class="scale-btn"        id="btnDB"     onclick="setScale('dB')">dB</button>
+            </div>
+            <div class="thd-row">
+                <span class="thd-row-label" id="thdLabel">Total harmonic distortion:</span>
+                <span class="thd-badge" id="thdBadge">0.00%</span>
+            </div>
         </div>
 
         <!-- Observation -->
         <div class="obs-box" id="obsBox"></div>
-
-        <!-- Reset -->
-        <div class="btn-row">
-            <button class="action-btn" onclick="resetSim()">&#8635; Reset</button>
-        </div>
     </div>
 </div>
 
@@ -235,22 +241,24 @@ let distType   = 'softclip';
 let drive      = 0.70;
 let distAmt    = 0.50;
 let scaleMode  = 'linear';
+let twoTone    = true;   // IMD only: second input tone at 1.5f
 
 // =====================================================
 // Signal generation
 // =====================================================
-function generateInput(type, driveVal) {
+// span = number of fundamental periods covered by the N samples
+function generateInput(type, driveVal, span = 3) {
     const sig = new Float64Array(N);
     if (type === 'imd') {
         // Two-tone: 0.5 * sin(2pi*t) + 0.5 * sin(2pi*1.5*t), t: 0..3
         for (let i = 0; i < N; i++) {
-            const t = i / N * 3;
-            sig[i] = 0.5 * Math.sin(2 * Math.PI * t) + 0.5 * Math.sin(2 * Math.PI * 1.5 * t);
+            const t = i / N * span;
+            sig[i] = 0.5 * Math.sin(2 * Math.PI * t) + (twoTone ? 0.5 * Math.sin(2 * Math.PI * 1.5 * t) : 0);
         }
     } else {
         // Single tone: drive * sin(2pi*t), t: 0..3
         for (let i = 0; i < N; i++) {
-            const t = i / N * 3;
+            const t = i / N * span;
             sig[i] = driveVal * Math.sin(2 * Math.PI * t);
         }
     }
@@ -289,8 +297,8 @@ function applyDistortion(input, type, driveVal, distAmtVal) {
                 break;
             }
             case 'imd': {
-                const k2 = driveVal * 2;
-                const denom = Math.tanh(k2) || 1;
+                const k2 = Math.max(driveVal * 2, 1e-3);   // approaches a straight wire at zero drive
+                const denom = Math.tanh(k2);
                 y = Math.tanh(x * k2) / denom;
                 break;
             }
@@ -329,15 +337,14 @@ function computeHarmonicAmplitudes(signal, nHarmonics) {
 // =====================================================
 // DFT for IMD: half-harmonic resolution (0.5f steps)
 // k=1 → 0.5f, k=2 → 1f, ... k=nHalfHarms → nHalfHarms*0.5f
-// t goes 0..3: the 0.5f tone has 1.5 cycles, 1f has 3 cycles, 1.5f has 4.5 cycles
-// bin k in N-point DFT over 3 periods: k_bin = k * 1.5  (0.5f * 3 = 1.5)
+// The signal must cover exactly 2 fundamental periods: then 0.5f, 1f, 1.5f ... all have
+// a whole number of cycles in the window and do not leak into one another.
 // =====================================================
 function computeIMDAmplitudes(signal, nHalf) {
     const amps = [];
     for (let h = 1; h <= nHalf; h++) {
-        // half-harmonic index h: frequency = h * 0.5f
-        // cycles in 3-period window of 1f = h * 0.5 * 3 = h * 1.5
-        const k = h * 1.5;  // non-integer bin → compute directly
+        // half-harmonic index h: frequency = h * 0.5f = h cycles in 2 periods of f
+        const k = h;
         let re = 0, im = 0;
         for (let i = 0; i < N; i++) {
             const angle = 2 * Math.PI * k * i / N;
@@ -374,7 +381,7 @@ function getBarColors(nBars, isIMD) {
     for (let i = 0; i < nBars; i++) {
         if (isIMD) {
             // h=1 → 0.5f, h=2 → 1f, h=3 → 1.5f
-            if (i === 1 || i === 2) {
+            if (i === 1 || (twoTone && i === 2)) {
                 colors.push('#00695C');  // input tones
             } else {
                 colors.push('#B71C1C');  // distortion products
@@ -431,8 +438,8 @@ const waveChart = new Chart(waveCtx, {
         scales: {
             x: {
                 type: 'linear',
-                title: { display: true, text: 'Time (cycles)', font: { size: 10 } },
-                ticks: { font: { size: 9 }, maxTicksLimit: 8 },
+                title: { display: true, text: 'Time (cycles)', font: { size: 11 } },
+                ticks: { font: { size: 10 }, maxTicksLimit: 8 },
                 grid: { color: 'rgba(0,0,0,0.07)' },
                 min: 0,
                 max: 3
@@ -440,8 +447,8 @@ const waveChart = new Chart(waveCtx, {
             y: {
                 min: -1.5,
                 max: 1.5,
-                title: { display: true, text: 'Amplitude', font: { size: 10 } },
-                ticks: { font: { size: 9 }, stepSize: 0.5 },
+                title: { display: true, text: 'Amplitude', font: { size: 11 } },
+                ticks: { font: { size: 10 }, stepSize: 0.5 },
                 grid: { color: 'rgba(0,0,0,0.07)' }
             }
         },
@@ -449,7 +456,7 @@ const waveChart = new Chart(waveCtx, {
             legend: {
                 display: true,
                 position: 'top',
-                labels: { font: { size: 9 }, boxWidth: 24 }
+                labels: { font: { size: 10 }, boxWidth: 29.5, boxHeight: 0, padding: 6 }
             },
             tooltip: {
                 callbacks: {
@@ -479,15 +486,15 @@ const specChart = new Chart(specCtx, {
         animation: { duration: 0 },
         scales: {
             x: {
-                title: { display: true, text: 'Frequency', font: { size: 10 } },
-                ticks: { font: { size: 9 }, maxRotation: 40 },
+                title: { display: true, text: 'Frequency (f = input frequency)', font: { size: 11 } },
+                ticks: { font: { size: 10 }, maxRotation: 40 },
                 grid: { display: false }
             },
             y: {
                 min: 0,
-                max: 1.05,
-                title: { display: true, text: '|Amplitude| (normalized)', font: { size: 10 } },
-                ticks: { font: { size: 9 } }
+                max: 1,
+                title: { display: true, text: 'Relative amplitude', font: { size: 11 } },
+                ticks: { font: { size: 11 } }
             }
         },
         plugins: {
@@ -528,7 +535,8 @@ function updateAll() {
     let amps, labels, barColors;
 
     if (isIMD) {
-        amps = computeIMDAmplitudes(outputSig, N_IMD_HALF);
+        const spectrumInput = generateInput('imd', drive, 2);
+        amps = computeIMDAmplitudes(applyDistortion(spectrumInput, 'imd', drive, distAmt), N_IMD_HALF);
         labels = amps.map((_, i) => ((i + 1) * 0.5).toFixed(1) + 'f');
         barColors = getBarColors(amps.length, true);
     } else {
@@ -542,16 +550,19 @@ function updateAll() {
     if (scaleMode === 'dB') {
         specData = amps.map(a => a > 1e-9 ? 20 * Math.log10(a) : -100);
         specChart.options.scales.y.min = -80;
-        specChart.options.scales.y.max = 5;
+        specChart.options.scales.y.max = 0;
         specChart.options.scales.y.title.text = 'Magnitude (dB)';
     } else {
         specData = amps.slice();
         specChart.options.scales.y.min = 0;
-        specChart.options.scales.y.max = 1.05;
-        specChart.options.scales.y.title.text = '|Amplitude| (normalized)';
+        specChart.options.scales.y.max = 1;
+        specChart.options.scales.y.title.text = 'Relative amplitude';
     }
 
     specChart.data.labels = labels;
+    specChart.options.scales.x.title.text = isIMD ? 'Frequency (f = first input tone)' : 'Frequency (f = input frequency)';
+    // Bars grow up from the bottom of the axis in both scales (the dB default hangs them from 0 dB)
+    specChart.data.datasets[0].base = scaleMode === 'dB' ? -80 : 0;
     specChart.data.datasets[0].data = specData;
     specChart.data.datasets[0].backgroundColor = barColors;
     specChart.update('none');
@@ -575,7 +586,9 @@ function updateAll() {
 
     // Update THD badge
     const badge = document.getElementById('thdBadge');
-    badge.textContent = 'THD: ' + thdVal.toFixed(2) + '%';
+    badge.textContent = thdVal.toFixed(2) + '%';
+    document.getElementById('thdLabel').textContent =
+        isIMD && twoTone ? 'Intermodulation distortion:' : 'Total harmonic distortion:';
     if (thdVal < 0.1) {
         badge.style.backgroundColor = '#2E7D32';  // green
     } else if (thdVal < 1.0) {
@@ -585,7 +598,9 @@ function updateAll() {
     }
 
     // Observation
-    document.getElementById('obsBox').textContent = OBS[distType] || '';
+    document.getElementById('obsBox').textContent = isIMD && !twoTone
+        ? 'One tone gives harmonics only (3f, 5f\u2026). Add the second tone to see products between and around the inputs.'
+        : OBS[distType] || '';
 }
 
 // =====================================================
@@ -595,7 +610,7 @@ function onTypeChange() {
     distType = document.getElementById('distType').value;
 
     // Show/hide distortion amount slider
-    const showDistAmt = (distType === 'softclip' || distType === 'asymmetric');
+    const showDistAmt = (distType === 'softclip' || distType === 'hardclip' || distType === 'asymmetric');
     document.getElementById('distAmtRow').style.display = showDistAmt ? 'flex' : 'none';
 
     // Show/hide two-tone checkbox
@@ -608,6 +623,7 @@ function onTypeChange() {
 function onSlider() {
     drive   = parseFloat(document.getElementById('driveSlider').value);
     distAmt = parseFloat(document.getElementById('distAmtSlider').value);
+    twoTone = document.getElementById('twoToneChk').checked;
 
     document.getElementById('driveLabel').textContent   = 'Drive level: ' + drive.toFixed(2);
     document.getElementById('distAmtLabel').textContent = 'Distortion amount: ' + distAmt.toFixed(2);
@@ -626,12 +642,13 @@ function resetSim() {
     distType  = 'softclip';
     drive     = 0.70;
     distAmt   = 0.50;
+    twoTone   = true;
     scaleMode = 'linear';
 
     document.getElementById('distType').value       = 'softclip';
     document.getElementById('driveSlider').value    = '0.7';
     document.getElementById('distAmtSlider').value  = '0.5';
-    document.getElementById('twoToneChk').checked   = false;
+    document.getElementById('twoToneChk').checked   = true;
     document.getElementById('driveLabel').textContent   = 'Drive level: 0.70';
     document.getElementById('distAmtLabel').textContent = 'Distortion amount: 0.50';
 

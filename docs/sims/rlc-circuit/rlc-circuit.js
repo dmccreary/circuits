@@ -1,3 +1,4 @@
+// CANVAS_HEIGHT: 640
 // RLC Series Circuit Transient Response MicroSim
 // Switch closes at t=0; series R, L, C driven by DC source.
 // Numerically integrates:
@@ -9,9 +10,9 @@
 // animationTime and lineWidth are globals declared in circuit-lib.js
 
 // ── Canvas dimensions ──────────────────────────────────────────────────────
-let circuitHeight = 280;
-let graphHeight   = 220;
-let controlHeight = 155;
+let circuitHeight = 262;
+let graphHeight   = 218;
+let controlHeight = 160;
 let drawHeight;
 let canvasHeight;
 let containerWidth;
@@ -42,7 +43,7 @@ let dampingType = 'underdamped';
 let T0      = 0;   // natural period 2π/ω₀     (s)
 
 // ── Layout ─────────────────────────────────────────────────────────────────
-let sliderLeftMargin = 280;
+let sliderLeftMargin = 200;
 let sliderX, sliderWidth;
 let sy1, sy2, sy3, sy4;
 
@@ -79,13 +80,13 @@ function computeLayout() {
     sliderX     = sliderLeftMargin;
     sliderWidth = containerWidth - sliderX - 20;
 
-    sy1 = drawHeight + 55;
-    sy2 = drawHeight + 80;
-    sy3 = drawHeight + 105;
-    sy4 = drawHeight + 130;
+    sy1 = drawHeight + 74;
+    sy2 = drawHeight + 98;
+    sy3 = drawHeight + 122;
+    sy4 = drawHeight + 146;
 
-    startBtnX = 15;  startBtnY = drawHeight + 12;
-    resetBtnX = 105; resetBtnY = drawHeight + 12;
+    startBtnX = 15;  startBtnY = drawHeight + 10;
+    resetBtnX = 105; resetBtnY = drawHeight + 10;
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -96,20 +97,23 @@ function draw() {
     background(255);
 
     if (isAnimating && switchClosed) {
-        // Time step: one natural period per real second
-        const dt_sim = (deltaTime / 1000) * max(T0, 0.0001);
+        if (graphData.length === 0) graphData.push({ t: 0, vc: vcNow, il: ilNow * 1000 });
+
+        // Time step: one natural period per real second.
+        // Long frames are capped so the integration stays stable
+        const dt_sim = (min(deltaTime, 50) / 1000) * max(T0, 0.0001);
         animationTime += deltaTime;
 
-        // Sub-stepped Euler integration for stability
+        // Sub-stepped semi-implicit Euler integration: IL first, then Vc with the
+        // new IL, so an undamped (R = 0) oscillation keeps its amplitude
         const numSteps = 20;
         const dt_sub   = dt_sim / numSteps;
         for (let s = 0; s < numSteps; s++) {
             const lSI = lVal * 0.001;   // H
             const cSI = cVal * 1e-6;    // F
             const dIL = (vs - rVal * ilNow - vcNow) / lSI * dt_sub;
-            const dVc = ilNow / cSI * dt_sub;
             ilNow += dIL;
-            vcNow += dVc;
+            vcNow += ilNow / cSI * dt_sub;
         }
         simTime += dt_sim;
 
@@ -136,12 +140,13 @@ function recalculate() {
     rCrit  = 2 * Math.sqrt(lSI / cSI);
     T0     = TWO_PI / omega0;
 
-    if (alpha < omega0) {
-        omegaD = Math.sqrt(omega0 * omega0 - alpha * alpha);
-        dampingType = 'underdamped';
-    } else if (Math.abs(alpha - omega0) < omega0 * 0.01) {
+    // Test "critical" first: whole-ohm slider steps rarely land exactly on R_crit
+    if (Math.abs(alpha - omega0) < omega0 * 0.01) {
         omegaD = 0;
         dampingType = 'critically damped';
+    } else if (alpha < omega0) {
+        omegaD = Math.sqrt(omega0 * omega0 - alpha * alpha);
+        dampingType = 'underdamped';
     } else {
         omegaD = 0;
         dampingType = 'overdamped';
@@ -161,8 +166,8 @@ function drawCircuit() {
     push();
 
     const W    = containerWidth;
-    const topY = 55;
-    const botY = 228;
+    const topY = 70;
+    const botY = 214;
 
     // X-coordinates
     const batX   = Math.floor(W * 0.07);
@@ -174,7 +179,7 @@ function drawCircuit() {
     const lLeft  = rRight + Math.floor(W * 0.04);
     const lW     = Math.floor(W * 0.20);
     const lRight = lLeft + lW;
-    const capX   = Math.floor(W * 0.87);
+    const capX   = W - 135;   // leaves room for the C and Vc labels
 
     // Capacitor geometry (right side, vertical)
     const capTopY = topY + 8;
@@ -198,8 +203,8 @@ function drawCircuit() {
     }
 
     // ── Title ──────────────────────────────────────────────────────────────
-    fill(0); noStroke(); textSize(14); textAlign(CENTER, TOP);
-    text('RLC Series Circuit — Transient Response', W / 2, 10);
+    fill(0); noStroke(); textSize(16); textAlign(CENTER, TOP);
+    text('RLC Series Circuit — Transient Response', W / 2, 8);
 
     // ── Battery (left vertical) ────────────────────────────────────────────
     const batMidY = Math.round((topY + botY) / 2);
@@ -231,8 +236,8 @@ function drawCircuit() {
         stroke(0); line(swLeft, topY, swLeft + (swRight - swLeft) * 0.75, topY - 18);
     }
     fill(switchClosed ? color(0, 130, 0) : color(150, 0, 0));
-    noStroke(); textSize(10); textAlign(CENTER, BOTTOM);
-    text(switchClosed ? 'SW closed' : 'SW open', (swLeft + swRight) / 2, topY - 20);
+    noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
+    text(switchClosed ? 'SW closed' : 'SW open', (swLeft + swRight) / 2, topY - 21);
 
     // ── Resistor R (top rail) ──────────────────────────────────────────────
     liveWire(swRight, topY, rLeft, topY);
@@ -245,7 +250,7 @@ function drawCircuit() {
     if (ilFrac > 0.01) {
         noStroke();
         fill(lerp(200, 80, ilFrac), lerp(180, 40, ilFrac), lerp(255, 200, ilFrac), 160);
-        const gh = 18;
+        const gh = 11;   // stays below the L label
         rect(lLeft, topY - gh, lRight - lLeft, gh);
     }
     drawLHorizRLC(lLeft, topY, lW, lVal, 'L');
@@ -272,11 +277,11 @@ function drawCircuit() {
     line(capX, capTopY, capX, capMidY - gapH / 2);
     line(capX, capMidY + gapH / 2, capX, capBotY);
 
-    fill(200, 0, 0); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
+    fill(200, 0, 0); noStroke(); textSize(12); textAlign(RIGHT, CENTER);
     text('+', capX - plateW / 2 - 5, capMidY - gapH / 2);
     fill(0, 0, 200);
     text('−', capX - plateW / 2 - 5, capMidY + gapH / 2);
-    fill(0); noStroke(); textSize(11); textAlign(LEFT, CENTER);
+    fill(0); noStroke(); textSize(12); textAlign(LEFT, CENTER);
     text('C = ' + cVal + ' µF', capX + plateW / 2 + 6, capMidY - 10);
     fill(0, 70, 190);
     text('Vc = ' + vcNow.toFixed(2) + ' V', capX + plateW / 2 + 6, capMidY + 8);
@@ -294,7 +299,7 @@ function drawCircuit() {
     drawDampingInfo(W, topY);
 
     // ── Live readout ───────────────────────────────────────────────────────
-    fill(0, 70, 190); noStroke(); textSize(11); textAlign(LEFT, TOP);
+    fill(0, 70, 190); noStroke(); textSize(12); textAlign(LEFT, TOP);
     const lblY = botY + 22;
     text('IL = ' + (ilNow * 1000).toFixed(2) + ' mA', batX + 10, lblY);
     text('Vc = ' + vcNow.toFixed(2) + ' V', batX + 150, lblY);
@@ -305,8 +310,8 @@ function drawCircuit() {
 
 function drawDampingInfo(W, topY) {
     push();
-    const bx = W * 0.27, by = topY + 35;
-    const bw = W * 0.23, bh = 70;
+    const bx = W * 0.24, by = topY + 40;
+    const bw = 250, bh = 66;
 
     fill(245, 248, 255); stroke(180); strokeWeight(1);
     rect(bx, by, bw, bh, 4);
@@ -314,17 +319,18 @@ function drawDampingInfo(W, topY) {
     const typeColor = dampingType === 'underdamped'      ? color(0, 100, 200) :
                       dampingType === 'critically damped' ? color(0, 150, 50)  :
                                                             color(180, 80, 0);
-    fill(typeColor); noStroke(); textSize(11); textAlign(CENTER, TOP);
+    fill(typeColor); noStroke(); textSize(13); textAlign(CENTER, TOP);
     text(dampingType.charAt(0).toUpperCase() + dampingType.slice(1),
-         bx + bw / 2, by + 5);
+         bx + bw / 2, by + 7);
 
-    fill(60); textSize(10); textAlign(LEFT, TOP);
-    const lx = bx + 8, ly = by + 20;
+    fill(60); textSize(11); textAlign(LEFT, TOP);
+    const lx = bx + 12, ly = by + 28;
+    const lx2 = bx + 138;   // second column clears the longest α
     text('α = ' + alpha.toFixed(1) + ' rad/s', lx, ly);
-    text('ω₀ = ' + omega0.toFixed(1) + ' rad/s', lx, ly + 14);
-    text('R_crit = ' + rCrit.toFixed(1) + ' Ω', lx + bw * 0.5, ly);
+    text('ω₀ = ' + omega0.toFixed(1) + ' rad/s', lx, ly + 17);
+    text('R_crit = ' + rCrit.toFixed(1) + ' Ω', lx2, ly);
     if (dampingType === 'underdamped') {
-        text('ωd = ' + omegaD.toFixed(1) + ' rad/s', lx + bw * 0.5, ly + 14);
+        text('ωd = ' + omegaD.toFixed(1) + ' rad/s', lx2, ly + 17);
     }
     pop();
 }
@@ -344,7 +350,7 @@ function drawRHorizRLC(x, railY, w, rOhms, label) {
     }
     vertex(x + w - ew, railY);
     endShape();
-    fill(0); noStroke(); textSize(11); textAlign(CENTER, BOTTOM);
+    fill(0); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
     text((label || 'R') + ' = ' + rOhms + ' Ω', x + w / 2, railY - ph - 3);
     pop();
 }
@@ -364,7 +370,7 @@ function drawLHorizRLC(x, railY, w, lMH, label) {
         const cx = x + ew + i * coilW + coilW / 2;
         arc(cx, railY, coilW, coilRad * 2, PI, TWO_PI);
     }
-    fill(0); noStroke(); textSize(11); textAlign(CENTER, BOTTOM);
+    fill(0); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
     text((label || 'L') + ' = ' + lMH + ' mH', x + w / 2, railY - coilRad - 3);
     pop();
 }
@@ -386,54 +392,63 @@ function drawGndSymbolRLC(x, y) {
 // Right: IL(t) — inductor current (mA, signed)
 // ══════════════════════════════════════════════════════════════════════════
 
+// Plot title with a swatch of its trace colour (replaces a separate legend)
+function plotTitle(label, col, x, y) {
+    noStroke(); textSize(12); textAlign(CENTER, CENTER);
+    fill(0); text(label, x + 10, y);
+    const w = textWidth(label);
+    stroke(col); strokeWeight(2.5);
+    line(x + 10 - w / 2 - 20, y, x + 10 - w / 2 - 6, y);
+}
+
 function drawGraphs() {
     push();
 
-    const gTop    = circuitHeight + 18;
-    const gBottom = circuitHeight + graphHeight - 20;
+    const gTop    = circuitHeight + 28;
+    const gBottom = circuitHeight + graphHeight - 38;
     const gMid    = Math.round(containerWidth / 2);
-    const g1Left  = 52,        g1Right = gMid - 15;
-    const g2Left  = gMid + 18, g2Right = containerWidth - 15;
+    const g1Left  = 44,        g1Right = gMid - 24;
+    const g2Left  = gMid + 44, g2Right = containerWidth - 18;
 
     // Total time: show 5 natural periods or current sim time, whichever is bigger
     const totalT = max(simTime, 5 * T0, 0.0001);
 
-    // Max current scale: Vs * sqrt(C/L) is natural scale for underdamped
+    // Max current scale: Vs * sqrt(C/L) is natural scale for underdamped;
+    // the current can never exceed Vs/R, which is the tighter limit when overdamped
     const lSI    = lVal * 0.001;
     const cSI    = cVal * 1e-6;
-    const IscaleMA = max(vs * Math.sqrt(cSI / lSI) * 1000, 1);   // mA
+    const IscaleMA = max(min(vs * Math.sqrt(cSI / lSI), vs / max(rVal, 0.001)) * 1000, 1);   // mA
 
     // ── Voltage graph (Vc) ─────────────────────────────────────────────────
-    fill(0); noStroke(); textSize(11); textAlign(CENTER, TOP);
-    text('Capacitor Voltage  Vc(t)', (g1Left + g1Right) / 2, gTop - 15);
+    plotTitle('Capacitor Voltage  Vc(t)  (V)', color(0, 100, 220), (g1Left + g1Right) / 2, gTop - 14);
     stroke(0); strokeWeight(1);
     line(g1Left, gTop, g1Left, gBottom);
     line(g1Left, gBottom, g1Right, gBottom);
 
     // Vc axis: 0 to 2*Vs for underdamped overshoot room
-    const VcMax = vs * (dampingType === 'underdamped' ? 2.0 : 1.2);
+    const VcMax = vs * (dampingType === 'underdamped' ? 2.05 : 1.2);
 
-    fill(80); noStroke(); textSize(9);
-    const vStep = max(round(VcMax / 4 / 2) * 2, 1);
+    fill(80); noStroke(); textSize(10);
+    const vStep = niceStep(VcMax / 5);
     for (let v = 0; v <= VcMax; v += vStep) {
         const gy = map(v, 0, VcMax, gBottom, gTop);
-        textAlign(RIGHT, CENTER); text(v.toFixed(0) + 'V', g1Left - 3, gy);
+        textAlign(RIGHT, CENTER); text(formatTick(v, vStep), g1Left - 5, gy);
         stroke(220); strokeWeight(0.5); line(g1Left, gy, g1Right, gy); noStroke();
     }
     // Dashed Vs line
     const gyVs = map(vs, 0, VcMax, gBottom, gTop);
     drawDashedLineRLC(g1Left, gyVs, g1Right, gyVs, [4, 4], color(0, 100, 220));
-    fill(80); noStroke(); textSize(9); textAlign(LEFT, CENTER);
-    text('Vs', g1Right - 20, gyVs - 6);
+    fill(80); noStroke(); textSize(11); textAlign(LEFT, CENTER);
+    text('Vs', g1Right + 4, gyVs);
 
     // Time axis ticks (ms)
-    textAlign(CENTER, TOP);
+    textSize(10); textAlign(CENTER, TOP);
     const totalTms = totalT * 1000;
     const tStep = niceStep(totalTms / 5);
     for (let t = 0; t <= totalTms + tStep * 0.1; t += tStep) {
         const gx = map(t, 0, totalTms, g1Left, g1Right);
         if (gx < g1Left || gx > g1Right) continue;
-        text(t.toFixed(0) + 'ms', gx, gBottom + 2);
+        text(formatTick(t, tStep), gx, gBottom + 4);
         stroke(220); strokeWeight(0.5); line(gx, gTop, gx, gBottom); noStroke();
     }
 
@@ -452,31 +467,31 @@ function drawGraphs() {
     }
 
     // ── Current graph (IL, mA, signed) ─────────────────────────────────────
-    fill(0); noStroke(); textSize(11); textAlign(CENTER, TOP);
-    text('Inductor Current  IL(t)', (g2Left + g2Right) / 2, gTop - 15);
+    plotTitle('Inductor Current  IL(t)  (mA)', color(180, 60, 0), (g2Left + g2Right) / 2, gTop - 14);
     stroke(0); strokeWeight(1);
     line(g2Left, gTop, g2Left, gBottom);
     line(g2Left, gBottom, g2Right, gBottom);
 
     const IMax = IscaleMA;
-    const IMin = dampingType === 'underdamped' ? -IMax * 0.5 : 0;
+    // First undershoot of a damped sine, so the negative swing always fits
+    const IMin = dampingType === 'underdamped' ? -IMax * max(0.1, 1.05 * Math.exp(-alpha * PI / omegaD)) : 0;
     const gZero = map(0, IMin, IMax, gBottom, gTop);
     drawDashedLineRLC(g2Left, gZero, g2Right, gZero, [3, 2], color(150));
 
-    fill(80); noStroke(); textSize(9);
-    const iStepVal = niceStep((IMax - IMin) / 4);
+    fill(80); noStroke(); textSize(10);
+    const iStepVal = niceStep((IMax - IMin) / 5);
     const iStart = Math.ceil(IMin / iStepVal) * iStepVal;
     for (let iv = iStart; iv <= IMax * 1.05; iv += iStepVal) {
         const gy = map(iv, IMin, IMax, gBottom, gTop);
         if (gy < gTop || gy > gBottom) continue;
-        textAlign(RIGHT, CENTER); text(iv.toFixed(1) + 'mA', g2Left - 3, gy);
+        textAlign(RIGHT, CENTER); text(formatTick(iv, iStepVal), g2Left - 5, gy);
         stroke(220); strokeWeight(0.5); line(g2Left, gy, g2Right, gy); noStroke();
     }
     textAlign(CENTER, TOP); fill(80);
     for (let t = 0; t <= totalTms + tStep * 0.1; t += tStep) {
         const gx = map(t, 0, totalTms, g2Left, g2Right);
         if (gx < g2Left || gx > g2Right) continue;
-        text(t.toFixed(0) + 'ms', gx, gBottom + 2);
+        text(formatTick(t, tStep), gx, gBottom + 4);
         stroke(220); strokeWeight(0.5); line(gx, gTop, gx, gBottom); noStroke();
     }
 
@@ -493,10 +508,9 @@ function drawGraphs() {
         }
     }
 
-    // Legends
-    noStroke(); textSize(9); textAlign(LEFT, TOP);
-    fill(0, 100, 220);  text('─ Vc(t)',  g1Left + 4,  gTop - 13);
-    fill(180, 60, 0);   text('─ IL(t)',  g2Left + 4,  gTop - 13);
+    noStroke(); fill(80); textSize(11); textAlign(CENTER, TOP);
+    text('Time (ms)', (g1Left + g1Right) / 2, gBottom + 18);
+    text('Time (ms)', (g2Left + g2Right) / 2, gBottom + 18);
 
     pop();
 }
@@ -513,11 +527,11 @@ function drawControls() {
     drawBtnRLC(startLabel, startBtnX, startBtnY, startBtnW, startBtnH, color(70, 130, 180));
     drawBtnRLC('Reset',    resetBtnX, resetBtnY, resetBtnW, resetBtnH, color(100, 100, 130));
 
-    fill(60); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
+    fill(60); noStroke(); textSize(12); textAlign(RIGHT, CENTER);
     text('ω₀ = ' + omega0.toFixed(0) + ' rad/s   ' +
          'α = '  + alpha.toFixed(0)  + ' rad/s   ' +
          'R_crit = ' + rCrit.toFixed(1) + ' Ω',
-         containerWidth - 15, drawHeight + 25);
+         containerWidth - 15, drawHeight + 23);
 
     drawSlider('Source Voltage Vs:', vs,   1,   20,  sliderX, sy1, sliderWidth, ' V');
     drawSlider('Resistance R:',      rVal, 0,   300, sliderX, sy2, sliderWidth, ' Ω');
@@ -525,15 +539,15 @@ function drawControls() {
     drawSlider('Capacitance C:',     cVal, 10,  500, sliderX, sy4, sliderWidth, ' µF');
 
     if (!switchClosed) {
-        fill(120, 50, 150); noStroke(); textSize(10); textAlign(LEFT, CENTER);
+        fill(120, 50, 150); noStroke(); textSize(11); textAlign(LEFT, CENTER);
         text("Press 'Start' to close the switch and observe the transient response.",
-             15, drawHeight + 45);
+             15, drawHeight + 50);
     }
 }
 
 function drawSlider(label, value, minVal, maxVal, x, y, w, suffix) {
-    fill(0); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
-    text(label + ' ' + value + suffix, x - 8, y);
+    fill(0); noStroke(); textSize(12); textAlign(RIGHT, CENTER);
+    text(label + ' ' + value + suffix, x - 14, y);
     fill(200); stroke(150); strokeWeight(1);
     rect(x, y - 4, w, 8, 4);
     const fw = map(value, minVal, maxVal, 0, w);
@@ -576,10 +590,16 @@ function drawDashedLineRLC(x1, y1, x2, y2, pattern, col) {
 function niceStep(rawStep) {
     const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
     const frac = rawStep / magnitude;
-    if (frac < 1.5) return magnitude;
-    if (frac < 3.5) return 2 * magnitude;
-    if (frac < 7.5) return 5 * magnitude;
+    if (frac <= 1) return magnitude;
+    if (frac <= 2) return 2 * magnitude;
+    if (frac <= 5) return 5 * magnitude;
     return 10 * magnitude;
+}
+
+// Tick label with just enough decimals for the tick spacing
+function formatTick(v, step) {
+    if (Math.abs(v) < step * 0.001) return '0';
+    return v.toFixed(max(0, -Math.floor(Math.log10(step) + 1e-9)));
 }
 
 function formatTime(tSec) {

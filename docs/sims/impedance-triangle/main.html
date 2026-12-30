@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 500 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,43 +7,74 @@
     <title>Impedance Triangle Explorer</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* the canvas and the sliders share this box, so slider positions are canvas coordinates */
+        main { display: block; position: relative; width: fit-content; margin: 0 auto; }
+        main input[type=range] { margin: 0; height: 16px; }
         canvas { display: block; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Impedance Triangle Explorer
 // Chapter 9: Phasors and Complex Impedance
 // Left: impedance triangle  |  Right: info panel + phasor diagram
 
-const CANVAS_WIDTH   = 670;
+const MIN_WIDTH = 600, MAX_WIDTH = 720;   // the canvas follows the frame width between these limits
+let canvasWidth = 670;
 const DRAW_HEIGHT    = 420;
 const CONTROL_HEIGHT = 80;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 
-const LEFT_W  = 340;
-const RIGHT_X = LEFT_W + 8;
-const RIGHT_W = CANVAS_WIDTH - RIGHT_X - 4;
+const RIGHT_W = 264;     // calculations panel
+let RIGHT_X = 404;       // these two are set from the canvas width in updateCanvasSize()
+let LEFT_W  = 400;       // triangle panel
+
+// Control rows (y of each slider track)
+const ROW1 = DRAW_HEIGHT + 24, ROW2 = DRAW_HEIGHT + 56;
+const SLIDER_X = 154;
 
 let rSlider, xSlider;
 
+// Fit the canvas to the frame and recompute everything that depends on the width
+function updateCanvasSize() {
+    canvasWidth = constrain(document.documentElement.clientWidth, MIN_WIDTH, MAX_WIDTH);
+    RIGHT_X = canvasWidth - RIGHT_W - 2;
+    LEFT_W  = RIGHT_X - 4;
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    positionControls();
+}
+
+// Place a slider so that its track is centred on yc
+function placeSlider(s, x, yc, w) {
+    s.position(x, yc - 8);
+    s.size(w);
+}
+
+function positionControls() {
+    let w = canvasWidth - SLIDER_X - 185;    // the summary sits to the right
+    placeSlider(rSlider, SLIDER_X, ROW1, w);
+    placeSlider(xSlider, SLIDER_X, ROW2, w);
+}
+
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
     textFont('monospace');
 
-    let sy = DRAW_HEIGHT + 10;
-
     rSlider = createSlider(0, 100, 30, 1);
-    rSlider.position(80, sy);
-    rSlider.size(200);
-    rSlider.style('cursor', 'pointer');
-
     xSlider = createSlider(-100, 100, 40, 1);
-    xSlider.position(80, sy + 32);
-    xSlider.size(200);
-    xSlider.style('cursor', 'pointer');
+    for (let s of [rSlider, xSlider]) {
+        s.parent(document.querySelector('main'));
+        s.style('cursor', 'pointer');
+    }
+    positionControls();
 }
 
 function draw() {
@@ -62,11 +94,11 @@ function drawTriangle(R, X, Zmag, theta) {
     fill(255); stroke(180); strokeWeight(1);
     rect(4, 4, LEFT_W - 6, DRAW_HEIGHT - 8, 6);
 
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("Impedance Triangle", LEFT_W / 2, 22);
+    noStroke(); fill(40); textSize(16); textAlign(CENTER, BASELINE);
+    text("Impedance Triangle", LEFT_W / 2, 26);
 
-    let cx = LEFT_W / 2 - 10;
-    let cy = DRAW_HEIGHT / 2 + (X >= 0 ? 60 : -60);
+    let cx = LEFT_W / 2;
+    let cy = DRAW_HEIGHT / 2 + (X >= 0 ? 60 : -75);
     let scale = 180 / max(Zmag, 1);
 
     // Triangle vertices
@@ -83,28 +115,26 @@ function drawTriangle(R, X, Zmag, theta) {
     stroke(30, 100, 200); strokeWeight(3);
     line(origin.x, origin.y, tip_r.x, tip_r.y);
     // Midpoint label
-    noStroke(); fill(30, 100, 200); textSize(11); textAlign(CENTER);
-    text("R = " + R + " Ω", (origin.x + tip_r.x) / 2, tip_r.y + (X >= 0 ? 16 : -6));
+    noStroke(); fill(30, 100, 200); textSize(12); textAlign(CENTER, CENTER);
+    text("R = " + R + " Ω", (origin.x + tip_r.x) / 2, tip_r.y + (X >= 0 ? 16 : -14));
 
     // X side (red/green, vertical)
     let xCol = X > 0 ? color(200, 50, 50) : X < 0 ? color(0, 150, 80) : color(150);
     stroke(xCol); strokeWeight(3);
     line(tip_r.x, tip_r.y, tip_z.x, tip_z.y);
-    noStroke(); fill(xCol); textSize(11); textAlign(LEFT);
-    let xLabel = "X = " + (X >= 0 ? "+" : "") + X + " Ω";
-    text(xLabel, tip_r.x + 8, (tip_r.y + tip_z.y) / 2 + 4);
+    noStroke(); fill(xCol); textSize(12); textAlign(LEFT, CENTER);
+    let xLabel = "X = " + (X > 0 ? "+" : "") + X + " Ω";
+    text(xLabel, tip_r.x + 10, (tip_r.y + tip_z.y) / 2);
 
     // Z hypotenuse (purple)
     stroke(130, 30, 200); strokeWeight(3);
     line(origin.x, origin.y, tip_z.x, tip_z.y);
     // Arrow on Z
-    drawArrowHead(origin.x, origin.y, tip_z.x, tip_z.y, color(130, 30, 200));
-    // Z label (midpoint of hypotenuse, offset perpendicular)
+    if (Zmag > 0) drawArrowHead(origin.x, origin.y, tip_z.x, tip_z.y, color(130, 30, 200));
+    // Z label: outside the triangle, ending at the midpoint of the hypotenuse, so it crosses no side
     let mx = (origin.x + tip_z.x) / 2, my = (origin.y + tip_z.y) / 2;
-    let ang = atan2(tip_z.y - origin.y, tip_z.x - origin.x);
-    noStroke(); fill(130, 30, 200); textSize(11); textAlign(CENTER);
-    let offX = -sin(ang) * 18, offY = cos(ang) * 18;
-    text("|Z| = " + Zmag.toFixed(2) + " Ω", mx + offX, my + offY);
+    noStroke(); fill(130, 30, 200); textSize(12); textAlign(RIGHT, CENTER);
+    text("|Z| = " + Zmag.toFixed(2) + " Ω", mx - 4, my + (X >= 0 ? -14 : 14));
 
     // Phase arc at origin
     if (Zmag > 2) {
@@ -116,30 +146,32 @@ function drawTriangle(R, X, Zmag, theta) {
         } else {
             arc(origin.x, origin.y, arcR * 2, arcR * 2, 0, -theta);
         }
-        noStroke(); fill(160, 100, 0); textSize(10); textAlign(LEFT);
+        noStroke(); fill(160, 100, 0); textSize(12); textAlign(RIGHT, CENTER);
         let thetaDeg = degrees(theta).toFixed(1);
-        text("θ=" + thetaDeg + "°", origin.x + arcR * cos(-theta / 2) + 4,
-             origin.y + arcR * sin(-theta / 2));
+        // left of the vertex: there is no room inside the angle when it is very flat or very steep
+        text("θ=" + thetaDeg + "°", origin.x - 9, origin.y);
     }
 
-    // Right angle marker at tip_r
-    let sqS = 8;
-    stroke(100); strokeWeight(1); noFill();
-    rect(tip_r.x, tip_r.y - (X >= 0 ? sqS : 0), sqS, sqS);
+    // Right angle marker at tip_r, inside the triangle, when both sides are long enough to hold it
+    let sqS = 9;
+    if (R * scale > 2 * sqS && abs(X) * scale > 2 * sqS) {
+        stroke(100); strokeWeight(1); noFill();
+        rect(tip_r.x - sqS, tip_r.y - (X >= 0 ? sqS : 0), sqS, sqS);
+    }
 
     // Type label
-    noStroke(); textSize(11); textAlign(CENTER);
-    if (X > 0) { fill(180, 60, 0); text("Inductive  (X > 0, current LAGS)", LEFT_W / 2, DRAW_HEIGHT - 54); }
-    else if (X < 0) { fill(0, 80, 160); text("Capacitive  (X < 0, current LEADS)", LEFT_W / 2, DRAW_HEIGHT - 54); }
-    else { fill(0, 120, 0); text("Purely Resistive  (X = 0)", LEFT_W / 2, DRAW_HEIGHT - 54); }
+    noStroke(); textSize(12); textAlign(CENTER, BASELINE);
+    if (X > 0) { fill(180, 60, 0); text("Inductive  (X > 0, current LAGS)", LEFT_W / 2, DRAW_HEIGHT - 66); }
+    else if (X < 0) { fill(0, 80, 160); text("Capacitive  (X < 0, current LEADS)", LEFT_W / 2, DRAW_HEIGHT - 66); }
+    else { fill(0, 120, 0); text("Purely Resistive  (X = 0)", LEFT_W / 2, DRAW_HEIGHT - 66); }
 
     // Color legend
-    noStroke(); fill(30, 100, 200); textSize(10); textAlign(LEFT);
-    text("R (resistance)", 14, DRAW_HEIGHT - 38);
-    fill(X > 0 ? color(200, 50, 50) : color(0, 150, 80));
-    text(X > 0 ? "X (inductive reactance)" : X < 0 ? "X (capacitive reactance)" : "X (zero reactance)", 14, DRAW_HEIGHT - 24);
+    noStroke(); fill(30, 100, 200); textSize(11); textAlign(LEFT);
+    text("R (resistance)", 14, DRAW_HEIGHT - 48);
+    fill(X > 0 ? color(200, 50, 50) : X < 0 ? color(0, 150, 80) : color(110));
+    text(X > 0 ? "X (inductive reactance)" : X < 0 ? "X (capacitive reactance)" : "X (zero reactance)", 14, DRAW_HEIGHT - 33);
     fill(130, 30, 200);
-    text("|Z| (impedance magnitude)", 14, DRAW_HEIGHT - 10);
+    text("|Z| (impedance magnitude)", 14, DRAW_HEIGHT - 18);
 }
 
 // ─── Right: info panel ───────────────────────────────────────────────────────
@@ -148,63 +180,62 @@ function drawInfoPanel(R, X, Zmag, theta) {
     fill(255); stroke(180); strokeWeight(1);
     rect(px, py, pw, ph, 6);
 
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("Calculations", px + pw / 2, py + 18);
+    noStroke(); fill(40); textSize(16); textAlign(CENTER, BASELINE);
+    text("Calculations", px + pw / 2, 26);
 
-    let lx = px + 10, lw = pw - 16;
-    let row = py + 36;
-    let rowH = 22;
+    let lx = px + 8, lw = pw - 16;
+    let row = 38;
+    let thetaDeg = degrees(theta);
+    let sq = v => v < 0 ? "(" + v + ")²" : v + "²";   // (-40)², not -40²
 
     // Rectangular form
-    drawBox(lx, row, lw, 52, color(235, 240, 255), color(150, 170, 220));
-    noStroke(); fill(30, 60, 180); textSize(11); textAlign(LEFT);
-    text("Rectangular form:", lx + 6, row + 16);
+    drawBox(lx, row, lw, 48, color(235, 240, 255), color(150, 170, 220));
+    noStroke(); fill(30, 60, 180); textSize(12); textAlign(LEFT);
+    text("Rectangular form:", lx + 8, row + 18);
     fill(50);
-    let imSign = X >= 0 ? "+" : "";
-    text("Z = " + R + " " + imSign + X + "j  Ω", lx + 6, row + 34);
-    row += 62;
+    text("Z = " + R + (X >= 0 ? " + " : " − ") + abs(X) + "j Ω", lx + 8, row + 37);
+    row += 56;
 
     // Magnitude
-    drawBox(lx, row, lw, 66, color(245, 235, 255), color(180, 140, 220));
-    noStroke(); fill(100, 30, 180); textSize(11); textAlign(LEFT);
-    text("Magnitude:", lx + 6, row + 16);
-    fill(50); textSize(10);
-    text("|Z| = √(R² + X²)", lx + 6, row + 32);
-    text("    = √(" + R + "² + " + X + "²)", lx + 6, row + 46);
-    fill(100, 30, 180); textSize(12);
-    text("    = " + Zmag.toFixed(3) + " Ω", lx + 6, row + 60);
-    row += 76;
+    drawBox(lx, row, lw, 82, color(245, 235, 255), color(180, 140, 220));
+    noStroke(); fill(100, 30, 180); textSize(12);
+    text("Magnitude:", lx + 8, row + 18);
+    fill(50);
+    text("|Z| = √(R² + X²)", lx + 8, row + 36);
+    text("    = √(" + sq(R) + " + " + sq(X) + ")", lx + 8, row + 54);
+    fill(100, 30, 180);
+    text("    = " + Zmag.toFixed(3) + " Ω", lx + 8, row + 72);
+    row += 90;
 
     // Phase angle
-    drawBox(lx, row, lw, 66, color(255, 248, 235), color(200, 160, 80));
-    noStroke(); fill(140, 90, 0); textSize(11); textAlign(LEFT);
-    text("Phase Angle:", lx + 6, row + 16);
-    fill(50); textSize(10);
-    text("θ = tan⁻¹(X / R)", lx + 6, row + 32);
-    text("  = tan⁻¹(" + X + " / " + R + ")", lx + 6, row + 46);
-    let thetaDeg = degrees(theta);
-    fill(140, 90, 0); textSize(12);
-    text("  = " + thetaDeg.toFixed(2) + "°", lx + 6, row + 60);
-    row += 76;
+    drawBox(lx, row, lw, 82, color(255, 248, 235), color(200, 160, 80));
+    noStroke(); fill(140, 90, 0);
+    text("Phase Angle:", lx + 8, row + 18);
+    fill(50);
+    text("θ = tan⁻¹(X / R)", lx + 8, row + 36);
+    text("  = tan⁻¹(" + X + " / " + R + ")", lx + 8, row + 54);
+    fill(140, 90, 0);
+    text("  = " + thetaDeg.toFixed(2) + "°", lx + 8, row + 72);
+    row += 90;
 
     // Power factor
     let pf = Zmag > 0 ? R / Zmag : 1;
     let pfLead = X < 0 ? " (leading)" : X > 0 ? " (lagging)" : "";
-    drawBox(lx, row, lw, 52, color(235, 255, 240), color(120, 200, 140));
-    noStroke(); fill(30, 130, 60); textSize(11); textAlign(LEFT);
-    text("Power Factor:", lx + 6, row + 16);
-    fill(50); textSize(10);
-    text("pf = cos(θ) = R/|Z|", lx + 6, row + 32);
-    fill(30, 130, 60); textSize(11);
-    text("   = " + pf.toFixed(4) + pfLead, lx + 6, row + 46);
-    row += 62;
+    drawBox(lx, row, lw, 64, color(235, 255, 240), color(120, 200, 140));
+    noStroke(); fill(30, 130, 60);
+    text("Power Factor:", lx + 8, row + 18);
+    fill(50);
+    text("pf = cos(θ) = R/|Z|", lx + 8, row + 36);
+    fill(30, 130, 60);
+    text("   = " + pf.toFixed(4) + pfLead, lx + 8, row + 54);
+    row += 72;
 
     // Polar form
-    drawBox(lx, row, lw, 40, color(255, 240, 240), color(200, 140, 140));
-    noStroke(); fill(160, 30, 30); textSize(11); textAlign(LEFT);
-    text("Polar form:", lx + 6, row + 16);
+    drawBox(lx, row, lw, 48, color(255, 240, 240), color(200, 140, 140));
+    noStroke(); fill(160, 30, 30);
+    text("Polar form:", lx + 8, row + 18);
     fill(50);
-    text("Z = " + Zmag.toFixed(2) + " ∠ " + thetaDeg.toFixed(2) + "°", lx + 6, row + 32);
+    text("Z = " + Zmag.toFixed(2) + " ∠ " + thetaDeg.toFixed(2) + "°", lx + 8, row + 37);
 }
 
 function drawBox(x, y, w, h, bg, bd) {
@@ -215,25 +246,22 @@ function drawBox(x, y, w, h, bg, bd) {
 // ─── Controls ────────────────────────────────────────────────────────────────
 function drawControls(R, X, Zmag, theta) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth, CONTROL_HEIGHT);
 
-    noStroke(); fill(30, 100, 200); textSize(11); textAlign(RIGHT);
-    text("Resistance R:", 75, DRAW_HEIGHT + 22);
+    noStroke(); fill(30, 100, 200); textSize(11); textAlign(RIGHT, CENTER);
+    text("Resistance R: " + R + " Ω", SLIDER_X - 12, ROW1);
 
     let xCol = X > 0 ? color(200, 50, 50) : X < 0 ? color(0, 130, 70) : color(100);
     fill(xCol);
-    text("Reactance X:", 75, DRAW_HEIGHT + 54);
-
-    fill(20, 80, 180); textSize(11); textAlign(LEFT);
-    text(R + " Ω", 285, DRAW_HEIGHT + 22);
-    fill(xCol);
-    text((X >= 0 ? "+" : "") + X + " Ω", 285, DRAW_HEIGHT + 54);
+    text("Reactance X: " + (X > 0 ? "+" : "") + X + " Ω", SLIDER_X - 12, ROW2);
 
     // Summary
-    noStroke(); fill(100, 30, 180); textSize(11); textAlign(LEFT);
-    text("|Z| = " + Zmag.toFixed(2) + " Ω    θ = " + degrees(theta).toFixed(1) + "°", 380, DRAW_HEIGHT + 28);
+    noStroke(); fill(100, 30, 180); textSize(11); textAlign(LEFT, CENTER);
+    text("|Z| = " + Zmag.toFixed(2) + " Ω", canvasWidth - 168, ROW1);
+    text("θ = " + degrees(theta).toFixed(1) + "°", canvasWidth - 168, ROW2);
     fill(30, 130, 60);
-    text("pf = " + (Zmag > 0 ? R / Zmag : 1).toFixed(3), 380, DRAW_HEIGHT + 50);
+    text("pf = " + (Zmag > 0 ? R / Zmag : 1).toFixed(3), canvasWidth - 86, ROW2);
+    textAlign(LEFT, BASELINE);
 }
 
 function drawArrowHead(x1, y1, x2, y2, col) {

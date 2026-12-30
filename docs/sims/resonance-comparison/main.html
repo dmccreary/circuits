@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 500 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,129 +7,160 @@
     <title>Series vs Parallel Resonance</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* The canvas and the sliders share this box, so they stay lined up */
+        main { display: block; position: relative; margin: 0 auto; max-width: 710px; }
         canvas { display: block; }
+        input[type=range] { margin: 0; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Series vs Parallel Resonance
 // Chapter 9: Phasors and Complex Impedance
 // Two plots: |Z| vs frequency for series RLC (left) and parallel RLC (right)
 
-const CANVAS_WIDTH   = 670;
-const DRAW_HEIGHT    = 420;
-const CONTROL_HEIGHT = 80;
+const DRAW_HEIGHT    = 396;
+const CONTROL_HEIGHT = 104;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 
-// Two side-by-side plots
-const PLY = 46, PLH = 200;
-const PLX1 = 48, PLW1 = 270;
-const PLX2 = PLX1 + PLW1 + 32, PLW2 = 270;
+// The canvas follows the frame width between these limits
+const MIN_WIDTH = 600, MAX_WIDTH = 710;
+let canvasWidth = 670;
+
+// Two side-by-side plots (x positions and widths are set from the canvas width)
+const PLY = 64, PLH = 180;
+let PLX1, PLW1, PLX2, PLW2;
 
 // Current plots (|I| vs f) below
-const CLY = PLY + PLH + 50, CLH = 110;
+const CLY = PLY + PLH + 42, CLH = 98;
+
+// Control rows (centre lines) and the space kept for slider labels
+const ROW1 = DRAW_HEIGHT + 21, ROW2 = DRAW_HEIGHT + 53, ROW3 = DRAW_HEIGHT + 85;
+const LABEL_W = 88;
+const F_LABEL_X = 262;
 
 let lSlider, cSlider, qSlider, fMarkSlider;
 let sweeping = false;
 let sweepF = 0;
-let sweepBtn = { x: 10, y: DRAW_HEIGHT + 28, w: 100, h: 28 };
-
-const L_VAL = 10e-3;   // 10 mH default
-const C_VAL = 1e-6;    // 1 µF default
+let sweepBtn = { x: 12, y: ROW2 - 13, w: 100, h: 26 };
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
-    textFont('monospace');
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
+    textFont('Menlo, Consolas, monospace');
 
-    let sy = DRAW_HEIGHT + 8;
-
-    lSlider = createSlider(1, 100, 10, 1);   // mH
-    lSlider.position(70, sy);
-    lSlider.size(100);
-    lSlider.style('cursor', 'pointer');
-
-    cSlider = createSlider(1, 100, 1, 1);    // µF
-    cSlider.position(240, sy);
-    cSlider.size(100);
-    cSlider.style('cursor', 'pointer');
-
-    qSlider = createSlider(1, 50, 10, 1);
-    qSlider.position(410, sy);
-    qSlider.size(100);
-    qSlider.style('cursor', 'pointer');
-
-    fMarkSlider = createSlider(0, 100, 50, 0.5);
-    fMarkSlider.position(70, sy + 34);
-    fMarkSlider.size(440);
-    fMarkSlider.style('cursor', 'pointer');
+    lSlider     = makeSlider(1, 100, 10, 1);    // mH
+    cSlider     = makeSlider(1, 100, 1, 1);     // µF
+    qSlider     = makeSlider(1, 50, 10, 1);
+    fMarkSlider = makeSlider(0, 100, 50, 0.5);
+    layoutControls();
 }
 
+function updateCanvasSize() {
+    canvasWidth = constrain(document.querySelector('main').clientWidth, MIN_WIDTH, MAX_WIDTH);
+    let half = floor(canvasWidth / 2);
+    PLX1 = 52;
+    PLW1 = PLW2 = 2 * floor((half - PLX1 - 14) / 2);   // even, so one sample falls exactly on f0
+    PLX2 = half + PLX1;
+}
+
+function layoutControls() {
+    let col = canvasWidth / 3;
+    let w = col - LABEL_W - 14;
+    placeSlider(lSlider, LABEL_W, ROW1, w);
+    placeSlider(cSlider, col + LABEL_W, ROW1, w);
+    placeSlider(qSlider, 2 * col + LABEL_W, ROW1, w);
+    placeSlider(fMarkSlider, F_LABEL_X + 12, ROW2, canvasWidth - F_LABEL_X - 28);
+}
+
+function makeSlider(lo, hi, val, step) {
+    let s = createSlider(lo, hi, val, step);
+    s.parent(document.querySelector('main'));
+    s.style('cursor', 'pointer');
+    return s;
+}
+
+// Centre the slider track on height cy
+function placeSlider(s, x, cy, w) {
+    s.size(w);
+    s.position(x, cy - s.elt.offsetHeight / 2);
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    layoutControls();
+}
 function draw() {
     let L  = lSlider.value() * 1e-3;
     let C  = cSlider.value() * 1e-6;
     let Q  = qSlider.value();
     let f0 = 1 / (TWO_PI * sqrt(L * C));
-    let R  = (TWO_PI * f0 * L) / Q;    // derive R from Q and f0
+    let X0 = TWO_PI * f0 * L;       // reactance of L (and of C) at f0
+    // Derive R from Q and f0, so that both circuits have the same Q
+    let Rs = X0 / Q;                // series R
+    let Rp = X0 * Q;                // parallel R (= Q² × series R)
 
-    // Sweep animation
+    // Sweep animation: moves the f marker slider, starting from where it is
     if (sweeping) {
-        sweepF = (sweepF + 0.003) % 1;
+        if (abs(fMarkSlider.value() - sweepF) > 1) sweepF = fMarkSlider.value();  // user dragged it
+        sweepF += 0.3;
+        if (sweepF > 100) sweepF = 0;
+        fMarkSlider.value(sweepF);
     }
     let fMark = logMap(fMarkSlider.value(), f0 * 0.1, f0 * 10);
 
     background(240);
-    drawPlots(L, C, R, f0, Q, fMark);
-    drawAnnotations(L, C, R, f0, Q, fMark);
-    drawControls(L, C, R, f0, Q);
+    textAlign(LEFT, BASELINE);
+    drawAnnotations(f0, Q);
+    drawPlots(L, C, Rs, Rp, f0, fMark);
+    drawControls(L, C, Rs, Rp, f0, Q, fMark);
 }
 
 function logMap(t, lo, hi) {
     return lo * pow(hi / lo, t / 100);
 }
 
-// ─── Both plots ───────────────────────────────────────────────────────────────
-function drawPlots(L, C, R, f0, Q, fMark) {
-    let fMin = f0 * 0.1, fMax = f0 * 10;
-
-    drawZPlot(PLX1, PLY, PLW1, PLH, L, C, R, f0, Q, fMark, fMin, fMax, "series");
-    drawZPlot(PLX2, PLY, PLW2, PLH, L, C, R, f0, Q, fMark, fMin, fMax, "parallel");
-
-    // Current plots
-    drawIPlot(PLX1, CLY, PLW1, CLH, L, C, R, f0, Q, fMark, fMin, fMax, "series");
-    drawIPlot(PLX2, CLY, PLW2, CLH, L, C, R, f0, Q, fMark, fMin, fMax, "parallel");
+// |Z| of the series or parallel circuit at frequency f
+function impedance(f, L, C, R, type) {
+    let w = TWO_PI * f;
+    let XL = w * L;
+    let XC = 1 / (w * C);
+    if (type === "series") return sqrt(R * R + (XL - XC) * (XL - XC));
+    // Parallel: Y = G + jB = 1/R + j(wC - 1/(wL))
+    let G = 1 / R;
+    let B = 1 / XC - 1 / XL;  // BC - BL
+    return 1 / sqrt(G * G + B * B);
 }
 
-function drawZPlot(px, py, pw, ph, L, C, R, f0, Q, fMark, fMin, fMax, type) {
+// ─── Both plots ───────────────────────────────────────────────────────────────
+function drawPlots(L, C, Rs, Rp, f0, fMark) {
+    let fMin = f0 * 0.1, fMax = f0 * 10;
+
+    drawZPlot(PLX1, PLY, PLW1, PLH, L, C, Rs, f0, fMark, fMin, fMax, "series");
+    drawZPlot(PLX2, PLY, PLW2, PLH, L, C, Rp, f0, fMark, fMin, fMax, "parallel");
+
+    // Current plots
+    drawIPlot(PLX1, CLY, PLW1, CLH, L, C, Rs, f0, fMark, fMin, fMax, "series");
+    drawIPlot(PLX2, CLY, PLW2, CLH, L, C, Rp, f0, fMark, fMin, fMax, "parallel");
+}
+
+function drawZPlot(px, py, pw, ph, L, C, R, f0, fMark, fMin, fMax, type) {
     // Background
     fill(255); stroke(180); strokeWeight(1);
-    rect(px - 2, py - 2, pw + 6, ph + 4, 4);
+    rect(px, py, pw, ph);
 
     // Title
-    noStroke(); fill(40); textSize(11); textAlign(CENTER);
-    text(type === "series" ? "SERIES RLC  |  Impedance" : "PARALLEL RLC  |  Impedance", px + pw / 2, py - 8);
+    noStroke(); fill(40); textSize(12); textAlign(CENTER);
+    text(type === "series" ? "SERIES RLC  |  Impedance" : "PARALLEL RLC  |  Impedance", px + pw / 2, py - 19);
 
     // Compute Z values across frequency range
     let zVals = [];
-    let fVals = [];
     for (let i = 0; i <= pw; i++) {
-        let f = logMap(i / pw * 100, fMin, fMax);
-        let w = TWO_PI * f;
-        let XL = w * L;
-        let XC = 1 / (w * C);
-        let Z;
-        if (type === "series") {
-            Z = sqrt(R * R + (XL - XC) * (XL - XC));
-        } else {
-            // Parallel: Y = 1/R + j(1/XL - 1/XC) ... wait:
-            // Y = G + jB = 1/R + j(wC - 1/(wL))
-            let G = 1 / R;
-            let B = 1 / XC - 1 / XL;  // BC - BL
-            Z = 1 / sqrt(G * G + B * B);
-        }
-        zVals.push(Z);
-        fVals.push(f);
+        zVals.push(impedance(logMap(i / pw * 100, fMin, fMax), L, C, R, type));
     }
 
     let zMin = min(zVals), zMax = max(zVals);
@@ -168,62 +200,50 @@ function drawZPlot(px, py, pw, ph, L, C, R, f0, Q, fMark, fMin, fMax, type) {
     drawingContext.setLineDash([5, 4]);
     line(xF0, py, xF0, py + ph);
     drawingContext.setLineDash([]);
-    noStroke(); fill(100, 60, 180); textSize(9); textAlign(CENTER);
-    text("f₀", xF0, py - 2);
+    noStroke(); fill(100, 60, 180); textSize(11); textAlign(CENTER);
+    text("f₀", xF0, py - 5);
 
     // fMark line
     let xFM = px + map(log(fMark / fMin) / log(fMax / fMin), 0, 1, 0, pw);
-    if (xFM >= px && xFM <= px + pw) {
-        stroke(60); strokeWeight(2);
-        line(xFM, py, xFM, py + ph);
-        // Dot on curve
-        let idx = constrain(round(xFM - px), 0, zVals.length - 1);
-        let yDot = map(zVals[idx], zLo, zHi, py + ph, py);
-        fill(curveCol); noStroke();
-        ellipse(xFM, constrain(yDot, py, py + ph), 8, 8);
-    }
+    stroke(60); strokeWeight(2);
+    line(xFM, py, xFM, py + ph);
+    // Dot on curve
+    let zM = impedance(fMark, L, C, R, type);
+    let yDot = map(zM, zLo, zHi, py + ph, py);
+    fill(curveCol); noStroke();
+    ellipse(xFM, constrain(yDot, py, py + ph), 8, 8);
 
     // Axis labels
-    noStroke(); fill(100); textSize(8); textAlign(CENTER);
-    text(fmtHz(fMin), px, py + ph + 12);
-    text(fmtHz(f0), xF0, py + ph + 12);
-    text(fmtHz(fMax), px + pw, py + ph + 12);
+    noStroke(); fill(90); textSize(11);
+    textAlign(LEFT);   text(fmtHz(fMin), px, py + ph + 14);
+    textAlign(CENTER); text(fmtHz(f0), xF0, py + ph + 14);
+    textAlign(RIGHT);  text(fmtHz(fMax), px + pw, py + ph + 14);
 
-    // Z annotation at f0
-    let zAtF0 = type === "series" ? R : (TWO_PI * f0 * L) * Q;
-    noStroke(); fill(curveCol); textSize(9); textAlign(LEFT);
-    let annoX = xF0 + 4, annoY = type === "series" ? py + ph - 20 : py + 18;
-    text(type === "series" ? "Z_min=" + fmtOhm(zAtF0) : "Z_max=" + fmtOhm(zAtF0), annoX, annoY);
+    // Z annotation at f0, above the curve and on the side of f0 without the marker line
+    noStroke(); fill(curveCol); textSize(11);
+    let onRight = xFM <= xF0;
+    textAlign(onRight ? LEFT : RIGHT);
+    text(type === "series" ? "Min Z=R=" + fmtOhm(R) : "Max Z=Q·XL=" + fmtOhm(R),
+        xF0 + (onRight ? 6 : -6), py + 16);
 
     // Y-axis label
-    noStroke(); fill(80); textSize(9);
-    push(); translate(px - 14, py + ph / 2); rotate(-HALF_PI);
+    noStroke(); fill(80); textSize(11);
+    push(); translate(px - 10, py + ph / 2); rotate(-HALF_PI);
     textAlign(CENTER); text("|Z| (Ω)", 0, 0);
     pop();
 }
 
-function drawIPlot(px, py, pw, ph, L, C, R, f0, Q, fMark, fMin, fMax, type) {
+function drawIPlot(px, py, pw, ph, L, C, R, f0, fMark, fMin, fMax, type) {
     fill(255); stroke(180); strokeWeight(1);
-    rect(px - 2, py - 2, pw + 6, ph + 4, 4);
+    rect(px, py, pw, ph);
 
-    noStroke(); fill(60); textSize(10); textAlign(CENTER);
-    text(type === "series" ? "Current (series)" : "Current (parallel)", px + pw / 2, py - 6);
+    noStroke(); fill(60); textSize(11); textAlign(CENTER);
+    text(type === "series" ? "Current (series)" : "Current (parallel)", px + pw / 2, py - 7);
 
     let iVals = [];
     for (let i = 0; i <= pw; i++) {
         let f = logMap(i / pw * 100, fMin, fMax);
-        let w = TWO_PI * f;
-        let XL = w * L, XC = 1 / (w * C);
-        let Z, I;
-        if (type === "series") {
-            Z = sqrt(R * R + (XL - XC) * (XL - XC));
-            I = 100 / Z;  // Vs = 100V
-        } else {
-            let G = 1 / R, B = 1 / XC - 1 / XL;
-            Z = 1 / sqrt(G * G + B * B);
-            I = 100 / Z;
-        }
-        iVals.push(I);
+        iVals.push(100 / impedance(f, L, C, R, type));  // Vs = 100V
     }
 
     let iMax = max(iVals) * 1.1;
@@ -246,74 +266,63 @@ function drawIPlot(px, py, pw, ph, L, C, R, f0, Q, fMark, fMin, fMax, type) {
     line(xF0, py, xF0, py + ph); drawingContext.setLineDash([]);
 
     let xFM = px + map(log(fMark / fMin) / log(fMax / fMin), 0, 1, 0, pw);
-    if (xFM >= px && xFM <= px + pw) {
-        stroke(60); strokeWeight(1.5);
-        line(xFM, py, xFM, py + ph);
-        let idx = constrain(round(xFM - px), 0, iVals.length - 1);
-        fill(curveCol); noStroke();
-        ellipse(xFM, map(iVals[idx], 0, iMax, py + ph, py), 7, 7);
-    }
+    stroke(60); strokeWeight(1.5);
+    line(xFM, py, xFM, py + ph);
+    fill(curveCol); noStroke();
+    ellipse(xFM, map(100 / impedance(fMark, L, C, R, type), 0, iMax, py + ph, py), 7, 7);
 
-    noStroke(); fill(100); textSize(8); textAlign(RIGHT);
-    text(iMax.toFixed(1) + "A", px - 2, py + 6);
-    text("0A", px - 2, py + ph + 2);
+    noStroke(); fill(90); textSize(11); textAlign(RIGHT);
+    text(fmtAmp(iMax), px - 5, py + 9);
+    text("0A", px - 5, py + ph);
 }
 
-// ─── Text annotations between plots ─────────────────────────────────────────
-function drawAnnotations(L, C, R, f0, Q, fMark) {
-    let midX = PLX1 + PLW1 + 14;
-    let midY = PLY + PLH / 2 - 10;
-
-    noStroke(); fill(60); textSize(10); textAlign(CENTER);
-    text("f₀ = " + fmtHz(f0), midX + 2, midY - 16);
-    text("Q = " + qSlider.value(), midX + 2, midY);
-
-    fill(200, 60, 30); textSize(9);
-    text("Min Z = R", midX + 2, PLY + PLH + 18);
-    fill(30, 100, 200);
-    text("Max Z = Q·XL", midX + 2, PLY + PLH + 30);
+// ─── Shared values, above the plots ──────────────────────────────────────────
+function drawAnnotations(f0, Q) {
+    noStroke(); fill(40); textSize(14); textAlign(CENTER);
+    text("Same L, C and Q:  f₀ = " + fmtHz(f0) + "   Q = " + Q, canvasWidth / 2, 20);
 }
 
 // ─── Controls ────────────────────────────────────────────────────────────────
-function drawControls(L, C, R, f0, Q) {
+function drawControls(L, C, Rs, Rp, f0, Q, fMark) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth - 1, CONTROL_HEIGHT - 1);
 
     let sb = sweepBtn;
     fill(sweeping ? color(60, 150, 60) : color(60, 100, 180));
     stroke(sweeping ? color(40, 110, 40) : color(40, 70, 140));
     strokeWeight(1); rect(sb.x, sb.y, sb.w, sb.h, 4);
-    noStroke(); fill(255); textSize(10); textAlign(CENTER, CENTER);
+    noStroke(); fill(255); textSize(12); textAlign(CENTER, CENTER);
     text(sweeping ? "Stop" : "Sweep f", sb.x + sb.w / 2, sb.y + sb.h / 2);
 
-    noStroke(); fill(50); textSize(10); textAlign(RIGHT);
-    text("L:", 65, DRAW_HEIGHT + 20);
-    text("C:", 235, DRAW_HEIGHT + 20);
-    text("Q:", 405, DRAW_HEIGHT + 20);
-    text("f marker:", 65, DRAW_HEIGHT + 52);
+    // Slider labels: name and value to the left of each track
+    let col = canvasWidth / 3;
+    noStroke(); fill(20, 80, 180); textSize(11); textAlign(RIGHT, CENTER);
+    text("L: " + (L * 1e3).toFixed(0) + " mH", LABEL_W - 12, ROW1);
+    text("C: " + (C * 1e6).toFixed(0) + " µF", col + LABEL_W - 12, ROW1);
+    text("Q: " + Q, 2 * col + LABEL_W - 12, ROW1);
+    text("f marker: " + fmtHz(fMark), F_LABEL_X, ROW2);
 
-    fill(20, 80, 180); textSize(10); textAlign(LEFT);
-    text((L * 1e3).toFixed(0) + " mH", 65, DRAW_HEIGHT + 34);
-    text((C * 1e6).toFixed(0) + " µF", 235, DRAW_HEIGHT + 34);
-    text(Q, 405, DRAW_HEIGHT + 34);
-
-    let fMark = logMap(fMarkSlider.value(), f0 * 0.1, f0 * 10);
-    text(fmtHz(fMark), 65, DRAW_HEIGHT + 64);
-
-    fill(80); textSize(10); textAlign(LEFT);
-    text("R(derived)=" + fmtOhm(R), 520, DRAW_HEIGHT + 28);
-    text("f₀=" + fmtHz(f0), 520, DRAW_HEIGHT + 48);
+    noStroke(); fill(60); textSize(11); textAlign(LEFT, CENTER);
+    text("R from Q:  series R = XL/Q = " + fmtOhm(Rs) + "    parallel R = Q·XL = " + fmtOhm(Rp), 14, ROW3);
+    textAlign(LEFT, BASELINE);
 }
 
+// Three significant digits. The units change at 999.5 so nothing prints as "1.00e+3".
 function fmtHz(f) {
-    if (f >= 1e6) return (f / 1e6).toPrecision(3) + "MHz";
-    if (f >= 1e3) return (f / 1e3).toPrecision(3) + "kHz";
+    if (f >= 0.9995e6) return (f / 1e6).toPrecision(3) + "MHz";
+    if (f >= 999.5) return (f / 1e3).toPrecision(3) + "kHz";
     return f.toPrecision(3) + "Hz";
 }
 function fmtOhm(x) {
-    if (x >= 1e6) return (x / 1e6).toPrecision(3) + "MΩ";
-    if (x >= 1e3) return (x / 1e3).toPrecision(3) + "kΩ";
-    return x.toPrecision(3) + "Ω";
+    if (x >= 0.9995e6) return (x / 1e6).toPrecision(3) + "MΩ";
+    if (x >= 999.5) return (x / 1e3).toPrecision(3) + "kΩ";
+    if (x >= 0.9995) return x.toPrecision(3) + "Ω";
+    return (x * 1e3).toPrecision(3) + "mΩ";
+}
+function fmtAmp(i) {
+    if (i >= 999.5) return (i / 1e3).toPrecision(3) + "kA";
+    if (i >= 0.9995) return i.toPrecision(3) + "A";
+    return (i * 1e3).toPrecision(3) + "mA";
 }
 
 function mousePressed() {
@@ -321,6 +330,7 @@ function mousePressed() {
     if (mouseX >= sb.x && mouseX <= sb.x + sb.w &&
         mouseY >= sb.y && mouseY <= sb.y + sb.h) {
         sweeping = !sweeping;
+        sweepF = fMarkSlider.value();
     }
 }
 </script>

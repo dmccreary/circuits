@@ -5,7 +5,7 @@ description: Interactive sinusoidal waveform with labeled amplitude, period, fre
 
 # Signal Parameters
 
-<iframe src="main.html" width="100%" height="470px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="466px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

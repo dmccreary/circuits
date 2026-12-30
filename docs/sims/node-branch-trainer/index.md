@@ -5,7 +5,7 @@ description: Interactive trainer for identifying nodes and branches in a circuit
 
 # Circuit Node & Branch Identifier
 
-<iframe src="main.html" width="100%" height="505px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="440px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/440;"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -16,7 +16,7 @@ This MicroSim helps students practice identifying nodes and branches in a circui
 ## Key Concepts
 
 - A **node** is any point in a circuit where two or more elements connect.
-- A **branch** is any single two-terminal element or wire segment connecting two nodes.
+- A **branch** is a path between two nodes that contains a single circuit element, such as a resistor or a source. A plain wire is part of a node, not a branch.
 - The number of branches and nodes determines the number of independent equations needed for analysis.
 - Identifying topology correctly is the first step in nodal and mesh analysis.
 

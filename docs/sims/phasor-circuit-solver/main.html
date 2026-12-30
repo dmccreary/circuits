@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 550 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,55 +7,85 @@
     <title>Phasor Domain Circuit Solver</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* The canvas and the sliders share this box, so they stay lined up */
+        main { display: block; position: relative; margin: 0 auto; max-width: 710px; }
         canvas { display: block; }
+        input[type=range] { margin: 0; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Phasor Domain Circuit Solver
 // Chapter 9: Phasors and Complex Impedance
 // Series RLC AC circuit — Left: impedance table | Right: phasor diagram
 
-const CANVAS_WIDTH   = 670;
-const DRAW_HEIGHT    = 470;
-const CONTROL_HEIGHT = 80;
+const DRAW_HEIGHT    = 460;
+const CONTROL_HEIGHT = 90;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
+
+// The canvas follows the frame width between these limits
+const MIN_WIDTH = 600, MAX_WIDTH = 710;
+let canvasWidth = 670;
 
 const LEFT_W  = 280;
 const RIGHT_X = LEFT_W + 6;
-const RIGHT_W = CANVAS_WIDTH - RIGHT_X - 4;
+let rightW;
+
+// Control rows (centre lines) and the space kept for slider labels
+const ROW1 = DRAW_HEIGHT + 20, ROW2 = DRAW_HEIGHT + 46, ROW3 = DRAW_HEIGHT + 73;
+const LABEL_W = 158;
 
 const VS = 100;  // Source voltage magnitude (fixed, reference phasor)
+const F_MAX = 2000;
 
 let rSlider, lSlider, cSlider, fSlider;
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
-    textFont('monospace');
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
+    textFont('Menlo, Consolas, monospace');
 
-    let sy = DRAW_HEIGHT + 8;
+    rSlider = makeSlider(1, 100, 10, 1);
+    lSlider = makeSlider(1, 100, 20, 1);         // mH
+    cSlider = makeSlider(1, 200, 50, 1);         // µF
+    fSlider = makeSlider(10, F_MAX, 159, 1);     // Hz
+    layoutControls();
+}
 
-    rSlider = createSlider(1, 100, 10, 1);
-    rSlider.position(65, sy);
-    rSlider.size(100);
-    rSlider.style('cursor', 'pointer');
+function makeSlider(lo, hi, val, step) {
+    let s = createSlider(lo, hi, val, step);
+    s.parent(document.querySelector('main'));
+    s.style('cursor', 'pointer');
+    return s;
+}
 
-    lSlider = createSlider(1, 100, 20, 1);   // mH
-    lSlider.position(230, sy);
-    lSlider.size(100);
-    lSlider.style('cursor', 'pointer');
+function updateCanvasSize() {
+    canvasWidth = constrain(document.querySelector('main').clientWidth, MIN_WIDTH, MAX_WIDTH);
+    rightW = canvasWidth - RIGHT_X - 4;
+}
 
-    cSlider = createSlider(1, 200, 50, 1);   // µF
-    cSlider.position(395, sy);
-    cSlider.size(100);
-    cSlider.style('cursor', 'pointer');
+function layoutControls() {
+    let half = canvasWidth / 2;
+    let w = half - LABEL_W - 16;
+    placeSlider(rSlider, LABEL_W, ROW1, w);
+    placeSlider(lSlider, half + LABEL_W, ROW1, w);
+    placeSlider(cSlider, LABEL_W, ROW2, w);
+    placeSlider(fSlider, half + LABEL_W, ROW2, w);
+}
 
-    fSlider = createSlider(10, 2000, 159, 1);  // Hz
-    fSlider.position(540, sy);
-    fSlider.size(100);
-    fSlider.style('cursor', 'pointer');
+// Centre the slider track on height cy
+function placeSlider(s, x, cy, w) {
+    s.size(w);
+    s.position(x, cy - s.elt.offsetHeight / 2);
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    layoutControls();
 }
 
 function draw() {
@@ -83,6 +114,7 @@ function draw() {
     let atRes = abs(f - f0) / max(f0, 1) < 0.02;
 
     background(240);
+    textAlign(LEFT, BASELINE);
     drawImpedanceTable(R, XL, XC, X, Zmag, theta, Im, phiI, VR, VL, VC, f, f0, atRes, L, C);
     drawPhasorDiagram(R, XL, XC, X, Zmag, theta, Im, phiI, VR, VL, VC, atRes);
     drawControls(R, L, C, f, f0, Zmag, Im, theta);
@@ -91,113 +123,122 @@ function draw() {
 // ─── Left: step-by-step impedance table ──────────────────────────────────────
 function drawImpedanceTable(R, XL, XC, X, Zmag, theta, Im, phiI, VR, VL, VC, f, f0, atRes, L, C) {
     fill(255); stroke(180); strokeWeight(1);
-    rect(4, 4, LEFT_W - 6, DRAW_HEIGHT - 8, 6);
+    rect(4, 4, LEFT_W - 4, DRAW_HEIGHT - 8, 6);
 
-    noStroke(); fill(40); textSize(11); textAlign(CENTER);
-    text("Series RLC — Phasor Solution", LEFT_W / 2, 20);
+    noStroke(); fill(40); textSize(13); textAlign(CENTER);
+    text("Series RLC — Phasor Solution", LEFT_W / 2 + 2, 21);
 
-    let lx = 12, row = 34, rh = 18;
+    // hd = header top to first baseline (clears the 16 px header bar)
+    let lx = 10, row = 29, rh = 16, hd = 28;
 
     // Step 1: Impedances
-    drawSectionHeader(lx, row, LEFT_W - 18, "Step 1: Component Impedances", color(30, 80, 180));
-    row += 20;
+    drawSectionHeader(lx, row, LEFT_W - 16, "Step 1: Component Impedances", color(30, 80, 180));
+    row += hd;
 
-    fill(50); textSize(10); textAlign(LEFT);
+    fill(50); textSize(11); textAlign(LEFT);
     text("Z_R  = R         = " + R.toFixed(1) + " Ω", lx + 4, row); row += rh;
     text("Z_L  = jXL       = j" + XL.toFixed(2) + " Ω", lx + 4, row); row += rh;
     let xcStr = XC.toFixed(2);
-    text("Z_C  = -jXC      = -j" + xcStr + " Ω", lx + 4, row); row += rh + 4;
+    text("Z_C  = -jXC      = -j" + xcStr + " Ω", lx + 4, row); row += rh;
 
     // Step 2: Total impedance
-    drawSectionHeader(lx, row, LEFT_W - 18, "Step 2: Total Impedance", color(130, 30, 200));
-    row += 20;
+    drawSectionHeader(lx, row, LEFT_W - 16, "Step 2: Total Impedance", color(130, 30, 200));
+    row += hd;
 
-    fill(50); textSize(10); textAlign(LEFT);
-    let xStr = X >= 0 ? "+j" + X.toFixed(2) : "-j" + abs(X).toFixed(2);
-    text("Z_T = R " + xStr + " Ω", lx + 4, row); row += rh;
-    text("    = " + R.toFixed(1) + " + j(" + XL.toFixed(2) + "-" + XC.toFixed(2) + ")", lx + 4, row); row += rh;
-    fill(130, 30, 200); textSize(11);
+    fill(50); textSize(11); textAlign(LEFT);
+    let xStr = X >= 0 ? "+ j" + X.toFixed(2) : "- j" + abs(X).toFixed(2);
+    text("Z_T = " + R.toFixed(1) + " + j(" + XL.toFixed(2) + "-" + XC.toFixed(2) + ")", lx + 4, row); row += rh;
+    text("    = " + R.toFixed(1) + " " + xStr + " Ω", lx + 4, row); row += rh;
+    fill(130, 30, 200);
     text("|Z_T| = " + Zmag.toFixed(3) + " Ω", lx + 4, row); row += rh;
-    text(" θ_Z  = " + degrees(theta).toFixed(1) + "°", lx + 4, row); row += rh + 4;
+    text(" θ_Z  = " + fmtDeg(theta, 1), lx + 4, row); row += rh;
 
     // Step 3: Current
-    drawSectionHeader(lx, row, LEFT_W - 18, "Step 3: Current Phasor", color(30, 160, 60));
-    row += 20;
+    drawSectionHeader(lx, row, LEFT_W - 16, "Step 3: Current Phasor", color(30, 140, 60));
+    row += hd;
 
-    fill(50); textSize(10); textAlign(LEFT);
+    fill(50); textSize(11); textAlign(LEFT);
     text("I = V_s / Z_T", lx + 4, row); row += rh;
-    text("  = 100∠0° / " + Zmag.toFixed(2) + "∠" + degrees(theta).toFixed(1) + "°", lx + 4, row); row += rh;
-    fill(30, 160, 60); textSize(11);
+    text("  = 100∠0° / " + Zmag.toFixed(2) + "∠" + fmtDeg(theta, 1), lx + 4, row); row += rh;
+    fill(20, 130, 50);
     text("|I| = " + Im.toFixed(3) + " A", lx + 4, row); row += rh;
-    text("φ_I = " + degrees(phiI).toFixed(1) + "°", lx + 4, row); row += rh + 4;
+    text("φ_I = " + fmtDeg(phiI, 1), lx + 4, row); row += rh;
 
     // Step 4: Voltages
-    drawSectionHeader(lx, row, LEFT_W - 18, "Step 4: Component Voltages", color(180, 80, 0));
-    row += 20;
+    drawSectionHeader(lx, row, LEFT_W - 16, "Step 4: Component Voltages", color(180, 80, 0));
+    row += hd;
 
-    fill(50); textSize(10); textAlign(LEFT);
-    text("V_R = I·R   = " + VR.toFixed(2) + "∠" + degrees(phiI).toFixed(0) + "° V", lx + 4, row); row += rh;
-    text("V_L = I·jXL = " + VL.toFixed(2) + "∠" + (degrees(phiI) + 90).toFixed(0) + "° V", lx + 4, row); row += rh;
-    text("V_C = -jXCI = " + VC.toFixed(2) + "∠" + (degrees(phiI) - 90).toFixed(0) + "° V", lx + 4, row); row += rh + 4;
+    fill(50); textSize(11); textAlign(LEFT);
+    text("V_R = I·R    = " + VR.toFixed(2) + "∠" + fmtDeg(phiI, 0) + " V", lx + 4, row); row += rh;
+    text("V_L = I·jXL  = " + VL.toFixed(2) + "∠" + fmtDeg(phiI + HALF_PI, 0) + " V", lx + 4, row); row += rh;
+    text("V_C = -jXC·I = " + VC.toFixed(2) + "∠" + fmtDeg(phiI - HALF_PI, 0) + " V", lx + 4, row); row += rh;
 
     // KVL check
-    drawSectionHeader(lx, row, LEFT_W - 18, "KVL Verification", color(180, 30, 30));
-    row += 20;
+    drawSectionHeader(lx, row, LEFT_W - 16, "KVL Verification", color(180, 30, 30));
+    row += hd;
 
     // Re-assemble phasor sum: VR + VL + VC should equal VS∠0
     let vRe = VR * cos(phiI) + VL * cos(phiI + HALF_PI) + VC * cos(phiI - HALF_PI);
     let vIm = VR * sin(phiI) + VL * sin(phiI + HALF_PI) + VC * sin(phiI - HALF_PI);
     let vMag = sqrt(vRe * vRe + vIm * vIm);
 
-    fill(50); textSize(10); textAlign(LEFT);
+    fill(50); textSize(11); textAlign(LEFT);
     text("V_R+V_L+V_C = " + vMag.toFixed(2) + " V", lx + 4, row); row += rh;
     let ok = abs(vMag - VS) < 0.5;
-    fill(ok ? color(0, 140, 0) : color(180, 0, 0));
-    text(ok ? "✓ Matches V_s = 100 V" : "✗ Check parameters", lx + 4, row); row += rh + 4;
+    fill(ok ? color(0, 130, 0) : color(180, 0, 0));
+    text(ok ? "✓ Matches V_s = 100 V" : "✗ Check parameters", lx + 4, row);
 
-    // Resonance indicator
+    // Resonance indicator, fixed at the bottom of the panel
+    let ry = DRAW_HEIGHT - 44;
     if (atRes) {
         fill(255, 240, 200); stroke(200, 160, 60); strokeWeight(1.5);
-        rect(lx, row, LEFT_W - 18, 32, 4);
-        noStroke(); fill(140, 90, 0); textSize(10); textAlign(CENTER);
-        text("⚡ AT RESONANCE: XL=XC, Z=R, I=max", lx + (LEFT_W - 18) / 2, row + 12);
-        text("f₀ = " + f0.toFixed(1) + " Hz", lx + (LEFT_W - 18) / 2, row + 26);
+        rect(lx, ry, LEFT_W - 16, 34, 4);
+        noStroke(); fill(140, 90, 0); textSize(11); textAlign(CENTER);
+        text("⚡ AT RESONANCE: XL=XC, Z=R, I=max", LEFT_W / 2 + 2, ry + 14);
+        text("f₀ = " + f0.toFixed(1) + " Hz", LEFT_W / 2 + 2, ry + 28);
     } else {
-        noStroke(); fill(120); textSize(9); textAlign(LEFT);
-        text("Resonance at f₀ = " + f0.toFixed(1) + " Hz", lx + 4, row + 10);
-        text("(adjust f slider)", lx + 4, row + 22);
+        noStroke(); fill(100); textSize(11); textAlign(LEFT);
+        text("Resonance at f₀ = " + f0.toFixed(1) + " Hz", lx + 4, ry + 14);
+        text(f0 > F_MAX ? "(above the f slider range)" : "(adjust f slider)", lx + 4, ry + 28);
     }
+}
+
+// Angle in degrees, without a "-0"
+function fmtDeg(rad, digits) {
+    let s = degrees(rad).toFixed(digits);
+    return (Number(s) === 0 ? (0).toFixed(digits) : s) + "°";
 }
 
 function drawSectionHeader(x, y, w, title, col) {
     fill(col); noStroke();
     rect(x, y, w, 16, 3);
-    fill(255); textSize(10); textAlign(LEFT);
+    fill(255); textSize(11); textAlign(LEFT);
     text(title, x + 5, y + 12);
 }
 
 // ─── Right: phasor diagram ───────────────────────────────────────────────────
 function drawPhasorDiagram(R, XL, XC, X, Zmag, theta, Im, phiI, VR, VL, VC, atRes) {
-    let px = RIGHT_X, py = 4, pw = RIGHT_W - 4, ph = DRAW_HEIGHT - 8;
+    let px = RIGHT_X, py = 4, pw = rightW, ph = DRAW_HEIGHT - 8;
     fill(255); stroke(180); strokeWeight(1);
     rect(px, py, pw, ph, 6);
 
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("Voltage Phasor Diagram", px + pw / 2, py + 18);
+    noStroke(); fill(40); textSize(14); textAlign(CENTER);
+    text("Voltage Phasor Diagram", px + pw / 2, py + 19);
 
+    let plotTop = py + 30, plotBot = py + ph - 74;   // legend goes below plotBot
     let cx = px + pw / 2;
-    let cy = py + ph * 0.55;
+    let cy = (plotTop + plotBot) / 2;
     let maxV = max(VS, VR, VL, VC, 10);
-    let r = min(pw, ph) * 0.34;
+    let r = 126;
     let scale = r / maxV;
 
     // Axes
     stroke(180); strokeWeight(1);
     line(px + 10, cy, px + pw - 6, cy);
-    line(cx, py + 30, cx, py + ph - 10);
-    noStroke(); fill(120); textSize(9);
-    textAlign(LEFT); text("Re →", px + pw - 28, cy - 4);
-    textAlign(CENTER); text("Im ↑", cx + 14, py + 38);
+    line(cx, plotTop, cx, plotBot);
+    noStroke(); fill(100); textSize(11);
+    textAlign(RIGHT); text("Re →", px + pw - 6, cy - 5);
+    textAlign(LEFT);  text("Im ↑", cx + 5, plotTop + 9);
 
     // Reference circle
     noFill(); stroke(220); strokeWeight(1);
@@ -205,97 +246,134 @@ function drawPhasorDiagram(R, XL, XC, X, Zmag, theta, Im, phiI, VR, VL, VC, atRe
     ellipse(cx, cy, r * 2, r * 2);
     drawingContext.setLineDash([]);
 
-    // V_s (source, 100∠0°, orange)
+    // V_s (source, 100∠0°, orange). Drawn wide so it still shows when V_R covers it.
     let vsX = cx + VS * scale, vsY = cy;
-    stroke(200, 100, 0); strokeWeight(2.5);
-    line(cx, cy, vsX, vsY);
-    drawArrowHead(cx, cy, vsX, vsY, color(200, 100, 0));
-    noStroke(); fill(200, 100, 0); textSize(10); textAlign(LEFT);
-    text("V_s=100∠0°", vsX + 4, vsY - 4);
+    drawPhasor(cx, cy, vsX, vsY, color(230, 140, 40), 6, 14);
 
     // V_R (in phase with I)
     let vRX = cx + VR * cos(phiI) * scale;
     let vRY = cy - VR * sin(phiI) * scale;
-    stroke(30, 100, 200); strokeWeight(2);
-    line(cx, cy, vRX, vRY);
-    drawArrowHead(cx, cy, vRX, vRY, color(30, 100, 200));
-    noStroke(); fill(30, 100, 200); textSize(10); textAlign(LEFT);
-    text("V_R=" + VR.toFixed(1) + "V", vRX + 4, vRY + 4);
+    drawPhasor(cx, cy, vRX, vRY, color(30, 100, 200), 2, 8);
 
     // V_L (90° ahead of I)
     let phVL = phiI + HALF_PI;
     let vLX = cx + VL * cos(phVL) * scale;
     let vLY = cy - VL * sin(phVL) * scale;
-    stroke(200, 50, 50); strokeWeight(2);
-    line(cx, cy, vLX, vLY);
-    drawArrowHead(cx, cy, vLX, vLY, color(200, 50, 50));
-    noStroke(); fill(200, 50, 50); textSize(10); textAlign(LEFT);
-    let vLLbl = vLX < cx ? vLX - 60 : vLX + 4;
-    text("V_L=" + VL.toFixed(1) + "V", vLLbl, vLY - 4);
+    drawPhasor(cx, cy, vLX, vLY, color(200, 50, 50), 2, 8);
 
     // V_C (90° behind I)
     let phVC = phiI - HALF_PI;
     let vCX = cx + VC * cos(phVC) * scale;
     let vCY = cy - VC * sin(phVC) * scale;
-    stroke(0, 130, 180); strokeWeight(2);
-    line(cx, cy, vCX, vCY);
-    drawArrowHead(cx, cy, vCX, vCY, color(0, 130, 180));
-    noStroke(); fill(0, 130, 180); textSize(10); textAlign(LEFT);
-    let vCLbl = vCX < cx ? vCX - 60 : vCX + 4;
-    text("V_C=" + VC.toFixed(1) + "V", vCLbl, vCY + 12);
+    drawPhasor(cx, cy, vCX, vCY, color(0, 130, 180), 2, 8);
 
     // Current I direction (scaled)
     let ImScale = min(r / Im, r * 2);
     let iX = cx + Im * cos(phiI) * ImScale * 0.7;
     let iY = cy - Im * sin(phiI) * ImScale * 0.7;
-    stroke(30, 180, 60); strokeWeight(2);
     drawingContext.setLineDash([6, 4]);
-    line(cx, cy, iX, iY);
-    drawingContext.setLineDash([]);
-    drawArrowHead(cx, cy, iX, iY, color(30, 180, 60));
-    noStroke(); fill(30, 180, 60); textSize(10); textAlign(LEFT);
-    text("I=" + Im.toFixed(2) + "A ∠" + degrees(phiI).toFixed(0) + "°", iX + 4, iY + 4);
+    drawPhasor(cx, cy, iX, iY, color(30, 180, 60), 2, 8);
 
-    // Legend
-    let legY = py + ph - 90;
-    let legX = px + 10;
-    noStroke(); textSize(9); textAlign(LEFT);
-    fill(200, 100, 0);  text("━ V_s (source)", legX, legY);
-    fill(30, 100, 200); text("━ V_R (resistor)", legX, legY + 14);
-    fill(200, 50, 50);  text("━ V_L (inductor)", legX, legY + 28);
-    fill(0, 130, 180);  text("━ V_C (capacitor)", legX, legY + 42);
-    fill(30, 180, 60);  text("╌ I (current)", legX, legY + 56);
+    // Labels, kept clear of the arrows, the axis names and each other
+    let labels = [
+        { s: "V_s=100∠0°", x: vsX, y: vsY, a: 0, col: color(180, 90, 0) },
+        { s: "V_R=" + VR.toFixed(1) + "V", x: vRX, y: vRY, a: phiI, col: color(30, 100, 200) },
+        { s: "V_L=" + VL.toFixed(1) + "V", x: vLX, y: vLY, a: phVL, col: color(200, 50, 50) },
+        { s: "V_C=" + VC.toFixed(1) + "V", x: vCX, y: vCY, a: phVC, col: color(0, 110, 160) },
+        { s: "I=" + Im.toFixed(2) + "A ∠" + fmtDeg(phiI, 0), x: iX, y: iY, a: phiI, col: color(20, 130, 50) }
+    ];
+    let segs = [[cx, cy, vsX, vsY], [cx, cy, vRX, vRY], [cx, cy, vLX, vLY], [cx, cy, vCX, vCY], [cx, cy, iX, iY]];
+    let taken = [
+        { x0: px + pw - 40, x1: px + pw - 4, y0: cy - 17, y1: cy },
+        { x0: cx, x1: cx + 36, y0: plotTop - 2, y1: plotTop + 13 }
+    ];
+    let axes = [[px + 10, cy, px + pw - 6, cy], [cx, plotTop, cx, plotBot]];
+    placeLabels(labels, segs, axes, taken, { x0: px + 4, x1: px + pw - 4, y0: plotTop, y1: plotBot });
+
+    // Legend, two columns under the diagram
+    let legY = plotBot + 18;
+    let legX = px + 14, legX2 = px + pw / 2 + 6;
+    noStroke(); textSize(11); textAlign(LEFT);
+    fill(180, 90, 0);   text("━ V_s (source)", legX, legY);
+    fill(30, 100, 200); text("━ V_R (resistor)", legX, legY + 16);
+    fill(20, 130, 50);  text("╌ I (current)", legX, legY + 32);
+    fill(200, 50, 50);  text("━ V_L (inductor)", legX2, legY);
+    fill(0, 110, 160);  text("━ V_C (capacitor)", legX2, legY + 16);
 
     if (atRes) {
-        fill(200, 150, 0); textSize(9);
-        text("At resonance: V_L = V_C (cancel!)", legX, legY + 74);
+        fill(150, 100, 0);
+        text("At resonance: V_L = V_C (cancel!)", legX, legY + 48);
     }
+}
+
+function drawPhasor(x1, y1, x2, y2, col, weight, head) {
+    stroke(col); strokeWeight(weight);
+    // A wide line stops inside its arrowhead so the tip stays sharp
+    let d = dist(x1, y1, x2, y2), k = d > head ? (d - head / 2) / d : 0;
+    strokeCap(SQUARE);
+    line(x1, y1, lerp(x1, x2, k), lerp(y1, y2, k));
+    strokeCap(ROUND);
+    drawingContext.setLineDash([]);
+    drawArrowHead(x1, y1, x2, y2, col, min(head, d));
+}
+
+// Write each label near its anchor (x, y), starting in direction a. Positions
+// around the anchor are scored; overlaps with text cost most, then arrows, then axis lines, then distance.
+function placeLabels(labels, segs, axes, taken, b) {
+    noStroke(); textSize(11); textAlign(CENTER, CENTER);
+    for (let L of labels) {
+        let hw = textWidth(L.s) / 2 + 3, hh = 8;
+        let best = null, bestCost = Infinity;
+        for (let gap = 6; gap <= 66; gap += 12) {
+            for (let k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
+                let a = L.a + k * PI / 6;
+                let x = constrain(L.x + cos(a) * (gap + hw), b.x0 + hw, b.x1 - hw);
+                let y = constrain(L.y - sin(a) * (gap + hh), b.y0 + hh, b.y1 - hh);
+                let box = { x0: x - hw, x1: x + hw, y0: y - hh, y1: y + hh };
+                let cost = gap * 0.1 + abs(k) * 0.3;
+                for (let t of taken) {
+                    if (box.x0 < t.x1 && box.x1 > t.x0 && box.y0 < t.y1 && box.y1 > t.y0) cost += 100;
+                }
+                for (let s of segs) if (segmentHitsBox(s, box)) cost += 20;
+                for (let s of axes) if (segmentHitsBox(s, box)) cost += 3;
+                if (cost < bestCost) { bestCost = cost; best = { x: x, y: y, box: box }; }
+            }
+        }
+        taken.push(best.box);
+        fill(L.col);
+        text(L.s, best.x, best.y);
+    }
+    textAlign(LEFT, BASELINE);
+}
+
+function segmentHitsBox(s, box) {
+    for (let i = 0; i <= 40; i++) {
+        let x = lerp(s[0], s[2], i / 40), y = lerp(s[1], s[3], i / 40);
+        if (x > box.x0 && x < box.x1 && y > box.y0 && y < box.y1) return true;
+    }
+    return false;
 }
 
 // ─── Controls ────────────────────────────────────────────────────────────────
 function drawControls(R, L, C, f, f0, Zmag, Im, theta) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth - 1, CONTROL_HEIGHT - 1);
 
-    noStroke(); fill(50); textSize(10); textAlign(RIGHT);
-    text("R:", 60, DRAW_HEIGHT + 20);
-    text("L:", 225, DRAW_HEIGHT + 20);
-    text("C:", 390, DRAW_HEIGHT + 20);
-    text("f:", 535, DRAW_HEIGHT + 20);
+    // Slider labels: name and value to the left of each track
+    let lx1 = LABEL_W - 12, lx2 = canvasWidth / 2 + LABEL_W - 12;
+    noStroke(); fill(20, 80, 180); textSize(11); textAlign(RIGHT, CENTER);
+    text("Resistance R: " + R + " Ω", lx1, ROW1);
+    text("Inductance L: " + (L * 1e3).toFixed(0) + " mH", lx2, ROW1);
+    text("Capacitance C: " + (C * 1e6).toFixed(0) + " µF", lx1, ROW2);
+    text("Frequency f: " + f + " Hz", lx2, ROW2);
 
-    fill(20, 80, 180); textSize(10); textAlign(LEFT);
-    text(R + " Ω", 60, DRAW_HEIGHT + 34);
-    text((L * 1e3).toFixed(0) + " mH", 225, DRAW_HEIGHT + 34);
-    text((C * 1e6).toFixed(0) + " µF", 390, DRAW_HEIGHT + 34);
-    text(f + " Hz", 535, DRAW_HEIGHT + 34);
-
-    noStroke(); fill(80); textSize(10); textAlign(LEFT);
-    text("|Z|=" + Zmag.toFixed(2) + "Ω   |I|=" + Im.toFixed(3) + "A   θ=" + degrees(theta).toFixed(1) + "°   f₀=" + f0.toFixed(0) + "Hz", 14, DRAW_HEIGHT + 64);
+    noStroke(); fill(60); textSize(12); textAlign(LEFT, CENTER);
+    text("|Z|=" + Zmag.toFixed(2) + "Ω   |I|=" + Im.toFixed(3) + "A   θ=" + fmtDeg(theta, 1) + "   f₀=" + f0.toFixed(0) + "Hz", 14, ROW3);
+    textAlign(LEFT, BASELINE);
 }
 
-function drawArrowHead(x1, y1, x2, y2, col) {
+function drawArrowHead(x1, y1, x2, y2, col, sz) {
     let ang = atan2(y2 - y1, x2 - x1);
-    let sz = 8;
     fill(col); noStroke();
     push();
     translate(x2, y2);

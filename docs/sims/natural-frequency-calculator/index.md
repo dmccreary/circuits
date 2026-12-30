@@ -11,14 +11,14 @@ quality_score: 72
 
 # Natural Frequency Calculator
 
-<iframe src="main.html" height="482px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="484px" width="100%" scrolling="no"></iframe>
 
 [Run the Natural Frequency Calculator Fullscreen](./main.html){ .md-button .md-button--primary }
 
 You can include this MicroSim on your website using the following `iframe`:
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/natural-frequency-calculator/main.html" height="482px" width="100%" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/natural-frequency-calculator/main.html" height="484px" width="100%" scrolling="no"></iframe>
 ```
 
 ## Description

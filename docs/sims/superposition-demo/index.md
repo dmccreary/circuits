@@ -5,7 +5,7 @@ description: Interactive demonstration of the superposition principle showing ho
 
 # Superposition Principle Demonstrator
 
-<iframe src="main.html" width="100%" height="655px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="556px" scrolling="no"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 

@@ -1,4 +1,5 @@
 // Water Flow Analogy MicroSim
+// CANVAS_HEIGHT: 510
 // Demonstrates how electric current flow is analogous to water flow in pipes
 // Split screen: water system (top) and electrical circuit (bottom)
 // Uses drawAnimatedWire pattern from p5-circuit-lib.js
@@ -6,7 +7,7 @@
 // Canvas dimensions following standard MicroSim layout
 let canvasWidth = 400;
 let drawHeight = 400;
-let controlHeight = 100;
+let controlHeight = 110;
 let canvasHeight = drawHeight + controlHeight;
 let margin = 10;
 let sliderLeftMargin = 250; // Room for label + value text on left of slider
@@ -39,10 +40,10 @@ function setup() {
     // Calculate control positions
     sliderX = sliderLeftMargin;
     sliderWidth = containerWidth - sliderX - 20; // Small margin on right (labels are on left now)
-    sliderY1 = drawHeight + 25;
-    sliderY2 = drawHeight + 50;
+    sliderY1 = drawHeight + 20;
+    sliderY2 = drawHeight + 47;
     buttonX = 15;
-    buttonY = drawHeight + 75;
+    buttonY = drawHeight + 78;
 
     describe('Split-screen simulation comparing water flow in pipes to electric current in wires, with interactive controls for pressure/voltage and pipe/wire diameter.', LABEL);
 }
@@ -166,10 +167,32 @@ function drawWaterSystem(flowRate) {
     // Narrow=8, Medium=18, Wide=28 - very noticeable difference
     let pipeWidth = 8 + (pipeDiameter - 1) * 10;
 
-    // Draw pump (left side)
-    let pumpX = 50;
+    // The pump sits in the left side of the loop; it is drawn after the pipes
+    // so that a wide pipe never covers its label
+    let pumpX = 55;
     let pumpY = centerY;
-    let pumpSize = 50;
+    let pumpSize = 58;
+
+    // Pipe circuit positions
+    let pipeLeft = pumpX;
+    let pipeRight = containerWidth - 100;
+    let pipeTop = centerY - 45;
+    let pipeBottom = centerY + 45;
+
+    // Animation speed based on flow rate
+    let speed = flowRate * 27;  // Slow speed for visibility
+    // Wider pipes have MORE particles (closer spacing)
+    let spacing = 2.5 / pipeDiameter;
+
+    // Water droplet color
+    let waterColor = color(0, 100, 255, 220);
+
+    // Draw animated pipes forming a clockwise loop
+    drawAnimatedPipe(pipeLeft, pipeTop, pipeRight, pipeTop, speed, spacing, pipeWidth, waterColor);
+    drawAnimatedPipe(pipeRight, pipeTop, pipeRight, pipeBottom, speed, spacing, pipeWidth, waterColor);
+    drawAnimatedPipe(pipeRight, pipeBottom, pipeLeft, pipeBottom, speed, spacing, pipeWidth, waterColor);
+    drawAnimatedPipe(pipeLeft, pipeBottom, pipeLeft, pumpY, speed, spacing, pipeWidth, waterColor);
+    drawAnimatedPipe(pipeLeft, pumpY, pipeLeft, pipeTop, speed, spacing, pipeWidth, waterColor);
 
     // Pump body
     fill(70, 130, 180);
@@ -180,80 +203,46 @@ function drawWaterSystem(flowRate) {
     // Pump label
     fill(255);
     noStroke();
-    textSize(10);
+    textSize(13);
     textAlign(CENTER, CENTER);
     text("PUMP", pumpX, pumpY - 8);
-    text(pressureVoltage + " PSI", pumpX, pumpY + 6);
+    text(pressureVoltage + " PSI", pumpX, pumpY + 9);
 
-    // Pipe circuit positions
-    let pipeLeft = pumpX + pumpSize / 2 + 5;
-    let pipeRight = containerWidth - 90;
-    let pipeTop = centerY - 45;
-    let pipeBottom = centerY + 45;
-
-    // Animation speed based on flow rate
-    let speed = flowRate * 27;  // Slow speed for visibility
-    // Wider pipes have MORE particles (closer spacing)
-    // Narrow=2.0, Medium=1.0, Wide=0.5 spacing units
-    let spacing = 2.5 / pipeDiameter;
-
-    // Water droplet color
-    let waterColor = color(0, 100, 255, 220);
-
-    // Draw animated pipes forming a loop
-    // Top pipe (left to right)
-    drawAnimatedPipe(pipeLeft, pipeTop, pipeRight, pipeTop, speed, spacing, pipeWidth, waterColor);
-
-    // Right pipe (top to bottom)
-    drawAnimatedPipe(pipeRight, pipeTop, pipeRight, pipeBottom, speed, spacing, pipeWidth, waterColor);
-
-    // Bottom pipe (right to left)
-    drawAnimatedPipe(pipeRight, pipeBottom, pipeLeft, pipeBottom, speed, spacing, pipeWidth, waterColor);
-
-    // Left pipe connections (to pump)
-    drawAnimatedPipe(pipeLeft, pipeBottom, pipeLeft, pumpY + pumpSize / 4, speed, spacing, pipeWidth, waterColor);
-    drawAnimatedPipe(pipeLeft, pumpY - pumpSize / 4, pipeLeft, pipeTop, speed, spacing, pipeWidth, waterColor);
-
-    // Pressure gauge
-    let gaugeX = containerWidth - 55;
-    let gaugeY = centerY - 55;
-
+    // Pressure gauge: dial with a needle, reading printed below the dial
+    let gaugeX = containerWidth - 42;
+    let gaugeY = centerY - 48;
     fill(255);
     stroke(0);
     strokeWeight(1);
-    ellipse(gaugeX, gaugeY, 35, 35);
-
-    fill(0);
-    noStroke();
-    textSize(8);
-    text("PSI", gaugeX, gaugeY - 5);
-    textSize(10);
-    text(pressureVoltage, gaugeX, gaugeY + 6);
-
-    // Draw gauge needle
+    ellipse(gaugeX, gaugeY, 44, 44);
     stroke(255, 0, 0);
     strokeWeight(2);
     let needleAngle = map(pressureVoltage, 1, 12, -PI * 0.7, PI * 0.7);
-    let needleLen = 12;
+    let needleLen = 17;
     line(gaugeX, gaugeY, gaugeX + cos(needleAngle - PI / 2) * needleLen, gaugeY + sin(needleAngle - PI / 2) * needleLen);
+    fill(0);
+    noStroke();
+    textSize(13);
+    text(pressureVoltage + " PSI", gaugeX, gaugeY + 34);
 
     // Flow meter
-    let flowMeterX = containerWidth - 55;
-    let flowMeterY = centerY + 55;
+    let displayFlow = (flowRate * 1000).toFixed(1);
+    drawReadout(containerWidth - 42, centerY + 48, "FLOW", displayFlow + " L/s");
+}
 
+// Rectangular digital meter with a name and a value, used by both halves
+function drawReadout(x, y, name, value) {
     fill(240);
     stroke(0);
     strokeWeight(1);
-    rect(flowMeterX - 20, flowMeterY - 15, 40, 30, 3);
-
+    rect(x - 34, y - 20, 68, 40, 3);
     fill(0);
     noStroke();
-    textSize(8);
     textAlign(CENTER, CENTER);
-    text("FLOW", flowMeterX, flowMeterY - 5);
-    textSize(9);
-    let displayFlow = (flowRate * 1000).toFixed(1);
-    text(displayFlow + " L/s", flowMeterX, flowMeterY + 6);
+    textSize(12);
+    text(name, x, y - 9);
+    textSize(13);
+    text(value, x, y + 9);
 }
 
 function drawElectricalCircuit(flowRate) {
@@ -272,91 +261,66 @@ function drawElectricalCircuit(flowRate) {
     // Narrow=4, Medium=10, Wide=16 - very noticeable difference
     let wireWidth = 4 + (pipeDiameter - 1) * 6;
 
-    // Draw battery (left side)
-    let battX = 50;
+    // The battery sits in the left side of the loop, wired terminal to terminal
+    let battX = 55;
     let battY = centerY;
-    let battWidth = 30;
-    let battHeight = 50;
-
-    // Battery body
-    fill(255, 215, 0);
-    stroke(180, 150, 0);
-    strokeWeight(2);
-    rect(battX - battWidth / 2, battY - battHeight / 2, battWidth, battHeight, 3);
-
-    // Battery terminal
-    fill(100);
-    rect(battX - 5, battY - battHeight / 2 - 5, 10, 5);
-
-    // Battery labels
-    fill(0);
-    noStroke();
-    textSize(10);
-    textAlign(CENTER, CENTER);
-    text("+", battX, battY - 15);
-    text("-", battX, battY + 15);
-    textSize(9);
-    text(pressureVoltage + "V", battX, battY);
+    let battWidth = 36;
+    let battHeight = 54;
 
     // Wire circuit positions
-    let wireLeft = battX + battWidth / 2 + 5;
-    let wireRight = containerWidth - 90;
+    let wireLeft = battX;
+    let wireRight = containerWidth - 100;
     let wireTop = centerY - 45;
     let wireBottom = centerY + 45;
 
     // Animation speed based on flow rate
     let speed = flowRate * 27;  // Slow speed for visibility
     // Wider wires have MORE electrons (closer spacing)
-    // Narrow=2.0, Medium=1.0, Wide=0.5 spacing units
     let spacing = 2.5 / pipeDiameter;
 
-    // Draw animated wires forming a loop
-    // Top wire (left to right)
+    // Draw animated wires forming a clockwise loop
     drawAnimatedWire(wireLeft, wireTop, wireRight, wireTop, speed, spacing, wireWidth);
-
-    // Right wire (top to bottom)
     drawAnimatedWire(wireRight, wireTop, wireRight, wireBottom, speed, spacing, wireWidth);
-
-    // Bottom wire (right to left)
     drawAnimatedWire(wireRight, wireBottom, wireLeft, wireBottom, speed, spacing, wireWidth);
+    drawAnimatedWire(wireLeft, wireBottom, wireLeft, battY, speed, spacing, wireWidth);
+    drawAnimatedWire(wireLeft, battY, wireLeft, wireTop, speed, spacing, wireWidth);
 
-    // Left wire connections (to battery)
-    drawAnimatedWire(wireLeft, wireBottom, wireLeft, battY + battHeight / 2, speed, spacing, wireWidth);
-    drawAnimatedWire(wireLeft, battY - battHeight / 2, wireLeft, wireTop, speed, spacing, wireWidth);
+    // Battery body, drawn over the wires, with the positive terminal on top
+    stroke(180, 150, 0);
+    strokeWeight(2);
+    fill(100);
+    rect(battX - 6, battY - battHeight / 2 - 5, 12, 5);
+    fill(255, 215, 0);
+    rect(battX - battWidth / 2, battY - battHeight / 2, battWidth, battHeight, 3);
 
-    // Voltmeter
-    let vmX = containerWidth - 55;
-    let vmY = centerY - 55;
+    // Battery labels
+    fill(0);
+    noStroke();
+    textSize(14);
+    textAlign(CENTER, CENTER);
+    text("+", battX, battY - 17);
+    text("\u2212", battX, battY + 18);
+    textSize(13);
+    text(pressureVoltage + " V", battX, battY);
 
+    // Voltmeter: V symbol in the dial, reading printed below it
+    let vmX = containerWidth - 42;
+    let vmY = centerY - 48;
     fill(255);
     stroke(0);
     strokeWeight(1);
-    ellipse(vmX, vmY, 35, 35);
-
-    fill(255, 0, 0);
-    textSize(8);
-    textAlign(CENTER, CENTER);
-    text("V", vmX, vmY - 5);
+    ellipse(vmX, vmY, 44, 44);
+    noStroke();
+    fill(200, 0, 0);
+    textSize(20);
+    text("V", vmX, vmY + 1);
     fill(0);
-    textSize(10);
-    text(pressureVoltage, vmX, vmY + 6);
+    textSize(13);
+    text(pressureVoltage + " V", vmX, vmY + 34);
 
     // Ammeter
-    let amX = containerWidth - 55;
-    let amY = centerY + 55;
-
-    fill(240);
-    stroke(0);
-    strokeWeight(1);
-    rect(amX - 20, amY - 15, 40, 30, 3);
-
-    fill(0);
-    noStroke();
-    textSize(8);
-    text("A", amX, amY - 5);
-    textSize(9);
     let current = (flowRate * 100).toFixed(1);
-    text(current + " mA", amX, amY + 6);
+    drawReadout(containerWidth - 42, centerY + 48, "CURRENT", current + " mA");
 }
 
 function drawControls(flowRate) {
@@ -386,7 +350,7 @@ function drawControls(flowRate) {
     // Flow/Current display
     fill(0);
     noStroke();
-    textSize(11);
+    textSize(14);
     textAlign(RIGHT, CENTER);
     let displayCurrent = (flowRate * 100).toFixed(1);
     text("Flow Rate / Current: " + displayCurrent, containerWidth - 15, buttonY + 10);
@@ -396,7 +360,7 @@ function drawSlider(label, value, minVal, maxVal, x, y, w, suffix) {
     // Label and value combined on the left of the slider
     fill(0);
     noStroke();
-    textSize(12);
+    textSize(14);
     textAlign(RIGHT, CENTER);
     text(label + " " + value + suffix, x - 10, y);
 
@@ -424,7 +388,7 @@ function drawSliderTicks(x, y, w, labels) {
     // Draw tick marks and labels under a slider
     fill(80);
     noStroke();
-    textSize(9);
+    textSize(11);
     textAlign(CENTER, TOP);
 
     let numTicks = labels.length;
@@ -454,7 +418,7 @@ function drawButton(label, x, y, w, h) {
     noStroke();
     textSize(12);
     textAlign(CENTER, CENTER);
-    text(label, x + w / 2, y + h / 2);
+    text(label, x + w / 2, y + h / 2 + 1);
 }
 
 function mousePressed() {

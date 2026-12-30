@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 540 (design 720 x 540, scaled to the frame by CSS) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -24,15 +25,15 @@
 // ============================================================
 
 const CW       = 720;
-const circuitH = 400;
-const controlH = 140;
+const circuitH = 388;
+const controlH = 152;
 const CH       = circuitH + controlH;
 const PANEL_X  = 445;
 
 // ── Circuit geometry ──────────────────────────────────────
 const TOP_Y = 75;     // top bus y
 const BOT_Y = 335;    // bottom bus y
-const BAT_X = 82;     // left-side x
+const BAT_X = 84;     // left-side x
 const BAT_CY = (TOP_Y + BOT_Y) / 2;   // 205
 const BAT_H  = 72;
 
@@ -71,17 +72,17 @@ let animTime   = 0;
 const SL_LM = 280;
 const SL_X  = SL_LM;
 const SL_W  = CW - SL_LM - 20;
-const SL_VS = circuitH + 42;
-const SL_R1 = circuitH + 70;
-const SL_R2 = circuitH + 98;
-const SL_R3 = circuitH + 126;
+const SL_VS = circuitH + 54;
+const SL_R1 = circuitH + 80;
+const SL_R2 = circuitH + 106;
+const SL_R3 = circuitH + 132;
 
 // ── Buttons ───────────────────────────────────────────────
 const BY     = circuitH + 8;
 const PREV_B = { x: 10,  y: BY, w: 90,  h: 26 };
-const NEXT_B = { x: 165, y: BY, w: 90,  h: 26 };
-const ANIM_B = { x: 380, y: BY, w: 130, h: 26 };
-const RSET_B = { x: 520, y: BY, w: 80,  h: 26 };
+const NEXT_B = { x: 176, y: BY, w: 90,  h: 26 };
+const ANIM_B = { x: 380, y: BY, w: 170, h: 26 };
+const RSET_B = { x: 562, y: BY, w: 90,  h: 26 };
 
 let dragSlider = null;
 const SLIDER_DEFS = [
@@ -122,7 +123,7 @@ function drawSchematic() {
     rect(0, 0, PANEL_X, circuitH, 8, 0, 0, 8);
 
     fill(20, 30, 80);
-    textSize(14); textStyle(BOLD); textAlign(CENTER, TOP);
+    textSize(16); textStyle(BOLD); textAlign(CENTER, TOP);
     text('Parallel Circuit', PANEL_X / 2, 8);
     textStyle(NORMAL);
 
@@ -131,11 +132,7 @@ function drawSchematic() {
     drawCurrentWire(BAT_X, TOP_Y, B1X,   TOP_Y, I_total);
     drawCurrentWire(B1X,   TOP_Y, B2X,   TOP_Y, I2 + I3);
     drawCurrentWire(B2X,   TOP_Y, B3X,   TOP_Y, I3);
-    // Top bus extension past last branch
-    drawCurrentWire(B3X,   TOP_Y, B3X + 20, TOP_Y, 0.000001);
-
     // Bottom bus: current merges right→left
-    drawCurrentWire(B3X + 20, BOT_Y, B3X, BOT_Y, 0.000001);
     drawCurrentWire(B3X,  BOT_Y, B2X,    BOT_Y, I3);
     drawCurrentWire(B2X,  BOT_Y, B1X,    BOT_Y, I2 + I3);
     drawCurrentWire(B1X,  BOT_Y, BAT_X,  BOT_Y, I_total);
@@ -148,18 +145,13 @@ function drawSchematic() {
     drawCurrentWire(B3X, TOP_Y, B3X, R_TOP, I3);
     drawCurrentWire(B3X, R_BOT, B3X, BOT_Y, I3);
 
-    // ── Battery lead wires ────────────────────────────────
-    stroke(30, 30, 30); strokeWeight(3);
-    line(BAT_X, TOP_Y, BAT_X, BAT_CY - BAT_H / 2);
-    line(BAT_X, BAT_CY + BAT_H / 2, BAT_X, BOT_Y);
-
     // ── Battery schematic symbol ──────────────────────────
     drawBatterySchematic(BAT_X, BAT_CY, BAT_H);
 
     // ── Resistors ─────────────────────────────────────────
-    drawResistorV(B1X - RW / 2, R_TOP, RW, RH, 'R1=' + fmtR(R1v), [180, 50, 10]);
-    drawResistorV(B2X - RW / 2, R_TOP, RW, RH, 'R2=' + fmtR(R2v), [10, 120, 40]);
-    drawResistorV(B3X - RW / 2, R_TOP, RW, RH, 'R3=' + fmtR(R3v), [70, 20, 180]);
+    drawResistorV(B1X - RW / 2, R_TOP, RW, RH, 'R1', fmtR(R1v), [180, 50, 10]);
+    drawResistorV(B2X - RW / 2, R_TOP, RW, RH, 'R2', fmtR(R2v), [10, 120, 40]);
+    drawResistorV(B3X - RW / 2, R_TOP, RW, RH, 'R3', fmtR(R3v), [70, 20, 180]);
 
     // ── Junction dots ─────────────────────────────────────
     fill(20, 20, 20); noStroke();
@@ -197,13 +189,23 @@ function drawBatterySchematic(cx, cy, h) {
         line(cx - shortL, py2, cx + shortL, py2); // short (negative)
     }
 
-    noStroke(); fill(0, 130, 0);
-    textSize(14); textStyle(BOLD); textAlign(CENTER, CENTER);
-    text('+', cx, cy - h / 2 - 12);
-    text('−', cx, cy + h / 2 + 12);
+    // Lead wires: corner to first plate, last plate to corner
+    stroke(30, 30, 30);
+    strokeWeight(3);
+    line(cx, TOP_Y, cx, cy - h / 2 + cellH / 4);
+    line(cx, cy - h / 2 + 2.25 * cellH + gap, cx, BOT_Y);
+
+    // + and − labels, beside the leads
+    noStroke();
+    fill(0, 120, 0);
+    textSize(16);
+    textStyle(BOLD);
+    textAlign(CENTER, CENTER);
+    text('+', cx + 14, cy - h / 2 - 8);
+    text('−', cx + 14, cy + h / 2 + 8);
     textStyle(NORMAL);
 
-    fill(20, 60, 160); textSize(12); textStyle(BOLD);
+    fill(20, 60, 160); textSize(13); textStyle(BOLD);
     textAlign(RIGHT, CENTER);
     text('Vs =', cx - longL - 8, cy - 8);
     textStyle(NORMAL);
@@ -211,9 +213,9 @@ function drawBatterySchematic(cx, cy, h) {
 }
 
 // ── Vertical zigzag resistor ───────────────────────────────
-function drawResistorV(x, y, w, h, label, col) {
+function drawResistorV(x, y, w, h, name, value, col) {
     const cx      = x + w / 2;
-    const peaks   = 6;
+    const peaks   = 8;
     const wireEnd = h * 0.12;
     const zigH    = (h - 2 * wireEnd) / peaks;
     const zigW    = w * 0.42;
@@ -225,20 +227,21 @@ function drawResistorV(x, y, w, h, label, col) {
     line(cx, y,     cx, y + wireEnd);
     line(cx, y + h - wireEnd, cx, y + h);
 
-    beginShape(); noFill();
+    // Zigzag: evenly spaced peaks, starting and ending on the wire
+    beginShape();
+    noFill();
     vertex(cx, y + wireEnd);
     for (let i = 0; i < peaks; i++) {
-        const yb = y + wireEnd + i * zigH;
-        vertex(cx - zigW, yb + zigH / 2);
-        vertex(cx + zigW, yb + zigH);
+        vertex(cx + (i % 2 === 0 ? -zigW : zigW), y + wireEnd + (i + 0.5) * zigH);
     }
+    vertex(cx, y + h - wireEnd);
     endShape();
-    line(cx + zigW, y + wireEnd + peaks * zigH, cx, y + h - wireEnd);
 
     noStroke();
     fill(col[0], col[1], col[2]);
-    textSize(11); textStyle(BOLD); textAlign(RIGHT, CENTER);
-    text(label, cx - zigW - 6, y + h / 2);
+    textSize(13); textStyle(BOLD); textAlign(RIGHT, CENTER);
+    text(name, cx - zigW - 8, y + h / 2 - 8);
+    text(value, cx - zigW - 8, y + h / 2 + 8);
     textStyle(NORMAL);
 }
 
@@ -274,19 +277,17 @@ function drawAnimatedWire(x1, y1, x2, y2, spd, lw) {
     }
 }
 
+// Labels sit to the left of each branch lead, never on the wire
 function drawVoltageLabels() {
     noStroke(); fill(20, 60, 160);
-    textSize(10); textAlign(CENTER, BOTTOM);
+    textSize(12); textAlign(RIGHT, CENTER);
     [B1X, B2X, B3X].forEach(bx => {
-        text(fmtV(Vs), bx, R_TOP - 6);
-        fill(90, 110, 160);
-        text('= Vs', bx, R_TOP - 17);
-        fill(20, 60, 160);
+        text(fmtV(Vs) + ' = Vs', bx - 9, (TOP_Y + R_TOP) / 2);
     });
 }
 
 function drawCurrentLabels() {
-    noStroke(); textSize(11); textStyle(BOLD);
+    noStroke(); textSize(12); textStyle(BOLD); textAlign(RIGHT, CENTER);
     const labels = [
         { x: B1X, i: I1, col: [180, 50, 10] },
         { x: B2X, i: I2, col: [10, 120, 40] },
@@ -294,21 +295,17 @@ function drawCurrentLabels() {
     ];
     labels.forEach(({ x, i, col }, idx) => {
         fill(col[0], col[1], col[2]);
-        textAlign(LEFT, CENTER);
-        text('I' + (idx + 1) + ' = ' + fmtI(i), x + zigWFor(RW) + 8, BAT_CY + (idx - 1) * 16);
+        text('I' + (idx + 1) + ' = ' + fmtI(i), x - 9, (R_BOT + BOT_Y) / 2);
     });
     textStyle(NORMAL);
 }
 
-function zigWFor(w) { return w * 0.42; }
-
 function drawTotalArrow() {
-    const ax = BAT_X + 10, ay = TOP_Y - 12;
+    const ax = BAT_X + 10, ay = TOP_Y - 14;
     fill(30, 30, 30); noStroke();
     triangle(ax, ay - 5, ax + 14, ay, ax, ay + 5);
-    textSize(10); textAlign(LEFT, CENTER);
-    fill(30, 30, 30);
-    text('I_total = ' + fmtI(I_total), ax + 17, ay);
+    textSize(13); textAlign(LEFT, CENTER);
+    text('I_total = ' + fmtI(I_total), ax + 20, ay);
 }
 
 // ============================================================
@@ -317,80 +314,77 @@ function drawTotalArrow() {
 function drawInfoPanel() {
     const pw = CW - PANEL_X;
     const lx = PANEL_X + 10;
-    const lw = pw - 16;
+    const lw = pw - 20;
+    const RL = 15;   // row pitch
 
     fill(233, 237, 252); noStroke();
     rect(PANEL_X, 0, pw, circuitH, 0, 8, 8, 0);
-
     fill(50, 70, 160); noStroke();
     rect(PANEL_X, 0, pw, 26, 0, 8, 0, 0);
-    fill(255); textSize(11); textStyle(BOLD); textAlign(CENTER, CENTER);
+    fill(255); textSize(13); textStyle(BOLD); textAlign(CENTER, CENTER);
     text('ANALYSIS — Stage ' + stage + ' / ' + NSTAGE, PANEL_X + pw / 2, 13);
     textStyle(NORMAL);
 
     let y = 34;
-
-    pLabel('GIVEN VALUES', lx, y); y += 14;
-    pRow('Vs = ' + fmtV(Vs),  lx, y, [20,  60, 160]); y += 14;
-    pRow('R1 = ' + fmtR(R1v), lx, y, [180, 50,  10]); y += 14;
-    pRow('R2 = ' + fmtR(R2v), lx, y, [10, 120,  40]); y += 14;
-    pRow('R3 = ' + fmtR(R3v), lx, y, [70,  20, 180]); y += 18;
+    pLabel('GIVEN VALUES', lx, y); y += RL;
+    pRow('Vs = ' + fmtV(Vs),  lx,       y, [20,  60, 160]);
+    pRow('R1 = ' + fmtR(R1v), lx + 130, y, [180, 50,  10]); y += RL;
+    pRow('R2 = ' + fmtR(R2v), lx,       y, [10, 120,  40]);
+    pRow('R3 = ' + fmtR(R3v), lx + 130, y, [70,  20, 180]); y += RL + 5;
 
     if (stage < 2) return;
-    pDiv(lx, y, lw); y += 10;
-    pLabel('BRANCH CURRENTS  (I = Vs / R)', lx, y); y += 14;
-    pRow('I1 = ' + fmtV(Vs) + '/' + fmtR(R1v) + ' = ' + fmtI(I1), lx, y, [180, 50, 10]); y += 14;
-    pRow('I2 = ' + fmtV(Vs) + '/' + fmtR(R2v) + ' = ' + fmtI(I2), lx, y, [10, 120, 40]); y += 14;
-    pRow('I3 = ' + fmtV(Vs) + '/' + fmtR(R3v) + ' = ' + fmtI(I3), lx, y, [70, 20, 180]); y += 18;
+    pDiv(lx, y, lw); y += 8;
+    pLabel('BRANCH CURRENTS  (I = Vs / R)', lx, y); y += RL;
+    pRow('I1 = ' + fmtV(Vs) + ' / ' + fmtR(R1v) + ' = ' + fmtI(I1), lx, y, [180, 50, 10]); y += RL;
+    pRow('I2 = ' + fmtV(Vs) + ' / ' + fmtR(R2v) + ' = ' + fmtI(I2), lx, y, [10, 120, 40]); y += RL;
+    pRow('I3 = ' + fmtV(Vs) + ' / ' + fmtR(R3v) + ' = ' + fmtI(I3), lx, y, [70, 20, 180]); y += RL + 5;
 
     if (stage < 3) return;
-    pDiv(lx, y, lw); y += 10;
-    pLabel('TOTAL CURRENT  (KCL)', lx, y); y += 14;
-    pRow('I_total = I1 + I2 + I3', lx, y, [50, 50, 50]); y += 14;
-    pRow('= ' + fmtI(I1) + ' + ' + fmtI(I2), lx + 4, y, [50, 50, 50]); y += 14;
-    pRow('  + ' + fmtI(I3), lx + 4, y, [50, 50, 50]); y += 14;
-    fill(190, 55, 10); noStroke(); rect(lx, y, lw, 18, 3);
-    fill(255); textSize(11); textStyle(BOLD); textAlign(LEFT, TOP);
-    text('I_total = ' + fmtI(I_total), lx + 4, y + 2);
-    textStyle(NORMAL); y += 22;
+    pDiv(lx, y, lw); y += 8;
+    pLabel('TOTAL CURRENT  (KCL)', lx, y); y += RL;
+    pRow('I_total = I1 + I2 + I3', lx, y, [50, 50, 50]); y += RL;
+    pRow('= ' + fmtI(I1) + ' + ' + fmtI(I2) + ' + ' + fmtI(I3), lx + 4, y, [50, 50, 50]); y += RL + 2;
+    pResult('I_total = ' + fmtI(I_total), lx, y, lw, color(190, 55, 10)); y += 25;
 
     if (stage < 4) return;
-    pDiv(lx, y, lw); y += 10;
-    pLabel('EQUIVALENT RESISTANCE', lx, y); y += 14;
-    pRow('1/Req = 1/R1 + 1/R2 + 1/R3', lx, y, [50, 50, 50]); y += 14;
-    noStroke(); fill(0, 120, 0); textSize(11); textStyle(BOLD); textAlign(LEFT, TOP);
-    text('Req = ' + fmtR(Req), lx, y);
-    textStyle(NORMAL);
-    fill(80, 80, 80); textSize(10); textAlign(LEFT, TOP);
-    text('(< smallest branch R = ' + fmtR(min(R1v, R2v, R3v)) + ')', lx, y + 14);
-    y += 32;
+    pDiv(lx, y, lw); y += 8;
+    pLabel('EQUIVALENT RESISTANCE', lx, y); y += RL;
+    pRow('1/Req = 1/R1 + 1/R2 + 1/R3', lx, y, [50, 50, 50]); y += RL;
+    pBold('Req = ' + fmtR(Req), lx, y, [0, 120, 0]);
+    pRow('(< smallest R, ' + fmtR(min(R1v, R2v, R3v)) + ')', lx + 112, y, [80, 80, 80]); y += RL + 5;
 
     if (stage < 5) return;
-    pDiv(lx, y, lw); y += 10;
-    pLabel('VERIFICATION  (Vs / Req = I_total)', lx, y); y += 14;
-    pRow('= ' + fmtV(Vs) + ' / ' + fmtR(Req), lx + 4, y, [50, 50, 50]); y += 14;
+    pDiv(lx, y, lw); y += 8;
+    pLabel('VERIFICATION  (Vs / Req = I_total)', lx, y); y += RL + 2;
     const verifyI = Vs / Req;
     const ok = abs(verifyI - I_total) < 0.0001;
-    fill(ok ? color(0, 140, 0) : color(200, 0, 0));
-    noStroke(); rect(lx, y, lw, 18, 3);
-    fill(255); textSize(11); textStyle(BOLD); textAlign(LEFT, TOP);
-    text('= ' + fmtI(verifyI) + ' = I_total  ' + (ok ? '✓' : '!'), lx + 4, y + 2);
-    textStyle(NORMAL); y += 24;
+    pResult(fmtV(Vs) + ' / ' + fmtR(Req) + ' = ' + fmtI(verifyI) + '  ' + (ok ? '✓' : '!'), lx, y, lw,
+        ok ? color(0, 130, 0) : color(200, 0, 0)); y += 23;
 
     fill(230, 240, 255); stroke(100, 130, 200); strokeWeight(1);
-    rect(lx, y, lw, 40, 3);
-    noStroke(); fill(30, 50, 140); textSize(10); textAlign(CENTER, TOP);
-    text('Key: voltage = Vs across all branches.', lx + lw / 2, y + 4);
-    text('More current flows through less R.', lx + lw / 2, y + 18);
-    text('Req < any single branch R.', lx + lw / 2, y + 32);
+    rect(lx, y, lw, 36, 3);
+    noStroke(); fill(30, 50, 140); textSize(12); textAlign(CENTER, TOP);
+    text('Key: voltage = Vs across all branches.', lx + lw / 2, y + 5);
+    text('More current flows through less R.', lx + lw / 2, y + 20);
+}
+
+// Colored result bar, one row high
+function pResult(t, x, y, w, c) {
+    noStroke(); fill(c); rect(x, y, w, 18, 3);
+    fill(255); textSize(12); textStyle(BOLD); textAlign(LEFT, CENTER);
+    text(t, x + 5, y + 9.5); textStyle(NORMAL);
+}
+function pBold(t, x, y, c) {
+    noStroke(); fill(c[0], c[1], c[2]); textSize(12); textStyle(BOLD); textAlign(LEFT, TOP);
+    text(t, x, y); textStyle(NORMAL);
 }
 
 function pLabel(t, x, y) {
-    noStroke(); fill(0, 100, 0); textSize(10); textStyle(BOLD); textAlign(LEFT, TOP);
+    noStroke(); fill(0, 100, 0); textSize(12); textStyle(BOLD); textAlign(LEFT, TOP);
     text(t, x, y); textStyle(NORMAL);
 }
 function pRow(t, x, y, c) {
-    noStroke(); fill(c[0], c[1], c[2]); textSize(11); textAlign(LEFT, TOP); text(t, x, y);
+    noStroke(); fill(c[0], c[1], c[2]); textSize(12); textAlign(LEFT, TOP); text(t, x, y);
 }
 function pDiv(x, y, w) {
     stroke(175, 180, 215); strokeWeight(1); line(x, y, x + w, y);
@@ -404,7 +398,7 @@ function drawControls() {
     rect(0, circuitH, CW, controlH, 0, 0, 8, 8);
 
     drawBtn(PREV_B, '◀ Prev', stage > 1 ? [70, 90, 175] : [150, 155, 180]);
-    noStroke(); fill(25, 35, 100); textSize(12); textStyle(BOLD); textAlign(CENTER, CENTER);
+    noStroke(); fill(25, 35, 100); textSize(13); textStyle(BOLD); textAlign(CENTER, CENTER);
     text('Stage ' + stage + '/' + NSTAGE, (PREV_B.x + PREV_B.w + NEXT_B.x) / 2, BY + PREV_B.h / 2);
     textStyle(NORMAL);
     drawBtn(NEXT_B, 'Next ▶', stage < NSTAGE ? [70, 90, 175] : [150, 155, 180]);
@@ -419,7 +413,7 @@ function drawControls() {
 
 function drawBtn(b, lbl, col) {
     fill(col[0], col[1], col[2]); noStroke(); rect(b.x, b.y, b.w, b.h, 5);
-    fill(255); textSize(11); textStyle(BOLD); textAlign(CENTER, CENTER);
+    fill(255); textSize(13); textStyle(BOLD); textAlign(CENTER, CENTER);
     text(lbl, b.x + b.w / 2, b.y + b.h / 2); textStyle(NORMAL);
 }
 
@@ -427,8 +421,8 @@ function drawSliderCtrl(label, val, cy, dispVal) {
     const s  = SLIDER_DEFS.find(d => d.cy === cy);
     const t  = (val - s.mn) / (s.mx - s.mn);
     const tx = SL_X + SL_W * t;
-    noStroke(); fill(35, 45, 100); textSize(11); textAlign(RIGHT, CENTER);
-    text(label + '  ' + dispVal, SL_X - 8, cy);
+    noStroke(); fill(35, 45, 100); textSize(13); textAlign(RIGHT, CENTER);
+    text(label + '  ' + dispVal, SL_X - 20, cy);
     fill(178, 183, 210); noStroke(); rect(SL_X, cy - 4, SL_W, 8, 4);
     fill(70, 110, 200); rect(SL_X, cy - 4, SL_W * t, 8, 4);
     fill(255); stroke(75, 110, 200); strokeWeight(2); circle(tx, cy, 18);

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 462 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,43 +7,79 @@
     <title>Signal Parameters</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* The canvas and the sliders share this box, so they stay lined up */
+        main { display: block; position: relative; margin: 0 auto; max-width: 710px; }
         canvas { display: block; }
+        input[type=range] { margin: 0; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Signal Parameters MicroSim
 // Chapter 5: Passive Components
 // Sinusoidal waveform with labeled amplitude, period, frequency, phase
 
-const CANVAS_WIDTH   = 670;
-const DRAW_HEIGHT    = 360;
+const DRAW_HEIGHT    = 352;
 const CONTROL_HEIGHT = 110;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 
+// The canvas follows the frame width between these limits
+const MIN_WIDTH = 600, MAX_WIDTH = 710;
+let canvasWidth = 670;
+
+// Control rows (centre lines) and the space kept for slider labels
+const ROW1 = DRAW_HEIGHT + 24, ROW2 = DRAW_HEIGHT + 54, ROW3 = DRAW_HEIGHT + 84;
+const LABEL_W = 160;
+const INFO_W = 250;   // info box and button to the right of the sliders
+
 let ampSlider, freqSlider, phaseSlider;
 let showRef = false;
-let refBtn  = { x: 0, y: 0, w: 120, h: 24 };
+let refBtn  = { x: 0, y: ROW3 - 12, w: 130, h: 26 };
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
-    textFont('monospace');
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
+    textFont('Menlo, Consolas, monospace');
 
-    let sy = DRAW_HEIGHT + 12;
-    ampSlider = createSlider(1, 100, 50, 1);      // 0.1–10 V * 0.1
-    ampSlider.position(170, sy); ampSlider.size(180); ampSlider.style('cursor','pointer');
-
-    freqSlider = createSlider(0, 100, 30, 1);     // mapped log 1–1000 Hz
-    freqSlider.position(170, sy + 30); freqSlider.size(180); freqSlider.style('cursor','pointer');
-
-    phaseSlider = createSlider(-180, 180, 0, 1);
-    phaseSlider.position(170, sy + 60); phaseSlider.size(180); phaseSlider.style('cursor','pointer');
-
-    refBtn.x = 380; refBtn.y = sy + 28; refBtn.w = 130; refBtn.h = 24;
+    ampSlider   = makeSlider(1, 100, 50, 1);      // 0.1–10 V * 0.1
+    freqSlider  = makeSlider(0, 100, 30, 1);      // mapped log 1–1000 Hz
+    phaseSlider = makeSlider(-180, 180, 0, 1);
+    layoutControls();
 }
 
+function updateCanvasSize() {
+    canvasWidth = constrain(document.querySelector('main').clientWidth, MIN_WIDTH, MAX_WIDTH);
+}
+
+function layoutControls() {
+    let w = canvasWidth - INFO_W - 30 - LABEL_W;
+    placeSlider(ampSlider, LABEL_W, ROW1, w);
+    placeSlider(freqSlider, LABEL_W, ROW2, w);
+    placeSlider(phaseSlider, LABEL_W, ROW3, w);
+    refBtn.x = canvasWidth - 12 - INFO_W;
+}
+
+function makeSlider(lo, hi, val, step) {
+    let s = createSlider(lo, hi, val, step);
+    s.parent(document.querySelector('main'));
+    s.style('cursor', 'pointer');
+    return s;
+}
+
+// Centre the slider track on height cy
+function placeSlider(s, x, cy, w) {
+    s.size(w);
+    s.position(x, cy - s.elt.offsetHeight / 2);
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    layoutControls();
+}
 function draw() {
     let A   = ampSlider.value() * 0.1;                     // 0.1–10 V
     let f   = pow(10, map(freqSlider.value(), 0, 100, 0, 3)); // 1–1000 Hz
@@ -51,20 +88,21 @@ function draw() {
     let omega = TWO_PI * f;
 
     background(240);
+    textAlign(LEFT, BASELINE);
     drawWaveform(A, f, phi, T, omega);
-    drawControls(A, f, phi, T, omega);
+    drawControls(A, f, T, omega);
 }
 
 function drawWaveform(A, f, phi, T, omega) {
-    let px = 10, py = 10, pw = CANVAS_WIDTH - 20, ph = DRAW_HEIGHT - 20;
+    let px = 4, py = 4, pw = canvasWidth - 8, ph = DRAW_HEIGHT - 8;
 
     fill(255); stroke(180); strokeWeight(1);
     rect(px, py, pw, ph, 6);
 
     // Axis setup — show ~2.5 cycles
     let tSpan   = 2.5 / f;
-    let plotX   = px + 55, plotY = py + 20;
-    let plotW   = pw - 70, plotH = ph - 40;
+    let plotX   = px + 58, plotY = py + 28;
+    let plotW   = pw - 98, plotH = ph - 86;
     let midY    = plotY + plotH / 2;
 
     // Grid
@@ -86,23 +124,24 @@ function drawWaveform(A, f, phi, T, omega) {
     line(plotX, plotY, plotX, plotY + plotH); // y-axis
 
     // Voltage labels
-    noStroke(); fill(80); textSize(9); textAlign(RIGHT);
-    text("+"+A.toFixed(1)+"V", plotX - 2, map(1, -1, 1, plotY + plotH, plotY) + 4);
-    text("0",                  plotX - 2, midY + 4);
-    text("-"+A.toFixed(1)+"V", plotX - 2, map(-1, -1, 1, plotY + plotH, plotY) + 4);
-    text(nf(A/2, 1, 1)+"V",    plotX - 2, map(0.5, -1, 1, plotY + plotH, plotY) + 4);
+    noStroke(); fill(80); textSize(11); textAlign(RIGHT);
+    for (let frac of [-1, -0.5, 0, 0.5, 1]) {
+        let v = frac * A;
+        let lbl = frac === 0 ? "0" : (v > 0 ? "+" : "-") + abs(v).toFixed(abs(frac) === 1 ? 1 : 2) + "V";
+        text(lbl, plotX - 5, map(frac, -1, 1, plotY + plotH, plotY) + 4);
+    }
 
     // Time axis labels
     textAlign(CENTER);
     for (let i = 0; i <= 5; i++) {
         let t  = i * 0.5 * T;
         let gx = map(t, 0, tSpan, plotX, plotX + plotW);
-        text(formatTime(t), gx, plotY + plotH + 12);
+        text(i === 0 ? "0" : formatTime(t), gx, plotY + plotH + 16);
     }
 
     // ---- Reference waveform (dotted, grey) ----
     if (showRef) {
-        stroke(180, 180, 180); strokeWeight(1.5); noFill();
+        stroke(160); strokeWeight(1.5); noFill();
         drawingContext.setLineDash([5, 4]);
         beginShape();
         for (let px2 = plotX; px2 <= plotX + plotW; px2 += 2) {
@@ -112,9 +151,10 @@ function drawWaveform(A, f, phi, T, omega) {
             vertex(px2, y);
         }
         endShape();
+        line(plotX, plotY - 14, plotX + 28, plotY - 14);
         drawingContext.setLineDash([]);
-        noStroke(); fill(160); textSize(9); textAlign(LEFT);
-        text("Reference (φ=0°)", plotX + 4, plotY + 14);
+        noStroke(); fill(100); textSize(11); textAlign(LEFT);
+        text("Reference (φ=0°)", plotX + 34, plotY - 10);
     }
 
     // ---- Main waveform ----
@@ -129,66 +169,58 @@ function drawWaveform(A, f, phi, T, omega) {
     endShape();
 
     // ---- Annotation: Amplitude ----
-    // Find first peak
+    // Find first peak that is far enough from the voltage axis for its label
     let peakT  = (PI / 2 - phi) / omega;
-    if (peakT < 0) peakT += T;
-    if (peakT <= tSpan) {
-        let peakX = map(peakT, 0, tSpan, plotX, plotX + plotW);
-        let peakY = map(A, -A, A, plotY + plotH, plotY);
-        // Vertical arrow from midY to peak
-        stroke(220, 80, 80); strokeWeight(1.5); fill(220, 80, 80);
-        drawArrowV(peakX + 18, midY, peakY);
-        noStroke(); textSize(10); textAlign(LEFT);
-        text("A=" + A.toFixed(1) + "V", peakX + 24, (midY + peakY) / 2 + 4);
-    }
-
-    // ---- Annotation: Peak-to-peak ----
-    let pp2X = map(0.4 * T, 0, tSpan, plotX, plotX + plotW);
-    if (phi === 0 || true) {
-        let topY2  = map(A, -A, A, plotY + plotH, plotY);
-        let botY2  = map(-A, -A, A, plotY + plotH, plotY);
-        // bracket on right side
-    }
+    while (peakT < 0.12 * T) peakT += T;
+    let peakX = map(peakT, 0, tSpan, plotX, plotX + plotW);
+    // Vertical arrow from midY to the peak, with its label over the middle of it
+    stroke(220, 80, 80); strokeWeight(1.5); fill(220, 80, 80);
+    drawArrowV(peakX, midY, plotY + 2);
+    drawPatchLabel("A=" + A.toFixed(1) + "V", peakX, (midY + plotY) / 2 + 14, color(200, 50, 50));
 
     // ---- Annotation: Period ----
     // Mark one full cycle starting at first zero crossing going up
     let t0 = (-phi) / omega;
     if (t0 < 0) t0 += T;
     let t1 = t0 + T;
-    if (t1 <= tSpan) {
-        let x0 = map(t0, 0, tSpan, plotX, plotX + plotW);
-        let x1 = map(t1, 0, tSpan, plotX, plotX + plotW);
-        let bracketY = plotY + plotH + 22;
-        stroke(80, 160, 80); strokeWeight(1.5); fill(80, 160, 80);
-        drawArrowH(x0, x1, bracketY);
-        noStroke(); textSize(10); textAlign(CENTER);
-        text("T = " + formatTime(T), (x0 + x1) / 2, bracketY + 14);
-    }
+    let x0 = map(t0, 0, tSpan, plotX, plotX + plotW);
+    let x1 = map(t1, 0, tSpan, plotX, plotX + plotW);
+    let bracketY = plotY + plotH + 38;
+    stroke(60, 140, 60); strokeWeight(1.5); fill(60, 140, 60);
+    drawArrowH(x0, x1, bracketY);
+    drawPatchLabel("T = " + formatTime(T), (x0 + x1) / 2, bracketY, color(40, 120, 40));
 
     // ---- Annotation: Phase ----
     if (abs(phi) > 0.05 && showRef) {
-        // Show phase offset: from ref zero crossing to signal zero crossing
-        let refX  = map(0, 0, tSpan, plotX, plotX + plotW);
-        let sigX  = map((-phi / omega + T) % T, 0, tSpan, plotX, plotX + plotW);
-        if (sigX >= plotX && sigX <= plotX + plotW) {
-            stroke(180, 80, 180); strokeWeight(1.5); fill(180, 80, 180);
-            drawArrowH(refX, sigX, midY + 20);
-            noStroke(); textSize(9); textAlign(CENTER);
-            text("φ=" + phaseSlider.value() + "°", (refX + sigX) / 2, midY + 34);
+        // Show phase offset: from the ref zero crossing at t = T to the matching signal
+        // zero crossing, which comes earlier when φ > 0 (lead) and later when φ < 0 (lag)
+        let refX  = map(T, 0, tSpan, plotX, plotX + plotW);
+        let sigX  = map(T - phi / omega, 0, tSpan, plotX, plotX + plotW);
+        stroke(180, 80, 180); strokeWeight(1.5); fill(180, 80, 180);
+        line(refX, midY, refX, midY + 26);
+        line(sigX, midY, sigX, midY + 26);
+        drawArrowH(refX, sigX, midY + 26);
+        // Label in the clear space below the axis: right of a short arrow, or under a long one
+        // (the curves lean 11 px to the left at that depth)
+        let phLbl = "φ=" + phaseSlider.value() + "°";
+        textSize(11);
+        if (abs(phi) <= HALF_PI) {
+            drawPatchLabel(phLbl, max(refX, sigX) + 9 + textWidth(phLbl) / 2, midY + 26, color(150, 50, 150));
+        } else {
+            drawPatchLabel(phLbl, (refX + sigX - 11) / 2, midY + 42, color(150, 50, 150));
         }
     }
+}
 
-    // ---- Info box ----
-    noStroke(); fill(245, 245, 255);
-    stroke(200); strokeWeight(1);
-    rect(plotX + plotW - 120, plotY + 4, 116, 64, 4);
-    noStroke(); fill(40); textSize(9); textAlign(LEFT);
-    let bx = plotX + plotW - 116, by = plotY + 16;
-    text("f   = " + formatFreq(f), bx, by);
-    text("T   = " + formatTime(T), bx, by + 12);
-    text("ω   = " + (omega).toFixed(1) + " rad/s", bx, by + 24);
-    text("φ   = " + phaseSlider.value() + "°", bx, by + 36);
-    text("Vpp = " + (2*A).toFixed(2) + " V", bx, by + 48);
+// Centred label with a patch of the panel colour behind it, for labels that sit on lines
+function drawPatchLabel(s, x, y, col) {
+    textSize(11);
+    let w = textWidth(s) + 6;
+    noStroke(); fill(255);
+    rect(x - w / 2, y - 8, w, 16);
+    fill(col); textAlign(CENTER, CENTER);
+    text(s, x, y);
+    textAlign(LEFT, BASELINE);
 }
 
 function drawArrowV(x, y1, y2) {
@@ -200,7 +232,7 @@ function drawArrowV(x, y1, y2) {
 }
 
 function drawArrowH(x1, x2, y) {
-    let h = 6;
+    let h = min(6, abs(x2 - x1));
     line(x1, y, x2, y);
     let dir = x2 > x1 ? 1 : -1;
     // Arrow at x2
@@ -209,14 +241,27 @@ function drawArrowH(x1, x2, y) {
     line(x1, y - 5, x1, y + 5);
 }
 
-function drawControls(A, f, phi, T, omega) {
+function drawControls(A, f, T, omega) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth - 1, CONTROL_HEIGHT - 1);
 
-    noStroke(); fill(50); textSize(11); textAlign(RIGHT);
-    text("Amplitude: " + A.toFixed(1) + " V",         165, DRAW_HEIGHT + 24);
-    text("Frequency: " + formatFreq(f),                165, DRAW_HEIGHT + 54);
-    text("Phase: " + phaseSlider.value() + "°",        165, DRAW_HEIGHT + 84);
+    // Slider labels: name and value to the left of each track
+    noStroke(); fill(50); textSize(11); textAlign(RIGHT, CENTER);
+    text("Amplitude: " + A.toFixed(1) + " V",  LABEL_W - 12, ROW1);
+    text("Frequency: " + formatFreq(f),         LABEL_W - 12, ROW2);
+    text("Phase: " + phaseSlider.value() + "°", LABEL_W - 12, ROW3);
+    textAlign(LEFT, BASELINE);
+
+    // ---- Info box ----
+    let ix = refBtn.x, iy = DRAW_HEIGHT + 10;
+    fill(245, 245, 255); stroke(200); strokeWeight(1);
+    rect(ix, iy, INFO_W, 54, 4);
+    noStroke(); fill(40); textSize(11);
+    text("f = " + formatFreq(f), ix + 10, iy + 16);
+    text("T = " + formatTime(T), ix + 10, iy + 31);
+    text("φ = " + phaseSlider.value() + "°", ix + 10, iy + 46);
+    text("ω   = " + omega.toFixed(1) + " rad/s", ix + 112, iy + 16);
+    text("Vpp = " + (2*A).toFixed(2) + " V", ix + 112, iy + 31);
 
     // Ref toggle
     fill(showRef ? color(60,120,200) : color(210));
@@ -224,8 +269,9 @@ function drawControls(A, f, phi, T, omega) {
     strokeWeight(1);
     rect(refBtn.x, refBtn.y, refBtn.w, refBtn.h, 4);
     noStroke(); fill(showRef ? 255 : 40);
-    textSize(10); textAlign(CENTER, CENTER);
+    textSize(11); textAlign(CENTER, CENTER);
     text(showRef ? "Hide Reference" : "Show Reference", refBtn.x + refBtn.w/2, refBtn.y + refBtn.h/2);
+    textAlign(LEFT, BASELINE);
 }
 
 function mousePressed() {
@@ -236,12 +282,12 @@ function mousePressed() {
 }
 
 function formatFreq(f) {
-    if (f >= 1000) return (f/1000).toFixed(2) + " kHz";
+    if (f >= 999.95) return (f/1000).toFixed(2) + " kHz";
     return f.toFixed(1) + " Hz";
 }
 function formatTime(t) {
-    if (t >= 1)    return t.toFixed(3) + " s";
-    if (t >= 1e-3) return (t*1e3).toFixed(2) + " ms";
+    if (t >= 0.9999)    return t.toFixed(3) + " s";
+    if (t >= 0.9999e-3) return (t*1e3).toFixed(2) + " ms";
     return (t*1e6).toFixed(2) + " µs";
 }
 </script>

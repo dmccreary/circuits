@@ -8,12 +8,12 @@ og:image: sims/light-bulb/light-bulb.png
 
 # Light Bulb Circuit MicroSim
 
-<iframe src="main.html" width="100%" height="485px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="524px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/light-bulb/main.html" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/light-bulb/main.html" width="100%" height="524px" scrolling="no"></iframe>
 ```
 
 [Run the Light Bulb MicroSim in fullscreen](main.html){ .md-button .md-button--primary }

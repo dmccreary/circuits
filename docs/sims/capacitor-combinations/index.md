@@ -5,7 +5,7 @@ description: Compare series and parallel capacitor combinations side-by-side wit
 
 # Capacitor Combinations
 
-<iframe src="main.html" width="100%" height="470px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="474px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

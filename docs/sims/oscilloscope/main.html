@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 543 -->
+<!-- design width 640 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -8,6 +10,9 @@
 <style>
   body { margin: 0; padding: 0; background: #14181f; }
   canvas { display: block; }
+  /* Centre the fixed-size canvas and shrink it to a narrow frame. p5 corrects the mouse for CSS scaling. */
+  body > main { max-width: 640px; margin: 0 auto; }
+  canvas { max-width: 100% !important; height: auto !important; }
 </style>
 </head>
 <body>
@@ -19,7 +24,7 @@
 // Use oscilloscope controls to display and measure waveforms.
 // ============================================================
 
-const CW = 640, CH = 548;
+const CW = 640, CH = 543;
 
 // ── Scope geometry ─────────────────────────────────────────
 const DIV   = 44;             // pixels per graticule division
@@ -36,11 +41,26 @@ const RPW = CW - RPX - 4;    // 169
 const RPY = SBY, RPH = SBH;  // 6..374
 
 // Slider x-span inside right panel
-const RSX = RPX + 8, RSW = RPW - 14;  // 475, 155
+const RSX = RPX + 11, RSW = RPW - 22;  // 478, 147 (handles stay inside the panel)
 
 // ── Bottom signal-generator panel ─────────────────────────
 const BPY = SBY + SBH + 5;   // 379
-const BPH = CH - BPY;        // 169
+const BPH = CH - BPY;        // 164
+
+// Row offsets inside the right panel, shared by drawing and hit-testing.
+// Each slider row is a text line with the track centred SL_DY below it.
+const RY = { ch1: 6, vdiv: 30, vert: 64, div1: 98, tbase: 103, tdiv: 119, div2: 153,
+             trig: 158, level: 174, edge: 208, src: 229, div3: 251, meas: 256,
+             vals: 271, div4: 331, btn: 338 };
+const SL_DY = 21;
+// Radio buttons: trigger edge/source rows, and coupling in the CH 1 heading row
+const RAD_X = RPX + 46, RAD_W = 52, COUP_X = RPX + 70, COUP_W = 42, RAD_H = 17, RAD_GAP = 6;
+// Bottom panel rows (offsets from BPY) and sliders with the label left of the track
+const BY = { head: 6, freq: 42, amp: 68, div: 86, ex: 92 };
+const FREQ_X = 142, FREQ_W = CW - FREQ_X - 16;
+const AMP_X  = 142, AMP_W  = 168;
+const DC_X   = 438, DC_W   = CW - DC_X - 16;
+const TYPE_X = 150, TYPE_W = 60, TYPE_H = 20;
 
 // Trigger reference: 2 divisions from left edge
 const TRIG_DIV = 2;
@@ -74,6 +94,7 @@ let sigType = 'sine';  // 'sine' | 'square' | 'triangle'
 let sigFreq = 1000, sigAmp = 1.0, sigDC = 0.0;
 let vDivIdx = 6, tDivIdx = 8;
 let trigTime = 0;
+let triggered = true;   // false → the trace free-runs, like a real scope in AUTO mode
 
 // Drag tracking
 let dragId = null; // string identifying active slider
@@ -106,23 +127,25 @@ function dispSignal(t) {
   return coupling === 'AC' ? v - sigDC : v;
 }
 
+// Time of the first trigger crossing, or null when the level is never crossed.
+// The signal repeats, so two periods are always enough to search.
 function findTrigger() {
-  const maxT = Math.max(4 / sigFreq, tDiv() * NDIVX * 1.5);
+  if (trigSource === 'EXT') return null;   // nothing is connected to the EXT input
   const dt   = 1 / (sigFreq * 500);
   const tl   = trigLevel();
-  let prev   = rawSignal(0);
-  for (let t = dt; t <= maxT; t += dt) {
-    const v = rawSignal(t);
-    if (trigEdge === 'rising'  && prev <= tl && v > tl) return t;
-    if (trigEdge === 'falling' && prev >= tl && v < tl) return t;
+  let prev   = dispSignal(0);
+  for (let i = 1; i <= 1000; i++) {
+    const v = dispSignal(i * dt);
+    if (trigEdge === 'rising'  && prev <= tl && v > tl) return i * dt;
+    if (trigEdge === 'falling' && prev >= tl && v < tl) return i * dt;
     prev = v;
   }
-  return 0; // un-triggered
+  return null; // un-triggered
 }
 
 // Pixel → canvas y (signal v, using current scale)
 function vToY(v) {
-  return SIY + SIH / 2 - (v - vertOffset()) / vDiv() * DIV;
+  return SIY + SIH / 2 - (v + vertOffset()) / vDiv() * DIV;   // positive position moves the trace up
 }
 
 // ══════════════════════════════════════════════════════════
@@ -144,16 +167,21 @@ function draw() {
   vDivIdx  = Math.round(slVdiv * (V_STEPS.length - 1));
   tDivIdx  = Math.round(slTdiv * (T_STEPS.length - 1));
 
-  if (isRunning) trigTime = findTrigger();
+  if (isRunning) {
+    const tt  = findTrigger();
+    triggered = (tt !== null);
+    // Without a trigger the trace drifts by 0.4 period per second
+    trigTime  = triggered ? tt : (trigTime + 0.4 * deltaTime / 1000 / sigFreq) % (1 / sigFreq);
+  }
 
   background(18, 22, 30);
 
   drawScopeBezel();
   drawGraticule();
-  drawTriggerMarker();
-  drawGroundMarker();
   drawWaveform();
   drawScopeOverlay();   // border glow on top of waveform
+  drawTriggerMarker();
+  drawGroundMarker();
 
   drawRightPanel();
   drawBottomPanel();
@@ -249,14 +277,12 @@ function drawTriggerMarker() {
 
   const rx  = SIX + SIW;
   fill(255, 210, 0); noStroke();
-  triangle(rx + 2, ty, rx + 10, ty - 6, rx + 10, ty + 6);
+  triangle(rx + 1, ty, rx + 7, ty - 5, rx + 7, ty + 5);
   // Small horizontal tick on scope right edge
   stroke(255, 210, 0); strokeWeight(1.5);
   line(rx - 6, ty, rx, ty);
-  // Label
-  fill(255, 210, 0); noStroke();
-  textAlign(LEFT, CENTER); textSize(8); textFont('monospace');
-  text("T", rx + 12, ty);
+  // Label inside the screen: the bezel has no room for it
+  screenLabel("T", rx - 9, constrain(ty - 10, SIY + 26, SIY + SIH - 9), RIGHT, color(255, 210, 0));
 }
 
 function drawGroundMarker() {
@@ -264,25 +290,29 @@ function drawGroundMarker() {
   const gy = vToY(0);
   if (gy < SIY || gy > SIY + SIH) return;
   fill(80, 210, 255); noStroke();
-  triangle(SIX - 2, gy, SIX - 10, gy - 5, SIX - 10, gy + 5);
+  triangle(SIX - 1, gy, SIX - 7, gy - 5, SIX - 7, gy + 5);
   stroke(80, 210, 255); strokeWeight(1.2);
   line(SIX, gy, SIX + 6, gy);
-  fill(80, 210, 255); noStroke();
-  textAlign(RIGHT, CENTER); textSize(8);
-  text("G", SIX - 12, gy);
+  screenLabel("G", SIX + 9, constrain(gy - 10, SIY + 26, SIY + SIH - 9), LEFT, color(80, 210, 255));
+}
+
+// Text on the scope screen with a dark patch, so the trace cannot run through it
+function screenLabel(txt, x, y, hAlign, col) {
+  textSize(11);
+  const w = textWidth(txt) + 4;
+  noStroke(); fill(6, 18, 10, 220);
+  rect(hAlign === LEFT ? x - 2 : x - w + 2, y - 7, w, 14);
+  fill(col); textAlign(hAlign, CENTER); text(txt, x, y);
 }
 
 function drawScopeOverlay() {
   // Thin bright border over the waveform
   noFill(); stroke(80, 170, 90); strokeWeight(1);
   rect(SIX, SIY, SIW, SIH);
-  // Screen label (top-left of bezel)
-  fill(100, 200, 120); noStroke(); textAlign(LEFT, TOP); textSize(9);
-  text("CH1", SBX + 4, SBY + 3);
-  // Status
-  textAlign(RIGHT, TOP);
-  fill(isRunning ? color(80, 220, 100) : color(220, 160, 40));
-  text(isRunning ? "RUN" : "STOP", SBX + SBW - 4, SBY + 3);
+  // Screen labels, inside the top corners of the graticule
+  screenLabel("CH1", SIX + 6, SIY + 12, LEFT, color(100, 200, 120));
+  screenLabel(!isRunning ? "STOP" : triggered ? "RUN" : "AUTO (no trigger)", SIX + SIW - 6, SIY + 12, RIGHT,
+    isRunning && triggered ? color(80, 220, 100) : color(220, 160, 40));
 }
 
 // ══════════════════════════════════════════════════════════
@@ -293,134 +323,108 @@ function drawRightPanel() {
   fill(28, 33, 44); stroke(55, 65, 80); strokeWeight(1);
   rect(RPX, RPY, RPW, RPH, 4);
 
-  const px = RPX + 6;   // text/content x inside panel
-  let y = RPY + 8;
+  const px = RPX + 8;   // text/content x inside panel
+  const y  = RPY;
 
-  // ── CH1 ─────────────────────────────────────────────────
-  panelLabel("CH 1", px, y, [80, 220, 100]); y += 14;
+  // ── CH1 (coupling belongs to the channel, so it shares the heading row) ──
+  panelLabel("CH 1", px, y + RY.ch1 + 3, [80, 220, 100]);
+  drawRadioGroup(COUP_X, y + RY.ch1, COUP_W, ["DC", "AC"], coupling === 'DC' ? 0 : 1);
 
-  panelSublabel("Volts/div  " + fmtVdiv(vDiv()), px, y); y += 12;
-  drawHSlider(RSX, y, RSW, slVdiv, [80, 180, 100]); y += 22;
-
-  panelSublabel("Vert pos  " + fmtV(vertOffset()) + "  offset", px, y); y += 12;
-  drawHSlider(RSX, y, RSW, slVert, [80, 180, 100]); y += 22;
-
-  panelDivider(y); y += 10;
+  panelSublabel("Volts/div " + fmtVdiv(vDiv()), px, y + RY.vdiv);
+  drawHSlider(RSX, y + RY.vdiv + SL_DY, RSW, slVdiv, [80, 180, 100]);
+  panelSublabel("Vert pos " + fmtV(vertOffset()), px, y + RY.vert);
+  drawHSlider(RSX, y + RY.vert + SL_DY, RSW, slVert, [80, 180, 100]);
+  panelDivider(y + RY.div1);
 
   // ── TIMEBASE ────────────────────────────────────────────
-  panelLabel("TIMEBASE", px, y, [120, 190, 255]); y += 14;
-
-  panelSublabel("Time/div  " + fmtTdiv(tDiv()), px, y); y += 12;
-  drawHSlider(RSX, y, RSW, slTdiv, [100, 160, 230]); y += 22;
-
-  panelDivider(y); y += 10;
+  panelLabel("TIMEBASE", px, y + RY.tbase, [120, 190, 255]);
+  panelSublabel("Time/div " + fmtTdiv(tDiv()), px, y + RY.tdiv);
+  drawHSlider(RSX, y + RY.tdiv + SL_DY, RSW, slTdiv, [100, 160, 230]);
+  panelDivider(y + RY.div2);
 
   // ── TRIGGER ─────────────────────────────────────────────
-  panelLabel("TRIGGER", px, y, [255, 215, 60]); y += 14;
-
-  panelSublabel("Level  " + fmtV(trigLevel()), px, y); y += 12;
-  drawHSlider(RSX, y, RSW, slTrig, [220, 185, 50]); y += 22;
-
-  // Edge radio buttons  (this y should equal RPY+212)
-  panelSublabel("Edge:", px, y);
-  drawRadioGroup(RPX + 42, y, ["↑ Rise", "↓ Fall"],
-    trigEdge === 'rising' ? 0 : 1, 'edge'); y += 16;
-
-  // Source radio buttons  (RPY+228)
-  panelSublabel("Src:", px, y);
-  drawRadioGroup(RPX + 30, y, ["CH1", "EXT"],
-    trigSource === 'CH1' ? 0 : 1, 'src'); y += 16;
-
-  panelDivider(y); y += 8;
-
-  // ── COUPLING ────────────────────────────────────────────
-  panelSublabel("Coupling:", px, y);
-  drawRadioGroup(RPX + 60, y, ["DC", "AC"],
-    coupling === 'DC' ? 0 : 1, 'coup'); y += 18;
-
-  panelDivider(y); y += 8;
+  panelLabel("TRIGGER", px, y + RY.trig, [255, 215, 60]);
+  panelSublabel("Level " + fmtV(trigLevel()), px, y + RY.level);
+  drawHSlider(RSX, y + RY.level + SL_DY, RSW, slTrig, [220, 185, 50]);
+  panelSublabel("Edge", px, y + RY.edge + 3);
+  drawRadioGroup(RAD_X, y + RY.edge, RAD_W, ["↑ Rise", "↓ Fall"], trigEdge === 'rising' ? 0 : 1);
+  panelSublabel("Src", px, y + RY.src + 3);
+  drawRadioGroup(RAD_X, y + RY.src, RAD_W, ["CH1", "EXT"], trigSource === 'CH1' ? 0 : 1);
+  panelDivider(y + RY.div3);
 
   // ── MEASUREMENTS ────────────────────────────────────────
-  panelLabel("MEASURE", px, y, [180, 200, 230]); y += 14;
-
+  panelLabel("MEASURE", px, y + RY.meas, [180, 200, 230]);
   const m = computeMeasurements();
-  fill(150, 240, 170); noStroke(); textAlign(LEFT, TOP); textSize(9);
-  text("Freq  " + fmtHz(m.freq),  px, y); y += 13;
-  text("Vpp   " + fmtV(m.vpp),   px, y); y += 13;
-  text("Vavg  " + fmtV(m.vavg),  px, y); y += 13;
-  text("Vrms  " + fmtV(m.vrms),  px, y); y += 13;
-
-  panelDivider(y); y += 8;
+  fill(150, 240, 170); noStroke(); textAlign(LEFT, TOP); textSize(11);
+  text("Freq  " + fmtHz(m.freq), px, y + RY.vals);
+  text("Vpp   " + fmtV(m.vpp),   px, y + RY.vals + 14.5);
+  text("Vavg  " + fmtV(m.vavg),  px, y + RY.vals + 29);
+  text("Vrms  " + fmtV(m.vrms),  px, y + RY.vals + 43.5);
+  panelDivider(y + RY.div4);
 
   // ── RUN / STOP ──────────────────────────────────────────
-  drawPanelBtn(RPX + 8,  y, 68, 22, "AUTO",
+  drawPanelBtn(RPX + 8,  y + RY.btn, 72, 24, "AUTO",
     false, [60, 130, 60], 'auto');
-  drawPanelBtn(RPX + 84, y, 68, 22, isRunning ? "STOP ■" : "RUN ▶",
+  drawPanelBtn(RPX + 89, y + RY.btn, 72, 24, isRunning ? "STOP ■" : "RUN ▶",
     false, isRunning ? [160, 80, 40] : [40, 130, 60], 'runstop');
 }
 
 // ══════════════════════════════════════════════════════════
 // BOTTOM PANEL
 // ══════════════════════════════════════════════════════════
+// Right-aligned label just left of a slider track
+function genLabel(txt, trackX, y) {
+  fill(180, 200, 230); noStroke(); textAlign(RIGHT, CENTER); textSize(11);
+  text(txt, trackX - 14, y);
+}
+
 function drawBottomPanel() {
   fill(22, 28, 38); stroke(55, 65, 80); strokeWeight(1);
   rect(0, BPY, CW, BPH, 0, 0, 4, 4);
 
-  const y0 = BPY + 6;
-
   // ── Signal Generator label ──────────────────────────────
-  fill(180, 200, 230); noStroke(); textAlign(LEFT, TOP); textSize(10);
-  text("SIGNAL GENERATOR", 10, y0);
+  fill(180, 200, 230); noStroke(); textAlign(LEFT, CENTER); textSize(12);
+  text("SIGNAL GENERATOR", 12, BPY + BY.head + TYPE_H / 2);
 
   // Waveform type buttons
   const types = ["SINE", "SQUARE", "TRI"];
   const typeVals = ['sine', 'square', 'triangle'];
   for (let i = 0; i < types.length; i++) {
-    const bx = 148 + i * 54;
+    const bx = TYPE_X + i * (TYPE_W + 8);
     const active = (sigType === typeVals[i]);
     fill(active ? color(70, 120, 200) : color(38, 45, 60));
     stroke(active ? color(100, 160, 240) : color(65, 75, 95));
     strokeWeight(1);
-    rect(bx, y0 - 1, 50, 18, 3);
-    fill(active ? 255 : 160); noStroke();
-    textAlign(CENTER, CENTER); textSize(9);
-    text(types[i], bx + 25, y0 + 8);
+    rect(bx, BPY + BY.head, TYPE_W, TYPE_H, 3);
+    fill(active ? 255 : 180); noStroke();
+    textAlign(CENTER, CENTER); textSize(11);
+    text(types[i], bx + TYPE_W / 2, BPY + BY.head + TYPE_H / 2);
   }
 
-  // ── Frequency slider ────────────────────────────────────
-  const fy = y0 + 26;
-  const fVal = Math.pow(10, 1 + slFreq * 4);
-  fill(180, 200, 230); noStroke(); textAlign(LEFT, TOP); textSize(9);
-  text("Freq  " + fmtHz(fVal), 10, fy - 1);
-  drawHSlider(110, fy + 10, CW - 120, slFreq, [120, 165, 240]); // id 'freq'
-
-  // ── Amplitude and DC offset sliders ─────────────────────
-  const ay = fy + 38;
-  const aVal = Math.pow(10, -1 + slAmp * 2);
-  const dVal = (slDC - 0.5) * 10;
-  fill(180, 200, 230); noStroke(); textAlign(LEFT, TOP); textSize(9);
-  text("Amp  " + fmtV(aVal), 10, ay - 1);
-  drawHSlider(80, ay + 10, 240, slAmp, [210, 160, 70]);   // id 'amp'
-
-  fill(180, 200, 230); noStroke(); textAlign(LEFT, TOP); textSize(9);
-  text("DC  " + fmtV(dVal), 345, ay - 1);
-  drawHSlider(400, ay + 10, 220, slDC, [200, 100, 180]);  // id 'dc'
+  // ── Frequency, amplitude and DC offset sliders ──────────
+  genLabel("Freq " + fmtHz(sigFreq), FREQ_X, BPY + BY.freq);
+  drawHSlider(FREQ_X, BPY + BY.freq, FREQ_W, slFreq, [120, 165, 240]); // id 'freq'
+  genLabel("Amp " + fmtV(sigAmp), AMP_X, BPY + BY.amp);
+  drawHSlider(AMP_X, BPY + BY.amp, AMP_W, slAmp, [210, 160, 70]);      // id 'amp'
+  genLabel("DC " + fmtV(sigDC), DC_X, BPY + BY.amp);
+  drawHSlider(DC_X, BPY + BY.amp, DC_W, slDC, [200, 100, 180]);        // id 'dc'
 
   // ── Goals / exercises ───────────────────────────────────
-  panelDivider(ay + 42);
-  const gy = ay + 50;
-  fill(160, 175, 200); noStroke(); textAlign(LEFT, TOP); textSize(9);
-  text("EXERCISES:", 10, gy);
+  stroke(50, 60, 78); strokeWeight(1);
+  line(8, BPY + BY.div, CW - 8, BPY + BY.div);
+  const gy = BPY + BY.ex;
+  fill(180, 195, 215); noStroke(); textAlign(LEFT, TOP); textSize(12);
+  text("EXERCISES:", 12, gy);
 
   const cycles  = tDiv() * NDIVX * sigFreq;
   const vppDivs = (2 * sigAmp) / vDiv();
   const m       = computeMeasurements();
 
-  drawGoal(40,  gy + 14, abs(cycles - 2) < 0.22,
+  drawGoal(20,  gy + 17, abs(cycles - 2) < 0.22,
     "Display exactly 2 cycles  (Time/div = " + fmtTdiv(2 / (NDIVX * sigFreq)) + ")  ← now showing " + cycles.toFixed(1) + " cycles");
-  drawGoal(40,  gy + 28, vppDivs >= 5.9,
+  drawGoal(20,  gy + 33, vppDivs >= 5.9,
     "Signal spans ≥6 divisions  (Volts/div = " + fmtVdiv(2 * sigAmp / 6) + ")  ← now " + vppDivs.toFixed(1) + " div");
-  drawGoal(40,  gy + 42, trigTime > 0,
+  drawGoal(20,  gy + 49, triggered,
     "Trigger is stable  ← level=" + fmtV(trigLevel()) + "  Vpp=" + fmtV(m.vpp) + "  (keep level inside signal range)");
 }
 
@@ -428,12 +432,12 @@ function drawBottomPanel() {
 // MEASUREMENTS
 // ══════════════════════════════════════════════════════════
 function computeMeasurements() {
-  const td = tDiv();
+  // Sample exactly one period, so Vavg and Vrms do not depend on how many
+  // cycles happen to fit on the screen
   let vmin = Infinity, vmax = -Infinity, vsum = 0, v2sum = 0;
-  const N = SIW;
-  for (let px = 0; px < N; px++) {
-    const t = trigTime + (px - TRIG_DIV * DIV) / DIV * td;
-    const v = dispSignal(t);
+  const N = 400;
+  for (let i = 0; i < N; i++) {
+    const v = dispSignal(i / N / sigFreq);
     if (v < vmin) vmin = v;
     if (v > vmax) vmax = v;
     vsum  += v;
@@ -464,18 +468,17 @@ function drawHSlider(x, y, w, frac, col) {
   fill(...col); noStroke(); circle(hx, y, 5);
 }
 
-function drawRadioGroup(x, y, labels, selectedIdx, groupId) {
-  const spacing = 52;
+function drawRadioGroup(x, y, w, labels, selectedIdx) {
   for (let i = 0; i < labels.length; i++) {
-    const rx = x + i * spacing;
+    const rx = x + i * (w + RAD_GAP);
     const sel = (i === selectedIdx);
     fill(sel ? color(70, 130, 210) : color(38, 44, 58));
     stroke(sel ? color(100, 160, 240) : color(65, 75, 95));
     strokeWeight(1);
-    rect(rx, y, 46, 15, 3);
-    fill(sel ? 255 : 150); noStroke();
-    textAlign(CENTER, CENTER); textSize(8);
-    text(labels[i], rx + 23, y + 7.5);
+    rect(rx, y, w, RAD_H, 3);
+    fill(sel ? 255 : 180); noStroke();
+    textAlign(CENTER, CENTER); textSize(11);
+    text(labels[i], rx + w / 2, y + RAD_H / 2);
   }
 }
 
@@ -484,17 +487,17 @@ function drawPanelBtn(x, y, w, h, label, active, col, id) {
   stroke(...col, 200); strokeWeight(1);
   rect(x, y, w, h, 4);
   fill(active ? 255 : 200); noStroke();
-  textAlign(CENTER, CENTER); textSize(9);
+  textAlign(CENTER, CENTER); textSize(12);
   text(label, x + w / 2, y + h / 2);
 }
 
 function panelLabel(txt, x, y, col) {
-  fill(...col); noStroke(); textAlign(LEFT, TOP); textSize(9);
+  fill(...col); noStroke(); textAlign(LEFT, TOP); textSize(12);
   text(txt, x, y);
 }
 
 function panelSublabel(txt, x, y) {
-  fill(145, 165, 190); noStroke(); textAlign(LEFT, TOP); textSize(8);
+  fill(145, 165, 190); noStroke(); textAlign(LEFT, TOP); textSize(11);
   text(txt, x, y);
 }
 
@@ -504,8 +507,8 @@ function panelDivider(y) {
 }
 
 function drawGoal(x, y, achieved, txt) {
-  fill(achieved ? color(80, 210, 100) : color(130, 140, 160));
-  noStroke(); textAlign(LEFT, TOP); textSize(8);
+  fill(achieved ? color(80, 210, 100) : color(160, 170, 190));
+  noStroke(); textAlign(LEFT, TOP); textSize(11);
   text((achieved ? "✓ " : "○ ") + txt, x, y);
 }
 
@@ -513,7 +516,7 @@ function drawGoal(x, y, achieved, txt) {
 // FORMAT HELPERS
 // ══════════════════════════════════════════════════════════
 function fmtVdiv(v) {
-  if (v >= 1)   return v.toFixed(0) + " V/div";
+  if (v >= 1)   return +v.toPrecision(3) + " V/div";
   if (v >= 0.1) return (v * 1000).toFixed(0) + " mV/div";
   return (v * 1000).toFixed(0) + " mV/div";
 }
@@ -527,6 +530,7 @@ function fmtV(v) {
   const a = Math.abs(v);
   const s = v < 0 ? "−" : "";
   if (a >= 1)    return s + a.toFixed(3) + " V";
+  if (a < 1e-6)  return "0 V";   // no "−0.00 mV" from rounding noise
   if (a >= 0.01) return s + (a * 1000).toFixed(1) + " mV";
   return s + (a * 1000).toFixed(2) + " mV";
 }
@@ -543,15 +547,15 @@ function fmtHz(f) {
 // We find which slider is hit by checking y proximity.
 
 const RP_SL = [
-  { id:'vdiv',  x:RSX, w:RSW, y: RPY+40  },
-  { id:'vert',  x:RSX, w:RSW, y: RPY+74  },
-  { id:'tdiv',  x:RSX, w:RSW, y: RPY+132 },
-  { id:'trig',  x:RSX, w:RSW, y: RPY+190 },
+  { id:'vdiv',  x:RSX, w:RSW, y: RPY + RY.vdiv + SL_DY},
+  { id:'vert',  x:RSX, w:RSW, y: RPY + RY.vert + SL_DY},
+  { id:'tdiv',  x:RSX, w:RSW, y: RPY + RY.tdiv + SL_DY},
+  { id:'trig',  x:RSX, w:RSW, y: RPY + RY.level + SL_DY},
 ];
 const BP_SL = [
-  { id:'freq', x:110, w:CW-120, y: BPY+46  },
-  { id:'amp',  x:80,  w:240,    y: BPY+84  },
-  { id:'dc',   x:400, w:220,    y: BPY+84  },
+  { id:'freq', x:FREQ_X, w:FREQ_W, y: BPY + BY.freq },
+  { id:'amp',  x:AMP_X,  w:AMP_W,  y: BPY + BY.amp  },
+  { id:'dc',   x:DC_X,   w:DC_W,   y: BPY + BY.amp  },
 ];
 
 function sliderFrac(id) {
@@ -584,31 +588,27 @@ function setSliderFrac(id, f) {
 // ══════════════════════════════════════════════════════════
 function mousePressed() {
   // ── Waveform type buttons (bottom panel) ────────────────
-  const ty0 = BPY + 5;
   const typeVals = ['sine', 'square', 'triangle'];
   for (let i = 0; i < 3; i++) {
-    const bx = 148 + i * 54;
-    if (inRect(bx, ty0 - 1, 50, 18)) { sigType = typeVals[i]; return; }
+    if (inRect(TYPE_X + i * (TYPE_W + 8), BPY + BY.head, TYPE_W, TYPE_H)) { sigType = typeVals[i]; return; }
   }
 
-  // ── Edge radios (y=212 relative to RPY=6 → abs=218) ────
-  if (inRect(RPX + 42, RPY + 210, 46, 15)) { trigEdge = 'rising';  return; }
-  if (inRect(RPX + 94, RPY + 210, 46, 15)) { trigEdge = 'falling'; return; }
+  // ── Edge, source and coupling radios ─────────────────────
+  const R2 = RAD_X + RAD_W + RAD_GAP;
+  if (inRect(RAD_X, RPY + RY.edge, RAD_W, RAD_H)) { trigEdge = 'rising';  return; }
+  if (inRect(R2,    RPY + RY.edge, RAD_W, RAD_H)) { trigEdge = 'falling'; return; }
+  if (inRect(RAD_X, RPY + RY.src,  RAD_W, RAD_H)) { trigSource = 'CH1'; return; }
+  if (inRect(R2,    RPY + RY.src,  RAD_W, RAD_H)) { trigSource = 'EXT'; return; }
+  if (inRect(COUP_X, RPY + RY.ch1, COUP_W, RAD_H)) { coupling = 'DC'; return; }
+  if (inRect(COUP_X + COUP_W + RAD_GAP, RPY + RY.ch1, COUP_W, RAD_H)) { coupling = 'AC'; return; }
 
-  // ── Source radios (abs=234) ──────────────────────────────
-  if (inRect(RPX + 30, RPY + 226, 46, 15)) { trigSource = 'CH1'; return; }
-  if (inRect(RPX + 82, RPY + 226, 46, 15)) { trigSource = 'EXT'; return; }
-
-  // ── Coupling radios (abs=258) ────────────────────────────
-  if (inRect(RPX + 60, RPY + 250, 46, 15)) { coupling = 'DC'; return; }
-  if (inRect(RPX +112, RPY + 250, 46, 15)) { coupling = 'AC'; return; }
-
-  // ── AUTO button (abs=358) ────────────────────────────────
-  if (inRect(RPX + 8, RPY + 352, 68, 22)) {
-    slTrig = 0.5; isRunning = true; return;
+  // ── AUTO button: trigger on CH1 at the middle of the displayed signal ──
+  if (inRect(RPX + 8, RPY + RY.btn, 72, 24)) {
+    slTrig = coupling === 'AC' ? 0.5 : slDC;   // level and DC sliders share the ±5 V range
+    trigSource = 'CH1'; isRunning = true; return;
   }
   // ── RUN/STOP button ──────────────────────────────────────
-  if (inRect(RPX + 84, RPY + 352, 68, 22)) {
+  if (inRect(RPX + 89, RPY + RY.btn, 72, 24)) {
     isRunning = !isRunning; return;
   }
 

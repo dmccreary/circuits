@@ -1,4 +1,5 @@
 // Kirchhoff's Laws / Mesh Analysis / Node Analysis MicroSim
+// CANVAS_HEIGHT: 542
 //
 // Circuit topology (same for all three modes):
 //
@@ -9,9 +10,9 @@
 //   └────────────┴───────────┘
 //                GND
 //
-// Mesh analysis: both mesh currents defined clockwise.
-//   I₁ in left loop  → down through R₂
-//   I₂ in right loop → down through R₂
+// Mesh analysis: each source drives its own mesh current up and out of its + terminal.
+//   I₁ in left loop,  clockwise        → down through R₂
+//   I₂ in right loop, counterclockwise → down through R₂ (so the R₂ terms add)
 // Matrix equation:  [R₁+R₂,  R₂ ] [I₁]   [V₁]
 //                   [R₂,  R₂+R₃ ] [I₂] = [V₂]
 // Branch currents:
@@ -74,9 +75,9 @@ function computeLayout() {
         { x: tw + 2,  y: 5, w: tw - 4, h: TAB_H - 5, label: 'Mesh Analysis' },
         { x: 2*tw+2,  y: 5, w: tw - 4, h: TAB_H - 5, label: 'Node Analysis' },
     ];
-    leftX  = floor(containerWidth * 0.07);
-    midX   = floor(containerWidth * 0.30);
-    rightX = floor(containerWidth * 0.53);
+    leftX  = floor(containerWidth * 0.095);
+    midX   = floor(containerWidth * 0.28);
+    rightX = floor(containerWidth * 0.46);
     topY   = TAB_H + 58;
     botY   = drawHeight - 44;
     eqLeft = floor(containerWidth * 0.57);
@@ -154,10 +155,10 @@ function drawBaseCircuit(shadeMesh1, shadeMesh2, highlightNode) {
     line(leftX, topY, midX, topY);       // top-left rail
     line(midX,  topY, rightX, topY);     // top-right rail
     line(leftX, botY, rightX, botY);     // bottom rail
-    line(leftX, topY, leftX, midY - 16); // left side upper
-    line(leftX, midY + 16, leftX, botY); // left side lower
-    line(rightX, topY, rightX, midY - 16);
-    line(rightX, midY + 16, rightX, botY);
+    line(leftX, topY, leftX, midY - 10); // left side upper
+    line(leftX, midY + 10, leftX, botY); // left side lower
+    line(rightX, topY, rightX, midY - 10);
+    line(rightX, midY + 10, rightX, botY);
     // stubs for R2
     line(midX, topY, midX, topY + 4);
     line(midX, botY - 4, midX, botY);
@@ -168,8 +169,8 @@ function drawBaseCircuit(shadeMesh1, shadeMesh2, highlightNode) {
     drawResV(midX, topY + 4, R2h - 8, 'R₂', R2);
 
     // Batteries
-    drawBat(leftX,  midY, V1, 'V₁');
-    drawBat(rightX, midY, V2, 'V₂');
+    drawBat(leftX,  midY, V1, 'V₁', -1);   // label outside, on the left
+    drawBat(rightX, midY, V2, 'V₂', 1);    // label outside, on the right
 
     // Ground symbols
     drawGnd(leftX,  botY);
@@ -182,15 +183,15 @@ function drawBaseCircuit(shadeMesh1, shadeMesh2, highlightNode) {
     }
     fill(20); stroke(0); strokeWeight(1);
     ellipse(midX, topY, 8, 8);
-    fill(0); noStroke(); textSize(11); textAlign(CENTER, BOTTOM);
-    text('A', midX, topY - 6);
+    fill(0); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
+    text('A', midX, topY - 9);
 }
 
 // ── MODE 0: KVL / KCL ────────────────────────────────────────────────────────
 function drawKVLMode() {
     drawBaseCircuit(false, false, false);
 
-    const off = 14;   // arrow offset from rail
+    const off = 18;   // arrow offset from rail
     // Current arrows (above rail or beside wire)
     drawBranchArrow(leftX + 10, topY, midX - 10, topY, -off, cR1, 'I_R1', [30, 80, 220]);
     drawBranchArrow(midX  + 10, topY, rightX - 10, topY, -off, -cR3, 'I_R3', [200, 70, 20]);
@@ -207,45 +208,57 @@ function drawKVLMode() {
     text("Kirchhoff's Voltage Law (KVL)", ex + 8, ey); ey += lh + 2;
 
     // Loop 1
-    fill(30, 80, 220); textSize(10);
+    fill(30, 80, 220); textSize(11);
     text('Loop 1 (clockwise):', ex + 8, ey); ey += lh;
-    fill(50); textSize(10);
+    fill(50); textSize(11);
     text('  V₁ − R₁·I₁ − R₂·(I₁+I₂) = 0', ex + 8, ey); ey += lh;
     const sum1 = V1 - R1*mI1 - R2*(mI1+mI2);
-    text(`  ${V1} − ${R1}·${mI1.toFixed(2)} − ${R2}·${cR2.toFixed(2)}`, ex+8, ey); ey += lh;
+    text(`  ${V1} − ${R1}·${par(mI1)} − ${R2}·${par(cR2)}`, ex+8, ey); ey += lh;
     fill(abs(sum1) < 0.01 ? color(0,130,0) : color(180,0,0));
-    text(`  = ${sum1.toFixed(4)}   ✓`, ex + 8, ey); ey += lh + 5;
+    text(checkZero(sum1), ex + 8, ey); ey += lh + 5;
 
     // Loop 2
-    fill(200, 70, 20); textSize(10);
-    text('Loop 2 (clockwise):', ex + 8, ey); ey += lh;
-    fill(50); textSize(10);
+    fill(200, 70, 20); textSize(11);
+    text('Loop 2 (counterclockwise):', ex + 8, ey); ey += lh;
+    fill(50); textSize(11);
     text('  V₂ − R₃·I₂ − R₂·(I₁+I₂) = 0', ex + 8, ey); ey += lh;
     const sum2 = V2 - R3*mI2 - R2*(mI1+mI2);
-    text(`  ${V2} − ${R3}·${mI2.toFixed(2)} − ${R2}·${cR2.toFixed(2)}`, ex+8, ey); ey += lh;
+    text(`  ${V2} − ${R3}·${par(mI2)} − ${R2}·${par(cR2)}`, ex+8, ey); ey += lh;
     fill(abs(sum2) < 0.01 ? color(0,130,0) : color(180,0,0));
-    text(`  = ${sum2.toFixed(4)}   ✓`, ex + 8, ey); ey += lh + 6;
+    text(checkZero(sum2), ex + 8, ey); ey += lh + 6;
 
     // KCL
     fill(20, 150, 70); textSize(12);
     text("Kirchhoff's Current Law (KCL)", ex + 8, ey); ey += lh;
-    fill(20, 150, 70); textSize(10);
+    fill(20, 150, 70); textSize(11);
     text('At node A (currents leaving = 0):', ex + 8, ey); ey += lh;
-    fill(50); textSize(10);
-    text('  −I_R1 + I_R2 + (−I_R3) = 0', ex + 8, ey); ey += lh;
-    const kclVal = -cR1 + cR2 + cR3;
-    text(`  −${cR1.toFixed(3)} + ${cR2.toFixed(3)} + (${cR3.toFixed(3)})`, ex+8, ey); ey += lh;
+    fill(50); textSize(11);
+    text('  −I_R1 + I_R2 − I_R3 = 0', ex + 8, ey); ey += lh;
+    const kclVal = -cR1 + cR2 - cR3;   // I_R1 and I_R3 point into A, I_R2 points out
+    text(`  −${par(cR1, 3)} + ${par(cR2, 3)} − ${par(cR3, 3)}`, ex+8, ey); ey += lh;
     fill(abs(kclVal) < 0.01 ? color(0,130,0) : color(180,0,0));
-    text(`  = ${kclVal.toFixed(4)}   ✓`, ex + 8, ey); ey += lh + 6;
+    text(checkZero(kclVal), ex + 8, ey); ey += lh + 6;
 
     // Summary box
     fill(240); stroke(180); strokeWeight(1);
     rect(ex + 6, ey, ew - 12, 52, 4);
-    fill(0); noStroke(); textSize(10);
+    fill(0); noStroke(); textSize(11);
     ey += 8;
     text(`I_R1 (→ thru R₁): ${cR1.toFixed(3)} A`, ex + 12, ey); ey += 15;
     text(`I_R2 (↓ thru R₂): ${cR2.toFixed(3)} A`, ex + 12, ey); ey += 15;
-    text(`I_R3 (← thru R₃): ${(-cR3).toFixed(3)} A`, ex + 12, ey);
+    text(`I_R3 (← thru R₃): ${cR3.toFixed(3)} A`, ex + 12, ey);
+}
+
+// Number for use inside a product or sum: negatives go in parentheses
+function par(v, d = 2) {
+    const s = v.toFixed(d);
+    return v < 0 ? `(${s})` : s;
+}
+
+// "= 0.0000 ✓" only when the sum really is zero
+function checkZero(v) {
+    const ok = abs(v) < 0.01;
+    return `  = ${(ok ? 0 : v).toFixed(4)}   ${ok ? '✓' : '✗'}`;
 }
 
 // ── MODE 1: Mesh Analysis ─────────────────────────────────────────────────────
@@ -253,8 +266,8 @@ function drawMeshMode() {
     drawBaseCircuit(true, true, false);
 
     // Circular mesh-current arrows
-    drawMeshLoop(leftX, midX, topY, botY, [25, 80, 220], 'I₁');
-    drawMeshLoop(midX, rightX, topY, botY, [200, 75, 20], 'I₂');
+    drawMeshLoop(leftX, midX, topY, botY, [25, 80, 220], 'I₁', true);
+    drawMeshLoop(midX, rightX, topY, botY, [200, 75, 20], 'I₂', false);
 
     // Equation panel
     const ex = eqLeft, ew = eqW;
@@ -266,19 +279,19 @@ function drawMeshMode() {
 
     const det = R1*R2 + R1*R3 + R2*R3;
 
-    fill(30, 80, 220); textSize(10);
-    text('KVL — Mesh 1 (left loop):', ex + 8, ey); ey += lh;
-    fill(50); textSize(10);
+    fill(30, 80, 220); textSize(11);
+    text('KVL — Mesh 1 (left, clockwise):', ex + 8, ey); ey += lh;
+    fill(50); textSize(11);
     text('  (R₁+R₂)I₁ + R₂·I₂ = V₁', ex + 8, ey); ey += lh;
     text(`  ${R1+R2}·I₁ + ${R2}·I₂ = ${V1}`, ex + 8, ey); ey += lh + 4;
 
-    fill(200, 75, 20); textSize(10);
-    text('KVL — Mesh 2 (right loop):', ex + 8, ey); ey += lh;
-    fill(50); textSize(10);
+    fill(200, 75, 20); textSize(11);
+    text('KVL — Mesh 2 (right, counterclockwise):', ex + 8, ey); ey += lh;
+    fill(50); textSize(11);
     text('  R₂·I₁ + (R₂+R₃)I₂ = V₂', ex + 8, ey); ey += lh;
     text(`  ${R2}·I₁ + ${R2+R3}·I₂ = ${V2}`, ex + 8, ey); ey += lh + 4;
 
-    fill(80); textSize(10);
+    fill(80); textSize(11);
     text(`  det = R₁R₂+R₁R₃+R₂R₃ = ${det.toFixed(2)}`, ex + 8, ey); ey += lh + 2;
 
     fill(0, 120, 0); textSize(11);
@@ -288,13 +301,13 @@ function drawMeshMode() {
     fill(200, 75, 20);
     text(`  I₂ = ${mI2.toFixed(3)} A`, ex + 8, ey); ey += lh + 4;
 
-    fill(50); textSize(10);
+    fill(50); textSize(11);
     text('Branch currents:', ex + 8, ey); ey += lh;
     text(`  I_R1 = I₁         = ${cR1.toFixed(3)} A  →`, ex + 8, ey); ey += lh;
     text(`  I_R2 = I₁+I₂      = ${cR2.toFixed(3)} A  ↓`, ex + 8, ey); ey += lh;
-    text(`  I_R3 = I₂         = ${(-cR3).toFixed(3)} A  →`, ex + 8, ey); ey += lh + 4;
+    text(`  I_R3 = I₂         = ${cR3.toFixed(3)} A  ←`, ex + 8, ey); ey += lh + 4;
 
-    fill(90); textSize(10);
+    fill(90); textSize(11);
     const P = V1*mI1 + V2*mI2;
     text(`  Power delivered: ${P.toFixed(3)} W`, ex + 8, ey);
 }
@@ -303,17 +316,12 @@ function drawMeshMode() {
 function drawNodeMode() {
     drawBaseCircuit(false, false, true);
 
-    // Voltage labels on side nodes
-    const midY = round((topY + botY) / 2);
-    fill(30, 80, 220); noStroke(); textSize(11); textAlign(LEFT, CENTER);
-    text(`V₁=${V1}V`, leftX + 14, midY);
-    fill(200, 75, 20); textAlign(RIGHT, CENTER);
-    text(`V₂=${V2}V`, rightX - 14, midY);
-    fill(20, 150, 70); textAlign(CENTER, BOTTOM);
-    text(`Vₐ=${VA.toFixed(2)}V`, midX, topY - 16);
+    // Node voltage above A (the source labels are drawn with the batteries)
+    fill(20, 150, 70); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
+    text(`Vₐ=${VA.toFixed(2)}V`, midX, topY - 34);
 
     // Branch current arrows
-    const off = 14;
+    const off = 18;
     drawBranchArrow(leftX + 10, topY, midX - 10, topY, -off, cR1,  'I_R1', [30, 80, 220]);
     drawBranchArrow(midX + 10,  topY, rightX-10, topY, -off, -cR3, 'I_R3', [200, 70, 20]);
     drawVertArrow(midX, topY+10, midX, botY-10, off, cR2, 'I_R2', [20, 150, 80]);
@@ -326,9 +334,9 @@ function drawNodeMode() {
     fill(20, 150, 70); noStroke(); textSize(12); textAlign(LEFT, TOP);
     text('Node Analysis', ex + 8, ey); ey += lh + 2;
 
-    fill(20, 150, 70); textSize(10);
+    fill(20, 150, 70); textSize(11);
     text('KCL at node A (currents leaving = 0):', ex + 8, ey); ey += lh;
-    fill(50); textSize(10);
+    fill(50); textSize(11);
     text('  (Vₐ−V₁)/R₁ + Vₐ/R₂ + (Vₐ−V₂)/R₃ = 0', ex + 8, ey); ey += lh + 2;
     text('  Factor Vₐ:', ex + 8, ey); ey += lh;
     text('  Vₐ(1/R₁+1/R₂+1/R₃) = V₁/R₁ + V₂/R₃', ex + 8, ey); ey += lh;
@@ -343,22 +351,22 @@ function drawNodeMode() {
     fill(20, 150, 70); textSize(12);
     text(`  Vₐ = ${VA.toFixed(3)} V`, ex + 8, ey); ey += lh + 4;
 
-    fill(50); textSize(10);
-    text('Branch currents:', ex + 8, ey); ey += lh;
+    fill(50); textSize(11);
+    text('Currents leaving A:', ex + 8, ey); ey += lh;
     const iR1_node = (VA - V1) / R1;
     const iR2_node = VA / R2;
     const iR3_node = (VA - V2) / R3;
-    text(`  I_R1=(Vₐ−V₁)/R₁ = ${iR1_node.toFixed(3)} A`, ex + 8, ey); ey += lh;
-    text(`  I_R2= Vₐ/R₂     = ${iR2_node.toFixed(3)} A`, ex + 8, ey); ey += lh;
-    text(`  I_R3=(Vₐ−V₂)/R₃ = ${iR3_node.toFixed(3)} A`, ex + 8, ey); ey += lh + 4;
+    text(`  R₁: (Vₐ−V₁)/R₁ = ${iR1_node.toFixed(3)} A`, ex + 8, ey); ey += lh;
+    text(`  R₂: Vₐ/R₂ = ${iR2_node.toFixed(3)} A`, ex + 8, ey); ey += lh;
+    text(`  R₃: (Vₐ−V₂)/R₃ = ${iR3_node.toFixed(3)} A`, ex + 8, ey); ey += lh + 4;
 
     // KCL verification
     const kclCheck = iR1_node + iR2_node + iR3_node;
-    fill(90); textSize(10);
-    text(`  KCL check (sum = ${kclCheck.toFixed(4)})`, ex + 8, ey);
+    fill(90); textSize(11);
+    text('  KCL check (sum of the three):', ex + 8, ey);
     ey += lh;
-    fill(abs(kclCheck) < 0.001 ? color(0, 130, 0) : color(180, 0, 0)); textSize(10);
-    text('  ΣI = 0   ✓', ex + 8, ey);
+    fill(abs(kclCheck) < 0.001 ? color(0, 130, 0) : color(180, 0, 0)); textSize(11);
+    text('  ΣI' + checkZero(kclCheck).slice(1), ex + 8, ey);
 }
 
 // ── Component drawing helpers ─────────────────────────────────────────────────
@@ -376,8 +384,9 @@ function drawResH(x, y, w, lbl, val) {
         vertex(x+ew + (i+0.5)*pw, i%2===0 ? y-ph : y+ph);
     vertex(x+w-ew, y);
     endShape();
-    fill(0); noStroke(); textSize(10); textAlign(CENTER, BOTTOM);
-    text(`${lbl}=${val}Ω`, x+w/2, y-ph-3);
+    // Label below the rail: the current arrow and its label use the space above
+    fill(0); noStroke(); textSize(12); textAlign(CENTER, TOP);
+    text(`${lbl}=${val}Ω`, x+w/2, y+ph+5);
     pop();
 }
 
@@ -394,26 +403,29 @@ function drawResV(x, t, h, lbl, val) {
         vertex(i%2===0 ? x+pw : x-pw, t+eh + (i+0.5)*ph);
     vertex(x, t+h-eh);
     endShape();
-    fill(0); noStroke(); textSize(10); textAlign(LEFT, CENTER);
-    text(`${lbl}=${val}Ω`, x+pw+5, t+h/2);
+    // Label left of the resistor and low, clear of the current arrow and the mesh loops
+    fill(0); noStroke(); textSize(12); textAlign(RIGHT, CENTER);
+    text(`${lbl}=${val}Ω`, x-pw-9, t+h*0.84);
     pop();
 }
 
-function drawBat(x, midY, v, lbl) {
+// side = -1: label left of the battery, +1: label right. Polarity marks go on the other side
+function drawBat(x, midY, v, lbl, side) {
     push();
     stroke(0); strokeWeight(2);
-    line(x, topY, x, midY - 16);
-    line(x, midY + 16, x, botY);
+    line(x, topY, x, midY - 10);
+    line(x, midY + 10, x, botY);
     strokeWeight(4); line(x-12, midY-10, x+12, midY-10);  // long = +
     strokeWeight(2); line(x-7,  midY-2,  x+7,  midY-2);
     strokeWeight(4); line(x-12, midY+2,  x+12, midY+2);
     strokeWeight(2); line(x-7,  midY+10, x+7,  midY+10); // short = −
-    fill(0); noStroke(); textSize(10);
-    textAlign(RIGHT, CENTER);
-    text('+', x-16, midY-10);
-    text('−', x-16, midY+10);
-    textAlign(LEFT, CENTER);
-    text(`${lbl}=${v}V`, x+15, midY);
+    fill(0); noStroke(); textSize(13);
+    textAlign(side < 0 ? LEFT : RIGHT, CENTER);
+    text('+', x - side*16, midY-10);
+    text('−', x - side*16, midY+10);
+    textSize(12);
+    textAlign(side < 0 ? RIGHT : LEFT, CENTER);
+    text(`${lbl}=${v}V`, x + side*16, midY);
     pop();
 }
 
@@ -438,7 +450,7 @@ function drawBranchArrow(x1, y, x2, yy, yOff, current, lbl, col) {
     stroke(c); strokeWeight(1.5); fill(c);
     line(ax1, ay, ax2 - dir*7, ay);
     triangle(ax2, ay, ax2 - dir*8, ay-4, ax2 - dir*8, ay+4);
-    noStroke(); textSize(9); textAlign(CENTER, BOTTOM);
+    noStroke(); textSize(11); textAlign(CENTER, BOTTOM);
     text(`${lbl}=${abs(current).toFixed(2)}A`, (x1+x2)/2, ay - 3);
     pop();
 }
@@ -455,28 +467,30 @@ function drawVertArrow(x, y1, x2, y2, xOff, current, lbl, col) {
     stroke(c); strokeWeight(1.5); fill(c);
     line(ax, ay1, ax, ay2 - dir*7);
     triangle(ax, ay2, ax-4, ay2 - dir*8, ax+4, ay2 - dir*8);
-    noStroke(); textSize(9); textAlign(LEFT, CENTER);
-    text(`${lbl}=${abs(current).toFixed(2)}A`, ax + 6, (y1+y2)/2);
+    noStroke(); textSize(11); textAlign(LEFT, CENTER);
+    text(`${lbl}=${abs(current).toFixed(2)}A`, ax + 7, y1 + (y2-y1)*0.28);
     pop();
 }
 
-// Circular mesh-current loop arrow (clockwise)
-function drawMeshLoop(x1, x2, y1, y2, col, lbl) {
+// Mesh-current loop arrow, clockwise or counterclockwise
+function drawMeshLoop(x1, x2, y1, y2, col, lbl, clockwise) {
     push();
     const cx = (x1+x2)/2, cy = (y1+y2)/2;
-    const rx = (x2-x1)*0.30, ry = (y2-y1)*0.28;
+    const rx = (x2-x1)*0.25, ry = (y2-y1)*0.28;
     stroke(color(...col)); strokeWeight(2); noFill();
     // Draw arc (nearly full circle, gap at start for arrowhead)
     arc(cx, cy, rx*2, ry*2, 0.25, TWO_PI - 0.25);
-    // Arrowhead at end of arc (clockwise → arrowhead pointing downward-left at top)
-    const ang = TWO_PI - 0.25;
+    // Arrowhead at the end of the arc (clockwise) or at its start (counterclockwise)
+    const ang = clockwise ? TWO_PI - 0.25 : 0.25;
     const ax = cx + rx * cos(ang), ay = cy + ry * sin(ang);
-    const tx = -rx * sin(ang), ty = ry * cos(ang);   // tangent direction (CW)
+    const s = clockwise ? 1 : -1;
+    const tx = -rx * sin(ang) * s, ty = ry * cos(ang) * s;   // direction of travel
     const tlen = sqrt(tx*tx + ty*ty);
-    const ndx = tx/tlen * 9, ndy = ty/tlen * 9;
+    const ndx = tx/tlen * 11, ndy = ty/tlen * 11;
     fill(color(...col)); noStroke();
-    triangle(ax, ay, ax - ndx + ndy*0.4, ay - ndy - ndx*0.4,
-                     ax - ndx - ndy*0.4, ay - ndy + ndx*0.4);
+    triangle(ax + ndx*0.5, ay + ndy*0.5,
+             ax - ndx*0.5 + ndy*0.45, ay - ndy*0.5 - ndx*0.45,
+             ax - ndx*0.5 - ndy*0.45, ay - ndy*0.5 + ndx*0.45);
     // Label
     fill(color(...col)); noStroke(); textSize(13); textAlign(CENTER, CENTER);
     text(lbl, cx, cy);
@@ -501,8 +515,8 @@ function drawControls() {
 }
 
 function drawSlider(label, value, lo, hi, y, suffix) {
-    fill(50); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
-    text(label + ' ' + value + suffix, sliderX - 8, y);
+    fill(50); noStroke(); textSize(12); textAlign(RIGHT, CENTER);
+    text(label + ' ' + value + suffix, sliderX - 15, y);
     fill(200); stroke(160); strokeWeight(1);
     rect(sliderX, y-4, sliderWidth, 8, 4);
     const fw = map(value, lo, hi, 0, sliderWidth);

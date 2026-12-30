@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 370 (design 720 x 370, scaled to the frame by CSS) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -19,7 +20,7 @@
 // Bloom L3 – Use color code to read / set resistor values
 // ============================================================
 
-const CW = 820, CH = 480;
+const CW = 720, CH = 370;
 
 // ---- Color code data ----
 // Index 0–9 = digit colors, 10=gold(×0.1), 11=silver(×0.01)
@@ -78,24 +79,17 @@ function randomResistor() {
   // Pick a valid E12 value
   const e12 = [10,12,15,18,22,27,33,39,47,56,68,82];
   const base = e12[Math.floor(Math.random()*e12.length)];
-  const exp  = Math.floor(Math.random()*6); // 0–5 → ×1 to ×100000
-  const raw  = base * Math.pow(10, exp);
+  const exp  = Math.floor(Math.random()*6); // 0–5 → ×1 to ×100k
+  const mi = COLORS.findIndex(c=>c.mult===Math.pow(10,exp));
+  if (mi<0) return;
   // Encode
-  if (is5band) {
-    const d1=Math.floor(base/100)%10, d2=Math.floor(base/10)%10, d3=base%10;
-    const mi = COLORS.findIndex(c=>c.mult===Math.pow(10,exp));
-    if (mi<0) return;
-    bands5 = [d1,d2,d3, mi, 10]; // gold tol
-  } else {
-    const d1=Math.floor(base/10), d2=base%10;
-    const mi = COLORS.findIndex(c=>c.mult===Math.pow(10,exp+1));
-    if (mi<0) return;
-    bands4 = [d1,d2, mi, 10];
-  }
+  const d1=Math.floor(base/10), d2=base%10;
+  if (is5band) bands5 = [d1,d2,0, mi, 1]; // third digit 0, brown = 1% tol
+  else         bands4 = [d1,d2, mi, 10];  // gold = 5% tol
 }
 
 // ---- Layout constants ----
-const RES_CX = 410, RES_CY = 130, RES_W = 380, RES_H = 80;
+const RES_CX = CW/2, RES_CY = 126, RES_W = 380, RES_H = 80;
 const BAND_W = 26;
 // Band x-centers within resistor
 function bandX(i) {
@@ -107,7 +101,8 @@ function bandX(i) {
 }
 
 // Palette layout: row of 12 swatches below resistor
-const PAL_Y = 310, PAL_SWATCH = 48, PAL_GAP = 4;
+const DEC_Y = 200, DEC_H = 64;           // decode / quiz panel
+const PAL_Y = 296, PAL_SWATCH = 50, PAL_GAP = 6;
 const PAL_TOTAL = 12;
 function palX(i) {
   const totalW = PAL_TOTAL * PAL_SWATCH + (PAL_TOTAL-1)*PAL_GAP;
@@ -134,19 +129,19 @@ new p5(function(p) {
     p.background(232, 234, 240);
     drawToolbar();
     drawResistor();
-    drawDecodePanel();
+    if (!quizMode) drawDecodePanel();
     drawPalette();
     if (quizMode) drawQuizOverlay();
   };
 
   // ---- Toolbar ----
   function drawToolbar() {
-    drawBtn(BTN.band4, '4-Band', !is5band, [60,100,180], [120,140,200]);
-    drawBtn(BTN.band5, '5-Band',  is5band, [60,100,180], [120,140,200]);
-    drawBtn(BTN.random,'Random ⟳', false, [40,130,70],  [70,170,100]);
-    drawBtn(BTN.quiz,  quizMode ? 'Quiz: ON':'Quiz Mode', quizMode, [140,60,180],[170,100,210]);
+    drawBtn(BTN.band4, '4-Band', !is5band, [60,100,180], [105,120,170]);
+    drawBtn(BTN.band5, '5-Band',  is5band, [60,100,180], [105,120,170]);
+    drawBtn(BTN.random,'Random ⟳', false, [40,130,70],  [40,130,70]);
+    drawBtn(BTN.quiz,  quizMode ? 'Quiz: ON':'Quiz Mode', quizMode, [140,60,180],[150,85,190]);
 
-    p.noStroke(); p.fill(30,30,60); p.textSize(14); p.textStyle(p.BOLD);
+    p.noStroke(); p.fill(30,30,60); p.textSize(16); p.textStyle(p.BOLD);
     p.textAlign(p.CENTER,p.CENTER);
     p.text('Resistor Color Code', CW/2, 35);
     p.textStyle(p.NORMAL);
@@ -155,7 +150,7 @@ new p5(function(p) {
   function drawBtn(b, lbl, active, activeCol, inactiveCol) {
     p.fill(...(active ? activeCol : inactiveCol)); p.noStroke();
     p.rect(b.x, b.y, b.w, b.h, 6);
-    p.fill(255); p.textSize(12); p.textAlign(p.CENTER,p.CENTER);
+    p.fill(255); p.textSize(13); p.textAlign(p.CENTER,p.CENTER);
     p.text(lbl, b.x+b.w/2, b.y+b.h/2);
   }
 
@@ -198,25 +193,22 @@ new p5(function(p) {
       if (active) {
         p.stroke(255,220,0); p.strokeWeight(3); p.noFill();
         p.rect(bx - BAND_W/2 - 2, bTop, BAND_W+4, RES_H, 2);
-        // Arrow above
-        p.noStroke(); p.fill(255,220,0);
-        p.triangle(bx-8, bTop-8, bx+8, bTop-8, bx, bTop-1);
+        // Arrow above, between the position label and the band
+        p.noStroke(); p.fill(200,150,0);
+        p.triangle(bx-8, bTop-12, bx+8, bTop-12, bx, bTop-4);
       }
 
-      // Band label below resistor
-      const bright = isLight(col);
-      p.noStroke(); p.fill(50,50,80); p.textSize(10);
+      // Band position label above the resistor
+      p.noStroke(); p.fill(50,50,80); p.textSize(13);
       p.textAlign(p.CENTER,p.BOTTOM);
-      const lbl = i < n-1 ? (i===n-2 && !is5band || i===n-2 && is5band ? '×mult' : `D${i+1}`) : 'Tol';
-      // Instead, show band position letter
       const posLabel = is5band
         ? ['D₁','D₂','D₃','×','Tol'][i]
         : ['D₁','D₂','×','Tol'][i];
-      p.text(posLabel, bx, y - 4);
+      p.text(posLabel, bx, y - 15);
 
       // Color name below body
-      p.textSize(9); p.fill(60,40,20); p.textAlign(p.CENTER,p.TOP);
-      p.text(COLORS[ci].name, bx, y + RES_H + 4);
+      p.textSize(13); p.fill(60,40,20); p.textAlign(p.CENTER,p.TOP);
+      p.text(COLORS[ci].name, bx, y + RES_H + 7);
     }
 
     // End caps
@@ -233,7 +225,7 @@ new p5(function(p) {
 
     // Panel bg
     p.fill(218,225,245); p.noStroke();
-    p.rect(10, 235, CW-20, 60, 8);
+    p.rect(10, DEC_Y, CW-20, DEC_H, 8);
 
     // Formula breakdown
     let formula, result;
@@ -255,40 +247,41 @@ new p5(function(p) {
 
     // Formula
     p.fill(50,50,100); p.textSize(15);
-    p.text(formula, 24, 265);
+    p.text(formula, 24, DEC_Y+22);
     const fw = p.textWidth(formula);
 
     // Value (large)
     p.fill(20,20,100); p.textSize(20); p.textStyle(p.BOLD);
-    p.text(fmtR(val), 24+fw, 265);
+    p.text(fmtR(val), 24+fw, DEC_Y+22);
+    const vw = p.textWidth(fmtR(val));   // measured while still bold
     p.textStyle(p.NORMAL);
-    const vw = p.textWidth(fmtR(val));
 
     // Tolerance
     p.fill(130,60,20); p.textSize(15);
-    p.text('  ' + tolStr, 24+fw+vw, 265);
+    p.text('  ' + tolStr, 24+fw+vw, DEC_Y+22);
 
     // Range
     if (rangeStr) {
-      p.fill(80,80,110); p.textSize(12);
+      p.fill(70,70,100); p.textSize(13);
       p.textAlign(p.RIGHT,p.CENTER);
-      p.text(rangeStr, CW-24, 265);
+      p.text(rangeStr, CW-24, DEC_Y+22);
     }
 
     // Selected band hint
-    const bandName = (is5band ? ['D₁','D₂','D₃','Multiplier','Tolerance'] : ['Digit 1','Digit 2','Multiplier','Tolerance'])[selectedBand];
-    p.fill(60,60,130); p.textSize(12); p.textAlign(p.LEFT, p.CENTER);
-    p.text(`Selected: Band ${selectedBand+1} (${bandName}) — click a color below`, 24, 285);
+    const bandName = (is5band ? ['Digit 1','Digit 2','Digit 3','Multiplier','Tolerance'] : ['Digit 1','Digit 2','Multiplier','Tolerance'])[selectedBand];
+    p.fill(60,60,130); p.textSize(13); p.textAlign(p.LEFT, p.CENTER);
+    p.text(`Selected: Band ${selectedBand+1} (${bandName}) — click a color below`, 24, DEC_Y+48);
   }
 
   // ---- Palette ----
   function drawPalette() {
     const n = is5band ? 5 : 4;
     const lastBand = selectedBand === n-1; // tolerance band
+    const multBand = selectedBand === n-2; // multiplier band
 
-    p.noStroke(); p.fill(40,40,70); p.textSize(12);
+    p.noStroke(); p.fill(40,40,70); p.textSize(13);
     p.textAlign(p.LEFT,p.TOP);
-    p.text('Color palette  (click to apply to selected band):', (CW - (PAL_TOTAL*(PAL_SWATCH+PAL_GAP)-PAL_GAP))/2, PAL_Y - 20);
+    p.text('Color palette (click to apply to the selected band):', palX(0), PAL_Y - 22);
 
     for (let i=0; i<COLORS.length; i++) {
       const c = COLORS[i];
@@ -296,13 +289,7 @@ new p5(function(p) {
       const col = hexToRGB(c.hex);
 
       // Validity check
-      let valid = true;
-      if (lastBand) {
-        valid = TOL_VALID.includes(i);
-      } else {
-        // Digit bands: gold/silver not valid as digit
-        valid = c.digit !== null;
-      }
+      const valid = colorValid(i);
 
       // Dim invalid colors
       const alpha = valid ? 255 : 60;
@@ -316,51 +303,60 @@ new p5(function(p) {
         p.rect(sx-2, sy-2, PAL_SWATCH+4, PAL_SWATCH+4, 7);
       }
 
-      // Digit / indicator inside swatch
-      if (valid && c.digit !== null) {
-        const bright = isLight(col);
-        p.noStroke(); p.fill(bright ? 0 : 255, bright ? 0 : 255, bright ? 0 : 255, alpha);
-        p.textSize(14); p.textStyle(p.BOLD); p.textAlign(p.CENTER,p.CENTER);
-        p.text(c.digit, sx+PAL_SWATCH/2, sy+PAL_SWATCH/2 - 4);
+      // What this color means for the selected band: digit, multiplier or tolerance
+      if (valid) {
+        p.noStroke(); p.fill(isLight(col) ? 0 : 255);
+        p.textStyle(p.BOLD); p.textAlign(p.CENTER,p.CENTER);
+        p.textSize(lastBand ? 12 : multBand ? 13 : 16);
+        const mark = lastBand ? '±'+c.tol+'%' : multBand ? multLabel(c.mult) : c.digit;
+        p.text(mark, sx+PAL_SWATCH/2, sy+PAL_SWATCH/2);
         p.textStyle(p.NORMAL);
       }
 
       // Color name below swatch
-      p.noStroke(); p.fill(40,40,70, alpha); p.textSize(9);
+      p.noStroke(); p.fill(40,40,70, valid ? 255 : 130); p.textSize(12);
       p.textAlign(p.CENTER,p.TOP);
-      p.text(c.name, sx+PAL_SWATCH/2, sy+PAL_SWATCH+3);
-
-      // Small tolerance label if applicable
-      if (lastBand && c.tol != null) {
-        p.fill(100,60,0, alpha); p.textSize(8); p.textAlign(p.CENTER,p.BOTTOM);
-        p.text('±'+c.tol+'%', sx+PAL_SWATCH/2, sy+PAL_SWATCH);
-      }
+      p.text(c.name, sx+PAL_SWATCH/2, sy+PAL_SWATCH+6);
     }
+  }
+
+  // Digit bands take 0–9; the multiplier also takes gold and silver
+  function colorValid(i) {
+    const n = is5band ? 5 : 4;
+    if (selectedBand === n-1) return TOL_VALID.includes(i);
+    if (selectedBand === n-2) return true;
+    return COLORS[i].digit !== null;
+  }
+  function multLabel(m) {
+    if (m >= 1e9) return '×' + m/1e9 + 'G';
+    if (m >= 1e6) return '×' + m/1e6 + 'M';
+    if (m >= 1e3) return '×' + m/1e3 + 'k';
+    return '×' + m;
   }
 
   // ---- Quiz overlay ----
   function drawQuizOverlay() {
     const { val, tolPct } = calcValue();
-    const py = 235;
+    const py = DEC_Y;
 
     // Mask the value display
     if (!quizSubmitted) {
       p.fill(218,225,245); p.noStroke();
-      p.rect(10, py, CW-20, 60, 8);
-      p.fill(60,60,140); p.textSize(15); p.textAlign(p.CENTER,p.CENTER);
-      p.text('What is the resistance? (Quiz Mode — click Submit to reveal)', CW/2, py+30);
+      p.rect(10, py, CW-20, DEC_H, 8);
+      p.fill(60,60,140); p.textSize(14); p.textAlign(p.CENTER,p.CENTER);
+      p.text('What is the resistance? (Quiz Mode — work it out, then reveal the answer)', CW/2, py+16);
 
       // Simple text input simulation (just show reveal button)
       p.fill(40,130,70); p.noStroke();
-      p.rect(CW/2-60, py+36, 120, 28, 6);
+      p.rect(CW/2-60, py+31, 120, 26, 6);
       p.fill(255); p.textSize(13); p.textAlign(p.CENTER,p.CENTER);
-      p.text('Reveal Answer', CW/2, py+50);
+      p.text('Reveal Answer', CW/2, py+44);
     } else {
       // Show answer with highlight
       p.fill(200,240,200); p.noStroke();
-      p.rect(10, py, CW-20, 60, 8);
+      p.rect(10, py, CW-20, DEC_H, 8);
       p.fill(20,120,20); p.textSize(18); p.textStyle(p.BOLD); p.textAlign(p.CENTER,p.CENTER);
-      p.text(`Answer: ${fmtR(val)} ±${tolPct}%`, CW/2, py+22);
+      p.text(`Answer: ${fmtR(val)} ±${tolPct}%`, CW/2, py+20);
       p.textStyle(p.NORMAL); p.textSize(13); p.fill(30,80,30);
       const lo=val*(1-(tolPct||0)/100), hi=val*(1+(tolPct||0)/100);
       p.text(`Range: ${fmtR(lo)} – ${fmtR(hi)}`, CW/2, py+44);
@@ -379,8 +375,8 @@ new p5(function(p) {
 
     // Quiz reveal button
     if (quizMode && !quizSubmitted) {
-      const py=235;
-      if (mx>=CW/2-60 && mx<=CW/2+60 && my>=py+36 && my<=py+64) {
+      const py=DEC_Y;
+      if (mx>=CW/2-60 && mx<=CW/2+60 && my>=py+31 && my<=py+57) {
         quizSubmitted=true; return;
       }
     }
@@ -401,11 +397,7 @@ new p5(function(p) {
       for (let i=0; i<COLORS.length; i++) {
         const sx = palX(i);
         if (mx >= sx && mx <= sx+PAL_SWATCH) {
-          const lastBand = selectedBand === n-1;
-          const c = COLORS[i];
-          // Validate
-          if (lastBand && !TOL_VALID.includes(i)) return;
-          if (!lastBand && c.digit === null) return;
+          if (!colorValid(i)) return;
           setBand(selectedBand, i);
           quizSubmitted = false;
           // Advance to next band automatically

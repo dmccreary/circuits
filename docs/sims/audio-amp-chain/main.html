@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 420 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,43 +13,43 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 16px;
+    padding: 8px;
   }
   h1 {
     font-size: 1.3rem;
     font-weight: bold;
     color: #1a237e;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     text-align: center;
   }
   #canvas-container {
     border: 1px solid #ccc;
     background: #fff;
-    max-width: 720px;
+    max-width: 634px;
     width: 100%;
   }
-  /* Scale the 700px drawing to fit narrower frames */
+  /* The drawing is 632 px wide: native size in a chapter, scaled down only on a phone */
   #canvas-container canvas {
     display: block;
-    width: 100% !important;
+    max-width: 100% !important;
     height: auto !important;
   }
   #controls {
     background: #f0f0f0;
     border: 1px solid #ccc;
     border-top: none;
-    padding: 14px 16px 12px;
-    max-width: 720px;
+    padding: 10px 16px 10px;
+    max-width: 634px;
     width: 100%;
   }
   .control-row {
     display: flex;
     align-items: center;
-    margin-bottom: 10px;
-    gap: 8px;
+    margin-bottom: 6px;
+    gap: 12px;
   }
   .control-label {
-    min-width: 240px;
+    min-width: 190px;
     text-align: right;
     font-size: 0.85rem;
     color: #333;
@@ -64,21 +65,16 @@
     border: 1px solid #aaa;
     border-radius: 3px;
   }
+  /* View stage, noise check box and Reset share one row */
   .checkbox-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    padding-left: 248px;
+    gap: 6px;
+    margin-left: 14px;
   }
   .checkbox-row label {
     font-size: 0.85rem;
     color: #333;
-  }
-  .button-row {
-    display: flex;
-    gap: 10px;
-    padding-left: 248px;
   }
   button {
     padding: 5px 18px;
@@ -90,6 +86,10 @@
     cursor: pointer;
   }
   button:hover { background: #0d47a1; }
+        @media (max-width: 500px) {   /* phone: label above its slider */
+            .control-row { flex-wrap: wrap; }
+            .control-label { flex: 1 0 100%; min-width: 0; text-align: left; }
+        }
 </style>
 </head>
 <body>
@@ -106,11 +106,12 @@
     <input type="range" id="slider-preamp" min="20" max="60" step="1" value="40">
   </div>
   <div class="control-row">
-    <span class="control-label" id="label-master">Master Volume: 0 dB</span>
+    <span class="control-label" id="label-master">Master Volume: +0 dB</span>
     <input type="range" id="slider-master" min="-20" max="6" step="1" value="0">
   </div>
-  <div class="control-row">
-    <span class="control-label">View stage:</span>
+  <div class="control-row" style="flex-wrap: wrap; margin-bottom: 0;">
+    <button id="btn-reset">Reset</button>
+    <span style="font-size: 0.85rem; color: #333; margin-left: 14px;">View stage:</span>
     <select id="select-stage">
       <option value="0">Mic</option>
       <option value="1">Preamp</option>
@@ -118,13 +119,10 @@
       <option value="3">Power Amp</option>
       <option value="4">Speaker</option>
     </select>
-  </div>
-  <div class="checkbox-row">
-    <input type="checkbox" id="cb-noise">
-    <label for="cb-noise">Show noise floor</label>
-  </div>
-  <div class="button-row">
-    <button id="btn-reset">Reset</button>
+    <div class="checkbox-row">
+      <input type="checkbox" id="cb-noise">
+      <label for="cb-noise">Show noise floor</label>
+    </div>
   </div>
 </div>
 
@@ -140,7 +138,7 @@ let showNoise   = false;
 // ── Signal chain ──────────────────────────────────────────────────────
 const CLIP_LINE  = +6;   // dBV: preamp clips here
 const CLIP_PA    = +20;  // dBV: power amp clips here
-const NOISE_FLOOR_DBV = -90;
+const NOISE_FLOOR_DBV = -90;  // noise at the mic; each gain stage amplifies it with the signal
 
 function computeChain() {
   const micOut = inputLevel;
@@ -160,18 +158,20 @@ function computeChain() {
   return {
     levels:  [micOut, preampOut, mixerOut, paOut, spkOut],
     clips:   [false, preampClip, false, paClip, false],
-    rawLevels: [micOut, preampRaw, mixerOut, paRaw, spkOut]
+    rawLevels: [micOut, preampRaw, mixerOut, paRaw, spkOut],
+    noise:   [0, preampGain, preampGain, preampGain + masterVol, preampGain + masterVol]
+               .map(g => NOISE_FLOOR_DBV + g)
   };
 }
 
 // ── Layout constants ──────────────────────────────────────────────────
-const W = 700, H = 360;
-const BLOCK_W = 90, BLOCK_H = 70;
-const BLOCK_Y = 38;   // top of blocks
-const METER_H = 80;   // height of level meter below block
-const WAVEFORM_Y = 220; // top of waveform strip
-const WAVEFORM_H = 100;
-const WAVEFORM_W = W - 40;
+const W = 630, H = 268;
+const BLOCK_W = 92, BLOCK_H = 46;
+const BLOCK_Y = 22;   // top of blocks (CLIP label sits above)
+const METER_H = 72;   // height of level meter below block
+const WAVEFORM_Y = 172; // top of waveform strip
+const WAVEFORM_H = 88;
+const WAVEFORM_W = W - 24;
 
 const STAGE_NAMES = ["Mic", "Preamp", "Mixer", "Power Amp", "Speaker"];
 const BLOCK_COLOR = "#1565C0";
@@ -181,19 +181,19 @@ const WAVE_COLOR  = "#00695C";
 
 // Compute x-center of each block, distributed evenly across width
 function blockCenterX(i) {
-  const margin = 55;
+  const margin = 60;
   const step = (W - 2 * margin) / 4;
   return margin + i * step;
 }
 
 // ── dBV → meter bar height (0..1) ─────────────────────────────────────
 function dbToFraction(db) {
-  // -80 dBV → 0,  0 dBV → 0.70,  +20 dBV → 1.0
+  // -100 dBV → 0,  0 dBV → 0.70,  +20 dBV → 1.0
   // linear interpolation between anchor points
-  if (db <= -80) return 0;
+  if (db <= -100) return 0;
   if (db >= 20)  return 1;
   if (db <= 0) {
-    return 0.70 * (db + 80) / 80;
+    return 0.70 * (db + 100) / 100;
   }
   // 0 → +20: 0.70 → 1.0
   return 0.70 + 0.30 * db / 20;
@@ -205,29 +205,36 @@ function meterColor(db) {
   return [183, 28, 28];                  // red
 }
 
+// ── Power readout ─────────────────────────────────────────────────────
+function formatPower(w) {
+  if (w >= 1)    return w.toFixed(1) + " W";
+  if (w >= 1e-3) return (w * 1e3).toFixed(w >= 1e-2 ? 0 : 1) + " mW";
+  if (w >= 1e-6) return (w * 1e6).toFixed(w >= 1e-5 ? 0 : 1) + " µW";
+  return (w * 1e9).toFixed(0) + " nW";
+}
+
 // ── Waveform ──────────────────────────────────────────────────────────
+function clampTo(v, limitDb) {
+  const limit = Math.pow(10, limitDb / 20);
+  return Math.max(-limit, Math.min(limit, v));
+}
+
 function getWaveformSamples(chain, stageIdx, numSamples) {
   const db = chain.levels[stageIdx];
-  const raw = chain.rawLevels[stageIdx];
-  const clipDb = (stageIdx === 1) ? CLIP_LINE : (stageIdx === 3) ? CLIP_PA : Infinity;
   const isClipped = chain.clips[stageIdx];
 
   // amplitude in linear scale relative to a reference 0 dBV=1 V
   const ampLinear = Math.pow(10, db / 20);
-  const clipLinear = Math.pow(10, clipDb / 20);
-  const noiseAmp = showNoise ? 0.01 : 0;
+  const noiseAmp = Math.pow(10, chain.noise[stageIdx] / 20);
 
   const samples = [];
   for (let s = 0; s < numSamples; s++) {
     const t = s / numSamples;
-    let v = ampLinear * Math.sin(2 * Math.PI * 3 * t); // 3 cycles
-    // For clipping: the raw amplitude before clip
-    if (isClipped) {
-      const rawAmp = Math.pow(10, raw / 20);
-      let rawV = rawAmp * Math.sin(2 * Math.PI * 3 * t);
-      rawV = Math.max(-clipLinear, Math.min(clipLinear, rawV));
-      v = rawV;
-    }
+    // 3 cycles, passed through every stage up to the one being viewed,
+    // so a waveform flattened by the preamp stays flattened downstream
+    let v = Math.pow(10, chain.levels[0] / 20) * Math.sin(2 * Math.PI * 3 * t);
+    if (stageIdx >= 1) v = clampTo(v * Math.pow(10, preampGain / 20), CLIP_LINE);
+    if (stageIdx >= 3) v = clampTo(v * Math.pow(10, masterVol / 20), CLIP_PA);
     if (showNoise) {
       v += noiseAmp * (Math.random() * 2 - 1);
     }
@@ -241,10 +248,8 @@ const sketch = function(p) {
   p.setup = function() {
     const cnv = p.createCanvas(W, H);
     cnv.parent('canvas-container');
-    // Replace default canvas insertion with existing canvas
-    p.noLoop();
+    p.noLoop();   // p5 still draws once after setup
     p.textFont('Arial');
-    p.draw();
   };
 
   p.draw = function() {
@@ -266,11 +271,11 @@ const sketch = function(p) {
         const ay  = BLOCK_Y + BLOCK_H / 2;
         p.stroke(ARROW_COLOR);
         p.strokeWeight(2);
-        p.line(ax1, ay, ax2, ay);
+        p.line(ax1, ay, ax2 - 8, ay);
         // Arrowhead
         p.fill(ARROW_COLOR);
         p.noStroke();
-        p.triangle(ax2, ay - 5, ax2, ay + 5, ax2 + 9, ay);
+        p.triangle(ax2 - 11, ay - 5, ax2 - 11, ay + 5, ax2 - 2, ay);
       }
 
       // Block fill
@@ -283,16 +288,16 @@ const sketch = function(p) {
       // Block name
       p.noStroke();
       p.fill(255);
-      p.textSize(12);
+      p.textSize(13);
       p.textAlign(p.CENTER, p.CENTER);
       p.textStyle(p.BOLD);
-      p.text(STAGE_NAMES[i], cx, by + BLOCK_H * 0.33);
+      p.text(STAGE_NAMES[i], cx, by + BLOCK_H * 0.32);
 
       // dBV inside block
       p.textStyle(p.NORMAL);
       p.textSize(11);
       const dbStr = chain.levels[i].toFixed(1) + " dBV";
-      p.text(dbStr, cx, by + BLOCK_H * 0.65);
+      p.text(dbStr, cx, by + BLOCK_H * 0.72);
 
       // CLIP label
       if (chain.clips[i]) {
@@ -323,10 +328,10 @@ const sketch = function(p) {
 
       // Noise floor line
       if (showNoise) {
-        const nf = dbToFraction(NOISE_FLOOR_DBV);
+        const nf = dbToFraction(chain.noise[i]);
         const nfY = meterBot - nf * METER_H;
-        p.stroke(100, 100, 255, 160);
-        p.strokeWeight(1);
+        p.stroke(60, 60, 255);
+        p.strokeWeight(2);
         p.line(meterX, nfY, meterX + meterW, nfY);
       }
 
@@ -346,35 +351,40 @@ const sketch = function(p) {
       p.noStroke();
       p.fill(50);
       p.textAlign(p.CENTER, p.TOP);
-      p.textSize(9.5);
+      p.textSize(11);
       p.textStyle(p.NORMAL);
 
       let annot = "";
       if (i === 0) {
-        annot = "~" + chain.levels[0].toFixed(0) + " dBV";
+        annot = "Input";
       } else if (i === 1) {
-        annot = chain.levels[1].toFixed(1) + " dBV";
+        annot = "Gain +" + preampGain + " dB";
       } else if (i === 2) {
         annot = "Unity gain";
       } else if (i === 3) {
         const dbv = chain.levels[3];
         const vRms = Math.pow(10, dbv / 20);
-        const pWatts = (vRms * vRms) / 8;
-        const pStr = pWatts < 10 ? pWatts.toFixed(2) : pWatts.toFixed(1);
-        annot = dbv.toFixed(1) + " dBV\n" + pStr + " W/8Ω";
+        annot = formatPower((vRms * vRms) / 8) + " into 8 Ω";
       } else if (i === 4) {
         annot = "Output";
       }
+      p.text(annot, cx, meterBot + 5);
 
-      // Multi-line annotation
-      const lines = annot.split('\n');
-      lines.forEach((line, li) => {
-        p.text(line, cx, meterBot + 4 + li * 11);
-      });
+      // Label the red 0 dBV tick once, beside the first meter
+      if (i === 0) {
+        p.fill(180, 0, 0);
+        p.textAlign(p.LEFT, p.CENTER);
+        p.textSize(10);
+        p.text("0 dBV", meterX + meterW + 7, zeroY);
+        if (showNoise) {
+          p.fill(60, 60, 255);
+          p.text("noise", meterX + meterW + 7, meterBot - dbToFraction(chain.noise[0]) * METER_H - 2);
+        }
+      }
     }
 
     // ── Waveform strip ───────────────────────────────────────────────
-    const wx = 20, wy = WAVEFORM_Y, ww = WAVEFORM_W, wh = WAVEFORM_H;
+    const wx = 12, wy = WAVEFORM_Y, ww = WAVEFORM_W, wh = WAVEFORM_H;
 
     // Background
     p.noStroke();
@@ -395,7 +405,7 @@ const sketch = function(p) {
     p.textStyle(p.NORMAL);
 
     // Center line
-    const wMid = wy + wh / 2;
+    const wMid = wy + 18 + (wh - 18) / 2;   // the top 18 px hold the stage label
     p.stroke(180);
     p.strokeWeight(1);
     p.line(wx + 4, wMid, wx + ww - 4, wMid);
@@ -409,10 +419,12 @@ const sketch = function(p) {
     const db = chain.levels[viewStage];
     const rawDb = chain.rawLevels[viewStage];
     const dispDb = Math.max(db, rawDb);
-    let scaleRef = Math.pow(10, Math.max(dispDb, -60) / 20);
+    let scaleRef = Math.pow(10, Math.max(dispDb, -90) / 20);
+    // Heavily overdriven: keep the flat tops tall enough to see instead of shrinking to a line
+    if (chain.clips[viewStage]) scaleRef = Math.min(scaleRef, Math.pow(10, db / 20) * 1.4);
     scaleRef = Math.max(scaleRef, 1e-6);
 
-    const drawH = (wh / 2) * 0.82; // usable half-height
+    const drawH = ((wh - 18) / 2) * 0.88; // usable half-height
 
     p.stroke(WAVE_COLOR);
     p.strokeWeight(2);
@@ -432,7 +444,7 @@ const sketch = function(p) {
       p.textSize(13);
       p.textStyle(p.BOLD);
       p.textAlign(p.RIGHT, p.TOP);
-      p.text("CLIP", wx + ww - 8, wy + 18);
+      p.text("CLIP", wx + ww - 8, wy + 3);
       p.textStyle(p.NORMAL);
     }
   };

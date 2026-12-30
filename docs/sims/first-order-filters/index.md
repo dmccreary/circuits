@@ -5,7 +5,7 @@ description: Compare RC and RL implementations of low-pass and high-pass first-o
 
 # First-Order Filter Comparison
 
-<iframe src="main.html" width="100%" height="620px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="519px" scrolling="no"></iframe>
 
 [Run fullscreen](main.html){ .md-button .md-button--primary }
 

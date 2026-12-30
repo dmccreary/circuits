@@ -1,4 +1,5 @@
 // Superposition Theorem Demo MicroSim
+// CANVAS_HEIGHT: 552
 //
 // Circuit topology:
 //   +--[R1]--A--[R2]--+
@@ -6,6 +7,10 @@
 //  Vs       [R3]      Is
 //   |        |        |
 //   +--------B--------+  (GND)
+//
+// Current through R1 is positive to the right (reference direction).
+// Vs drives it right; Is (pointing up, into node A through R2) pushes it left,
+// so the Is contribution is negative and the total is the algebraic sum.
 //
 // Views:
 //   0 = Original (both sources active)
@@ -16,9 +21,9 @@
 'use strict';
 
 // Canvas
-let drawHeight = 320;
-let chartHeight = 160;
-let controlHeight = 170;
+let drawHeight = 264;
+let chartHeight = 150;
+let controlHeight = 138;
 let canvasHeight;
 let containerWidth;
 
@@ -32,8 +37,7 @@ let R1 = 2;      // kOhm
 let R2 = 4;      // kOhm
 let R3 = 3;      // kOhm
 
-// Solved quantities (currents in mA through R1).
-// Positive means left to right, from Vs toward node A.
+// Solved quantities (currents in mA through R1)
 let I_v = 0;     // contribution from Vs alone
 let I_i = 0;     // contribution from Is alone
 let I_total = 0; // superposition result
@@ -87,8 +91,8 @@ function initLayout() {
     // Sliders
     let sx = 70;
     let sw = containerWidth - sx - 80;
-    let sy = drawHeight + chartHeight + 12;
-    let gap = 28;
+    let sy = drawHeight + chartHeight + 17;
+    let gap = 26;
     sliders = [
         { label: 'Vs', min: 0, max: 20, val: Vs, unit: 'V', x: sx, y: sy, w: sw },
         { label: 'Is', min: 0, max: 5, val: Is, unit: 'mA', x: sx, y: sy + gap, w: sw },
@@ -99,24 +103,53 @@ function initLayout() {
 }
 
 function solve() {
-    // Voltage source only: Is is open, so R2 carries no current and
-    // Vs drives R1 and R3 in series. V / kOhm gives mA.
-    I_v = Vs / (R1 + R3);
+    // V-source only (Is replaced with open circuit)
+    // Circuit: Vs -> R1 -> R3 in series (R2 branch is open since Is is removed)
+    // Wait - if Is is open, then R2 is disconnected (no current path through R2)
+    // Current through R1 and R3: I' = Vs / (R1 + R3)
+    // Node A voltage: VA = Vs * R3 / (R1 + R3)
+    // R2 has no current (open on far end)
+    I_v = Vs / (R1 + R3); // mA (since R in kOhm, V in V -> mA)
 
-    // Current source only: Vs is a short, so R1 and R3 are in parallel from
-    // node A to ground. Is enters node A through R2 and the current divider
-    // sends Is * R3 / (R1 + R3) through R1. That share leaves node A toward the
-    // left, against the reference direction, so it is negative.
-    I_i = -Is * R3 / (R1 + R3);
+    // I-source only (Vs replaced with short circuit)
+    // Circuit: Short where Vs was (left branch is wire)
+    // R1 is connected from top-left to A, left branch is shorted (wire from A-bottom to top-left)
+    // Actually: with Vs shorted, left branch is a wire.
+    // So R1 connects node A to GND (via the short).
+    // R3 connects node A to GND.
+    // R2 connects node A to the Is terminal.
+    // Is flows upward into node A's right side.
+    //
+    // At node A: R1 and R3 are both to GND, R2 goes to Is terminal (top-right).
+    // Network from Is perspective: Is in series with R2, connected to R1 || R3 to ground.
+    //
+    // Wait let me reconsider. The topology:
+    //   +--[R1]--A--[R2]--+
+    //   |        |        |
+    //  short    [R3]      Is (up)
+    //   |        |        |
+    //   +--------B--------+  (GND)
+    //
+    // With the short on the left: top-left and bottom-left are same node = GND.
+    // So R1 goes from GND to A. R3 goes from A to GND. R2 goes from A to top-right.
+    // Is goes from GND (bottom-right) to top-right (upward).
+    //
+    // Let's call the top-right node C.
+    // At node C: Is comes in, R2 goes to A.
+    // At node A: R1 to GND, R3 to GND, R2 to C.
+    //
+    // R1||R3 from A to GND = (R1*R3)/(R1+R3)
+    // Total from C: R2 + R1||R3
+    // Voltage at C: Vc = Is * (R2 + R1*R3/(R1+R3))
+    // Voltage at A: Va = Vc * (R1||R3) / (R2 + R1||R3) = Is * R1*R3/(R1+R3)
+    //
+    // Current through R1 flows from A to GND, i.e. leftward, against the reference direction:
+    // I_R1'' = -Va / R1 = -Is * R3 / (R1 + R3)
 
-    // Total by superposition (algebraic sum)
+    I_i = -Is * R3 / (R1 + R3); // mA
+
+    // Total by superposition
     I_total = I_v + I_i;
-}
-
-// Format a current with a true minus sign, avoiding "-0.00"
-function fmtI(val) {
-    let r = abs(val) < 0.005 ? 0 : val;
-    return (r < 0 ? '\u2212' : '') + nf(abs(r), 1, 2) + ' mA';
 }
 
 function draw() {
@@ -143,14 +176,14 @@ function draw() {
         noStroke();
         rect(b.x, b.y, b.w, b.h, 5);
         fill(255);
-        textSize(11);
+        textSize(12);
         textAlign(CENTER, CENTER);
         text(b.label, b.x + b.w / 2, b.y + b.h / 2);
     }
 
     // Circuit drawing area
     let cx = containerWidth / 2;
-    let cy = 170;
+    let cy = 166;
     drawCircuit(cx, cy, containerWidth * 0.65);
 
     // Separator before chart
@@ -159,7 +192,7 @@ function draw() {
     line(10, drawHeight, containerWidth - 10, drawHeight);
 
     // Bar chart
-    drawBarChart(containerWidth / 2, drawHeight + 10, containerWidth - 60, chartHeight - 20);
+    drawBarChart(containerWidth / 2, drawHeight + 6, containerWidth - 60, chartHeight - 10);
 
     // Separator before sliders
     stroke(200);
@@ -171,8 +204,8 @@ function draw() {
 }
 
 function drawCircuit(cx, cy, w) {
-    let hw = w * 0.38;
-    let hh = 70;
+    let hw = w * 0.45;
+    let hh = 62;
 
     let lx = cx - hw;
     let rx = cx + hw;
@@ -184,9 +217,9 @@ function drawCircuit(cx, cy, w) {
     strokeWeight(2.5);
     noFill();
 
-    // Top wires, leaving room for R1 and R2 and joining at node A
-    let r1x = (lx + mx) / 2;
-    let r2x = (mx + rx) / 2;
+    // Top wires
+    // (the resistor symbols add 8 px leads, so the gaps are 30 px either side of each centre)
+    let r1x = (lx + mx) / 2, r2x = (mx + rx) / 2;
     line(lx, ty, r1x - 30, ty);
     line(r1x + 30, ty, r2x - 30, ty);
     line(r2x + 30, ty, rx, ty);
@@ -195,8 +228,8 @@ function drawCircuit(cx, cy, w) {
     line(lx, by, rx, by);
 
     // Middle vertical (R3)
-    line(mx, ty, mx, cy - 28);
-    line(mx, cy + 28, mx, by);
+    line(mx, ty, mx, cy - 30);
+    line(mx, cy + 30, mx, by);
 
     // Left vertical
     if (viewMode === 2) {
@@ -206,15 +239,15 @@ function drawCircuit(cx, cy, w) {
         line(lx, ty, lx, by);
         // Label
         noStroke();
-        fill(COL_DEAD);
-        textSize(9);
+        fill(110);
+        textSize(11);
         textAlign(RIGHT, CENTER);
         text('(short)', lx - 6, cy);
         stroke(COL_WIRE);
         strokeWeight(2.5);
     } else {
-        line(lx, ty, lx, cy - 16);
-        line(lx, cy + 16, lx, by);
+        line(lx, ty, lx, cy - 13);
+        line(lx, cy + 13, lx, by);
     }
 
     // Right vertical
@@ -228,15 +261,15 @@ function drawCircuit(cx, cy, w) {
         line(rx - 5, cy - 18, rx + 5, cy - 18);
         line(rx - 5, cy + 18, rx + 5, cy + 18);
         noStroke();
-        fill(COL_DEAD);
-        textSize(9);
+        fill(110);
+        textSize(11);
         textAlign(LEFT, CENTER);
         text('(open)', rx + 8, cy);
         stroke(COL_WIRE);
         strokeWeight(2.5);
     } else {
-        line(rx, ty, rx, cy - 16);
-        line(rx, cy + 16, rx, by);
+        line(rx, ty, rx, cy - 13);
+        line(rx, cy + 13, rx, by);
     }
 
     // R1
@@ -264,56 +297,54 @@ function drawCircuit(cx, cy, w) {
     // Node labels
     fill(60);
     noStroke();
-    textSize(10);
+    textSize(12);
     textAlign(CENTER, BOTTOM);
     text('A', mx, ty - 5);
 
     // Current arrows based on view
     if (viewMode === 0 || viewMode === 3) {
         // Show total current through R1
-        drawCurrentArrow((lx + mx) / 2, ty - 22, 'I = ' + fmtI(I_total), COL_ITOT);
+        drawCurrentArrow((lx + mx) / 2, ty - 22, I_total, 'I = ' + nf(I_total, 1, 2) + ' mA', COL_ITOT);
     } else if (viewMode === 1) {
-        drawCurrentArrow((lx + mx) / 2, ty - 22, "I' = " + fmtI(I_v), COL_IV);
+        drawCurrentArrow((lx + mx) / 2, ty - 22, I_v, "I' = " + nf(I_v, 1, 2) + ' mA', COL_IV);
     } else if (viewMode === 2) {
-        drawCurrentArrow((lx + mx) / 2, ty - 22, "I'' = " + fmtI(I_i), COL_II);
+        drawCurrentArrow((lx + mx) / 2, ty - 22, I_i, "I'' = " + nf(I_i, 1, 2) + ' mA', COL_II);
     }
 
     // View description
     noStroke();
     fill(80);
-    textSize(11);
+    textSize(12);
     textAlign(CENTER, TOP);
     let desc = '';
     if (viewMode === 0) desc = 'Original circuit with both sources active';
     else if (viewMode === 1) desc = 'Current source replaced with OPEN circuit';
-    else if (viewMode === 2) desc = 'Voltage source replaced with SHORT circuit';
+    else if (viewMode === 2) desc = "Voltage source replaced with SHORT circuit. Is pushes current left through R1, so I'' is negative";
     else desc = 'Superposition: I = I\' + I\'\'';
-    text(desc, cx, by + 20);
-    textSize(10);
-    text('The arrow marks the positive direction. A negative current flows the other way.', cx, by + 38);
+    text(desc, cx, by + 16);
 }
 
-// The arrow always points in the reference direction (left to right).
-// The sign in the label shows the actual direction.
-function drawCurrentArrow(x, y, label, col) {
+function drawCurrentArrow(x, y, current, label, col) {
     push();
     translate(x, y);
 
+    let dir = 1;   // arrow = reference direction; the sign is in the value
     let len = 30;
 
     stroke(col);
     strokeWeight(2.5);
-    line(-len, 0, len, 0);
+    line(-len * dir, 0, len * dir, 0);
 
     // Arrowhead
     fill(col);
     noStroke();
-    triangle(len, 0, len - 7, -4, len - 7, 4);
+    let ax = len * dir;
+    triangle(ax, 0, ax - 7 * dir, -4, ax - 7 * dir, 4);
 
     // Label
     noStroke();
     fill(col);
-    textSize(11);
+    textSize(12);
     textAlign(CENTER, BOTTOM);
     text(label, 0, -6);
 
@@ -348,12 +379,12 @@ function drawResistor(x, y, label, valStr, horiz) {
 
     noStroke();
     fill(COL_R);
-    textSize(11);
+    textSize(12);
     textAlign(CENTER, TOP);
     text(label, 0, amp + 3);
-    textSize(9);
-    fill(100);
-    text(valStr, 0, amp + 16);
+    textSize(11);
+    fill(90);
+    text(valStr, 0, amp + 17);
 
     pop();
 }
@@ -386,12 +417,12 @@ function drawResistorV(x, y, label, valStr) {
 
     noStroke();
     fill(COL_R);
-    textSize(11);
+    textSize(12);
     textAlign(LEFT, CENTER);
-    text(label, amp + 5, -4);
-    textSize(9);
-    fill(100);
-    text(valStr, amp + 5, 10);
+    text(label, amp + 6, -7);
+    textSize(11);
+    fill(90);
+    text(valStr, amp + 6, 8);
 
     pop();
 }
@@ -412,12 +443,12 @@ function drawVoltageSource(x, y, valStr, dead) {
     text('+', 0, -8);
     text('\u2013', 0, 7);
 
-    textSize(10);
+    textSize(12);
     textAlign(RIGHT, CENTER);
     text('Vs', -18, -9);
-    textSize(9);
-    fill(100);
-    text(valStr, -18, 5);
+    textSize(11);
+    fill(90);
+    text(valStr, -18, 6);
 
     pop();
 }
@@ -439,12 +470,12 @@ function drawCurrentSource(x, y, valStr, dead) {
 
     noStroke();
     fill(dead ? COL_DEAD : COL_IS);
-    textSize(10);
+    textSize(12);
     textAlign(LEFT, CENTER);
     text('Is', 18, -9);
-    textSize(9);
-    fill(100);
-    text(valStr, 18, 5);
+    textSize(11);
+    fill(90);
+    text(valStr, 18, 6);
 
     pop();
 }
@@ -463,24 +494,25 @@ function drawBarChart(cx, topY, totalW, totalH) {
     let gap = barW * 0.6;
     let groupW = barW * 3 + gap * 2;
     let startX = cx - groupW / 2;
-
     // Title
     fill(40);
     noStroke();
     textSize(13);
     textAlign(CENTER, TOP);
-    text('Current through R1 by Superposition', cx, topY);
+    text('Current through R1 by Superposition (positive = left to right)', cx, topY);
 
-    // Scale. The zero line moves so positive and negative bars both fit.
-    let plotTop = topY + 32;
-    let plotBottom = topY + totalH - 40;
-    let maxPos = max(I_v, I_i, I_total, 0);
-    let maxNeg = max(-I_v, -I_i, -I_total, 0);
-    let scale = (plotBottom - plotTop) / max(maxPos + maxNeg, 0.5);
-    let baseY = plotBottom - maxNeg * scale;
-    let labelY = topY + totalH - 24;
+    // Vertical layout: title, value labels, bars, value labels (negative bars), names.
+    // The zero line moves so that positive and negative bars both fit.
+    let vals = [I_v, I_i, I_total];
+    let maxPos = max(0, max(vals));
+    let maxNeg = max(0, -min(vals));
+    let zoneTop = topY + 33;
+    let zoneBot = topY + totalH - 31 - (maxNeg > 0 ? 15 : 0);
+    let scale = (zoneBot - zoneTop) / max(maxPos + maxNeg, 0.5);
+    let baseY = zoneBot - maxNeg * scale;
+    let nameY = topY + totalH - 28;
 
-    // Zero line
+    // Zero axis
     stroke(150);
     strokeWeight(1);
     line(startX - 10, baseY, startX + groupW + 10, baseY);
@@ -510,26 +542,25 @@ function drawBarChart(cx, topY, totalW, totalH) {
         fill(40);
         textSize(11);
         textAlign(CENTER, bh >= 0 ? BOTTOM : TOP);
-        let vy = bh >= 0 ? baseY - bh - 3 : baseY - bh + 3;
-        text(fmtI(b.val), bx + barW / 2, vy);
+        let vy = bh >= 0 ? baseY - bh - 2 : baseY - bh + 3;
+        text(nf(b.val, 1, 2) + ' mA', bx + barW / 2, vy);
 
         // Label below
         fill(60);
-        textSize(10);
+        textSize(12);
         textAlign(CENTER, TOP);
-        text(b.label, bx + barW / 2, labelY);
-        fill(120);
-        textSize(8);
-        text(b.sub, bx + barW / 2, labelY + 12);
+        text(b.label, bx + barW / 2, nameY);
+        fill(100);
+        textSize(11);
+        text(b.sub, bx + barW / 2, nameY + 14);
     }
 
     // Plus and equals signs
     fill(80);
     textSize(18);
     textAlign(CENTER, CENTER);
-    let signY = (plotTop + plotBottom) / 2;
-    text('+', startX + barW + gap / 2, signY);
-    text('=', startX + barW * 2 + gap * 1.5, signY);
+    text('+', startX + barW + gap / 2, nameY + 7);
+    text('=', startX + barW * 2 + gap * 1.5, nameY + 7);
 }
 
 function drawSliders() {
@@ -541,7 +572,7 @@ function drawSliders() {
         fill(40);
         textSize(12);
         textAlign(RIGHT, CENTER);
-        text(s.label + ':', s.x - 8, y);
+        text(s.label + ':', s.x - 14, y);
 
         stroke(180);
         strokeWeight(2);
@@ -559,9 +590,9 @@ function drawSliders() {
         ellipse(tx, y, 14, 14);
 
         fill(80);
-        textSize(10);
+        textSize(12);
         textAlign(LEFT, CENTER);
-        text(nf(s.val, 1, 1) + ' ' + s.unit, s.x + s.w + 6, y);
+        text(nf(s.val, 1, 1) + ' ' + s.unit, s.x + s.w + 13, y);
     }
 }
 
@@ -595,7 +626,7 @@ function mouseDragged() {
     if (draggingSlider >= 0) {
         let s = sliders[draggingSlider];
         let t = constrain((mouseX - s.x) / s.w, 0, 1);
-        s.val = round((s.min + t * (s.max - s.min)) * 10) / 10; // 0.1 steps
+        s.val = round((s.min + t * (s.max - s.min)) * 10) / 10;   // 0.1 steps without float residue
         s.val = constrain(s.val, s.min, s.max);
 
         Vs = sliders[0].val;

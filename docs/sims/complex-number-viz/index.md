@@ -11,7 +11,7 @@ quality_score: 100
 
 # Complex Number Visualizer
 
-<iframe src="main.html" height="562px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="564px" width="100%" scrolling="no"></iframe>
 
 [Run the Complex Number Visualizer MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -65,7 +65,7 @@ You can add this MicroSim to any web page by adding this to your HTML:
 
 ```html
 <iframe src="https://dmccreary.github.io/circuits/sims/complex-number-viz/main.html"
-        height="562px"
+        height="564px"
         width="100%"
         scrolling="no"></iframe>
 ```

@@ -11,13 +11,13 @@ hide:
 ---
 # My MicroSim
 
-<iframe src="./main.html" height="480px" scrolling="no"
+<iframe src="./main.html" height="454px" scrolling="no"
   style="overflow: hidden;"></iframe>
 
 You can include this MicroSim in your course by pasting the following HTML directly into your web page.
 
 ```html
-<iframe src="https://dmccreary.github.io/signal-processing/sims/SIM_NAME/main.html" height="480px" scrolling="no"
+<iframe src="https://dmccreary.github.io/circuits/sims/SIM_NAME/main.html" height="454px" scrolling="no"
   style="overflow: hidden;"></iframe>
 ```
 

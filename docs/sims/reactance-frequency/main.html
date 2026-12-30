@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 460 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,27 +7,40 @@
     <title>Reactance vs Frequency</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* The canvas and the sliders share this box, so they stay lined up */
+        main { display: block; position: relative; margin: 0 auto; max-width: 710px; }
         canvas { display: block; }
+        input[type=range] { margin: 0; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Reactance vs Frequency
 // Chapter 9: Phasors and Complex Impedance
 // Log-log plot: XL (red, rising) and XC (blue, falling) vs frequency
 
-const CANVAS_WIDTH   = 670;
-const DRAW_HEIGHT    = 370;
-const CONTROL_HEIGHT = 80;
+const DRAW_HEIGHT    = 382;
+const CONTROL_HEIGHT = 78;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 
-// Plot area
-const PLX = 60, PLY = 40, PLW = 540, PLH = 280;
+// The canvas follows the frame width between these limits
+const MIN_WIDTH = 600, MAX_WIDTH = 710;
+let canvasWidth = 670;
+
+// Plot area (PLW is set from the canvas width) and the panel to its right
+const PLX = 72, PLY = 66, PLH = 270;
+const INFO_W = 130;
+let PLW;
+
+// Control rows (centre lines) and the space kept for slider labels
+const ROW1 = DRAW_HEIGHT + 21, ROW2 = DRAW_HEIGHT + 53;
+const LABEL_W = 172;
 
 let lSlider, cSlider, fSlider;
 let logMode = true;
-let logBtn = { x: 510, y: DRAW_HEIGHT + 28, w: 110, h: 28 };
+let logBtn = { x: 0, y: ROW2 - 13, w: 116, h: 26 };
 
 // L: 0.1mH - 100mH (log), C: 1nF - 100µF (log), f: 10Hz - 1MHz (log)
 const L_MIN = 0.0001, L_MAX = 0.1;      // H
@@ -34,28 +48,48 @@ const C_MIN = 1e-9,   C_MAX = 100e-6;   // F
 const F_MIN = 10,     F_MAX = 1e6;      // Hz
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
-    textFont('monospace');
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
+    textFont('Menlo, Consolas, monospace');
 
-    let sy = DRAW_HEIGHT + 10;
-
-    lSlider = createSlider(0, 100, 33, 0.5);   // maps to log scale
-    lSlider.position(70, sy);
-    lSlider.size(130);
-    lSlider.style('cursor', 'pointer');
-
-    cSlider = createSlider(0, 100, 40, 0.5);
-    cSlider.position(280, sy);
-    cSlider.size(130);
-    cSlider.style('cursor', 'pointer');
-
-    fSlider = createSlider(0, 100, 50, 0.5);
-    fSlider.position(70, sy + 32);
-    fSlider.size(340);
-    fSlider.style('cursor', 'pointer');
+    lSlider = makeSlider(0, 100, 33, 0.5);   // maps to log scale
+    cSlider = makeSlider(0, 100, 40, 0.5);
+    fSlider = makeSlider(0, 100, 50, 0.5);
+    layoutControls();
 }
 
+function updateCanvasSize() {
+    canvasWidth = constrain(document.querySelector('main').clientWidth, MIN_WIDTH, MAX_WIDTH);
+    PLW = canvasWidth - PLX - INFO_W - 32;
+}
+
+function layoutControls() {
+    let half = canvasWidth / 2;
+    logBtn.x = canvasWidth - 16 - logBtn.w;
+    placeSlider(lSlider, LABEL_W, ROW1, half - LABEL_W - 12);
+    placeSlider(cSlider, half + LABEL_W, ROW1, half - LABEL_W - 16);
+    placeSlider(fSlider, LABEL_W, ROW2, logBtn.x - 20 - LABEL_W);
+}
+
+function makeSlider(lo, hi, val, step) {
+    let s = createSlider(lo, hi, val, step);
+    s.parent(document.querySelector('main'));
+    s.style('cursor', 'pointer');
+    return s;
+}
+
+// Centre the slider track on height cy
+function placeSlider(s, x, cy, w) {
+    s.size(w);
+    s.position(x, cy - s.elt.offsetHeight / 2);
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    layoutControls();
+}
 function logMap(t, lo, hi) {
     return lo * pow(hi / lo, t / 100);
 }
@@ -66,30 +100,36 @@ function draw() {
     let f  = logMap(fSlider.value(), F_MIN, F_MAX);
     let f0 = 1 / (TWO_PI * sqrt(L * C));
 
+    setLinearRange(TWO_PI * f0 * L, f0);
+
     background(240);
+    textAlign(LEFT, BASELINE);
     drawPlot(L, C, f, f0);
     drawInfoPanel(L, C, f, f0);
-    drawControls(L, C, f, f0);
+    drawControls(L, C, f);
 }
 
 function drawPlot(L, C, fMark, f0) {
+    // Title and curve names, above the plot
+    noStroke(); fill(40); textSize(14); textAlign(CENTER);
+    text("Reactance vs Frequency", PLX + PLW / 2, 20);
+    textSize(11); textAlign(LEFT);
+    fill(200, 50, 50);
+    text("XL = 2πfL (rises with f)", PLX, 41);
+    textAlign(RIGHT); fill(40, 100, 220);
+    text("XC = 1/(2πfC) (falls with f)", PLX + PLW, 41);
+
     // Background
     fill(255); stroke(180); strokeWeight(1);
-    rect(PLX - 6, PLY - 6, PLW + 14, PLH + 14, 4);
+    rect(PLX, PLY, PLW, PLH);
 
-    // Grid lines (log)
-    let fDecades = [10, 100, 1e3, 1e4, 1e5, 1e6];
-    let xDecades = [1, 10, 100, 1e3, 1e4];
+    let fTicks = logMode ? [10, 100, 1e3, 1e4, 1e5, 1e6] : linearTicks(fLinMax);
+    let xTicks = logMode ? [0.1, 1, 10, 100, 1e3, 1e4, 1e5] : linearTicks(xLinMax);
 
+    // Grid lines
     stroke(235); strokeWeight(1);
-    for (let fd of fDecades) {
-        let x = fToX(fd);
-        if (x >= PLX && x <= PLX + PLW) line(x, PLY, x, PLY + PLH);
-    }
-    for (let xd of xDecades) {
-        let y = xToY(xd);
-        if (y >= PLY && y <= PLY + PLH) line(PLX, y, PLX + PLW, y);
-    }
+    for (let ft of fTicks) line(fToX(ft), PLY, fToX(ft), PLY + PLH);
+    for (let xt of xTicks) line(PLX, xToY(xt), PLX + PLW, xToY(xt));
 
     // Axes
     stroke(120); strokeWeight(1.5);
@@ -97,32 +137,30 @@ function drawPlot(L, C, fMark, f0) {
     line(PLX, PLY + PLH, PLX + PLW, PLY + PLH);
 
     // Axis labels (frequency)
-    noStroke(); fill(80); textSize(9); textAlign(CENTER);
-    for (let fd of fDecades) {
-        let x = fToX(fd);
-        if (x < PLX || x > PLX + PLW) continue;
-        text(fmtHz(fd), x, PLY + PLH + 14);
+    textSize(11); textAlign(CENTER);
+    for (let ft of fTicks) {
+        let x = fToX(ft);
         stroke(160); strokeWeight(1);
         line(x, PLY + PLH, x, PLY + PLH + 4);
-        noStroke();
+        noStroke(); fill(80);
+        text(fmtTick(ft, "Hz"), x, PLY + PLH + 16);
     }
 
     // Reactance axis labels
     textAlign(RIGHT);
-    for (let xd of xDecades) {
-        let y = xToY(xd);
-        if (y < PLY || y > PLY + PLH) continue;
-        text(fmtOhm(xd), PLX - 4, y + 4);
+    for (let xt of xTicks) {
+        let y = xToY(xt);
         stroke(160); strokeWeight(1);
-        line(PLX - 3, y, PLX, y);
-        noStroke();
+        line(PLX - 4, y, PLX, y);
+        noStroke(); fill(80);
+        text(fmtTick(xt, "Ω"), PLX - 6, y + 4);
     }
 
     // Axis titles
     noStroke(); fill(60); textSize(11); textAlign(CENTER);
-    text("Frequency (Hz)", PLX + PLW / 2, PLY + PLH + 30);
+    text("Frequency (Hz)", PLX + PLW / 2, PLY + PLH + 34);
     push();
-    translate(18, PLY + PLH / 2);
+    translate(13, PLY + PLH / 2);
     rotate(-HALF_PI);
     text("Reactance (Ω)", 0, 0);
     pop();
@@ -139,19 +177,17 @@ function drawPlot(L, C, fMark, f0) {
     for (let i = 0; i <= PLW; i++) {
         let f = xToF(PLX + i);
         let XL = TWO_PI * f * L;
-        let y = xToY(XL);
-        vertex(PLX + i, y);
+        vertex(PLX + i, xToY(XL));
     }
     endShape();
 
     // XC curve (blue)
     stroke(40, 100, 220); strokeWeight(2); noFill();
     beginShape();
-    for (let i = 0; i <= PLW; i++) {
+    for (let i = logMode ? 0 : 1; i <= PLW; i++) {
         let f = xToF(PLX + i);
         let XC = 1 / (TWO_PI * f * C);
-        let y = xToY(XC);
-        vertex(PLX + i, y);
+        vertex(PLX + i, xToY(XC));
     }
     endShape();
 
@@ -159,25 +195,23 @@ function drawPlot(L, C, fMark, f0) {
 
     // Resonant frequency vertical line
     let xf0 = fToX(f0);
+    let xFm = fToX(fMark);
     if (xf0 >= PLX && xf0 <= PLX + PLW) {
         stroke(100, 60, 180); strokeWeight(1.5);
         drawingContext.setLineDash([5, 4]);
         line(xf0, PLY, xf0, PLY + PLH);
         drawingContext.setLineDash([]);
-        noStroke(); fill(100, 60, 180); textSize(10); textAlign(CENTER);
+        noStroke(); fill(100, 60, 180); textSize(12); textAlign(CENTER);
         text("f₀", xf0, PLY - 6);
         let XatF0 = TWO_PI * f0 * L;
         let yF0 = xToY(XatF0);
         if (yF0 >= PLY && yF0 <= PLY + PLH) {
             fill(100, 60, 180); noStroke();
             ellipse(xf0, yF0, 8, 8);
-            textSize(9); textAlign(LEFT);
-            text("XL=XC=" + fmtOhm(XatF0), xf0 + 5, yF0 - 4);
         }
     }
 
     // Current frequency marker
-    let xFm = fToX(fMark);
     if (xFm >= PLX && xFm <= PLX + PLW) {
         let XL = TWO_PI * fMark * L;
         let XC = 1 / (TWO_PI * fMark * C);
@@ -193,118 +227,157 @@ function drawPlot(L, C, fMark, f0) {
         if (yL >= PLY && yL <= PLY + PLH) ellipse(xFm, yL, 9, 9);
         fill(40, 100, 220);
         if (yC >= PLY && yC <= PLY + PLH) ellipse(xFm, yC, 9, 9);
+    } else {
+        // Only possible on the linear axis, which is scaled around f₀
+        noStroke(); fill(50); textSize(11); textAlign(RIGHT);
+        text("cursor f is off scale →", PLX + PLW - 6, PLY + PLH - 38);
     }
 
-    // Curve labels
-    noStroke(); fill(200, 50, 50); textSize(10); textAlign(LEFT);
-    text("XL = 2πfL  (rises with f)", PLX + 8, PLY + 20);
-    fill(40, 100, 220);
-    text("XC = 1/(2πfC)  (falls with f)", PLX + 8, PLY + PLH - 10);
+    // Crossing label, in the gap between the curves on the side without the cursor line.
+    // Near the frame edge it may have to share space with that line, so it gets a backing patch.
+    let yX = xToY(TWO_PI * f0 * L);
+    if (xf0 >= PLX && xf0 <= PLX + PLW && yX >= PLY && yX <= PLY + PLH) {
+        textSize(11);
+        let lbl = "XL=XC=" + fmtOhm(TWO_PI * f0 * L), lw = textWidth(lbl) + 18;
+        let right = xFm < xf0 || xFm > xf0 + lw;
+        if (xf0 + lw > PLX + PLW) right = false;
+        if (xf0 - lw < PLX) right = true;
+        noStroke(); fill(255);
+        rect(right ? xf0 + 14 : xf0 - lw + 2, yX - 6, lw - 14, 12);
+        fill(100, 60, 180); textAlign(right ? LEFT : RIGHT, CENTER);
+        text(lbl, xf0 + (right ? 16 : -16), yX);
+        textAlign(LEFT, BASELINE);
+    }
 }
 
 function drawInfoPanel(L, C, fMark, f0) {
-    let px = PLX + PLW + 12, py = PLY - 6, pw = CANVAS_WIDTH - px - 6, ph = PLH + 14;
+    let px = canvasWidth - INFO_W - 6, py = 8, pw = INFO_W, ph = DRAW_HEIGHT - 18;
     fill(252); stroke(200); strokeWeight(1);
     rect(px, py, pw, ph, 4);
 
     let XL  = TWO_PI * fMark * L;
     let XC  = 1 / (TWO_PI * fMark * C);
     let X0  = TWO_PI * f0 * L;
+    let tx  = px + 10;
 
-    noStroke(); fill(40); textSize(11); textAlign(CENTER);
-    text("At cursor f:", px + pw / 2, py + 18);
+    panelHeading("At cursor f", px, pw, py + 20);
 
-    fill(200, 50, 50); textSize(10); textAlign(LEFT);
-    text("XL =", px + 6, py + 36);
-    text(fmtOhm(XL), px + 6, py + 50);
-
+    textSize(12); textAlign(LEFT);
+    fill(200, 50, 50);
+    text("XL = " + fmtOhm(XL), tx, py + 46);
     fill(40, 100, 220);
-    text("XC =", px + 6, py + 70);
-    text(fmtOhm(XC), px + 6, py + 84);
+    text("XC = " + fmtOhm(XC), tx, py + 68);
 
-    noStroke(); fill(60); textSize(10); textAlign(LEFT);
     let diff = XL - XC;
-    let diffStr = diff >= 0 ? "XL > XC" : "XC > XL";
-    fill(abs(diff) < 1 ? color(100, 60, 180) : color(80));
-    text(diffStr, px + 6, py + 102);
+    let near = abs(diff) < 0.02 * X0;
+    let diffStr = near ? "XL ≈ XC" : diff > 0 ? "XL > XC" : "XC > XL";
+    fill(near ? color(100, 60, 180) : color(80));
+    text(diffStr, tx, py + 90);
 
     // Resonance info
-    noStroke(); fill(40); textSize(10); textAlign(CENTER);
-    text("─── Resonance ───", px + pw / 2, py + 122);
-    fill(100, 60, 180); textSize(10); textAlign(LEFT);
-    text("f₀ =", px + 6, py + 140);
-    text(fmtHz(f0), px + 6, py + 154);
-    text("XL=XC =", px + 6, py + 172);
-    text(fmtOhm(X0), px + 6, py + 186);
+    panelHeading("Resonance", px, pw, py + 132);
+    fill(100, 60, 180); textSize(12); textAlign(LEFT);
+    text("f₀ = " + fmtHz(f0), tx, py + 158);
+    text("XL = XC =", tx, py + 180);
+    text(fmtOhm(X0), tx, py + 198);
 
     // Component values
-    noStroke(); fill(40); textSize(10); textAlign(CENTER);
-    text("─── Components ───", px + pw / 2, py + 210);
-    fill(80); textSize(10); textAlign(LEFT);
-    text("L = " + fmtH(L), px + 6, py + 228);
-    text("C = " + fmtF(C), px + 6, py + 244);
+    panelHeading("Components", px, pw, py + 240);
+    fill(80); textSize(12); textAlign(LEFT);
+    text("L = " + fmtH(L), tx, py + 266);
+    text("C = " + fmtF(C), tx, py + 288);
 }
 
-function drawControls(L, C, f, f0) {
+// Centred heading with a rule under it
+function panelHeading(s, px, pw, y) {
+    stroke(200); strokeWeight(1);
+    line(px + 10, y + 7, px + pw - 10, y + 7);
+    noStroke(); fill(40); textSize(12); textAlign(CENTER);
+    text(s, px + pw / 2, y);
+}
+
+function drawControls(L, C, f) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth - 1, CONTROL_HEIGHT - 1);
 
-    noStroke(); fill(50); textSize(10); textAlign(RIGHT);
-    text("Inductance L:", 65, DRAW_HEIGHT + 20);
-    text("Frequency f:", 65, DRAW_HEIGHT + 52);
-    text("Capacitance C:", 275, DRAW_HEIGHT + 20);
-
-    fill(20, 80, 180); textSize(10); textAlign(LEFT);
-    text(fmtH(L), 205, DRAW_HEIGHT + 20);
-    text(fmtHz(f), 415, DRAW_HEIGHT + 52);
-    text(fmtF(C), 415, DRAW_HEIGHT + 20);
+    // Slider labels: name and value to the left of each track
+    let lx1 = LABEL_W - 12, lx2 = canvasWidth / 2 + LABEL_W - 12;
+    noStroke(); fill(20, 80, 180); textSize(11); textAlign(RIGHT, CENTER);
+    text("Inductance L: " + fmtH(L), lx1, ROW1);
+    text("Frequency f: " + fmtHz(f), lx1, ROW2);
+    text("Capacitance C: " + fmtF(C), lx2, ROW1);
 
     // Log/linear toggle
     let lb = logBtn;
-    fill(logMode ? color(60, 120, 200) : color(180));
+    fill(logMode ? color(60, 120, 200) : color(200));
     stroke(logMode ? color(40, 90, 160) : color(130));
     strokeWeight(1);
     rect(lb.x, lb.y, lb.w, lb.h, 4);
-    noStroke(); fill(logMode ? 255 : 50); textSize(10); textAlign(CENTER, CENTER);
+    noStroke(); fill(logMode ? 255 : 50); textSize(11); textAlign(CENTER, CENTER);
     text(logMode ? "Log Scale ✓" : "Linear Scale", lb.x + lb.w / 2, lb.y + lb.h / 2);
+    textAlign(LEFT, BASELINE);
 }
 
 // ─── Mapping helpers ─────────────────────────────────────────────────────────
 const X_MIN = 0.1, X_MAX = 1e5;  // reactance range (Ω)
+let fLinMax = 1, xLinMax = 1;    // linear axes run from 0 to these values
 
+// Linear axes are scaled around the crossover, so both curves stay in view
+function setLinearRange(X0, f0) {
+    fLinMax = 4 * f0;
+    xLinMax = 4 * X0;
+}
+function linearTicks(maxVal) {
+    let step = pow(10, floor(log(maxVal) / log(10)));
+    if (maxVal / step < 2.5) step /= 2;
+    if (maxVal / step > 5) step *= 2;
+    let ticks = [];
+    for (let v = 0; v <= maxVal * 1.0001; v += step) ticks.push(v);
+    return ticks;
+}
 function fToX(f) {
+    if (!logMode) return map(f, 0, fLinMax, PLX, PLX + PLW);
     return map(log(f) / log(10), log(F_MIN) / log(10), log(F_MAX) / log(10), PLX, PLX + PLW);
 }
 function xToF(px) {
     let t = map(px, PLX, PLX + PLW, 0, 1);
+    if (!logMode) return t * fLinMax;
     return pow(10, map(t, 0, 1, log(F_MIN) / log(10), log(F_MAX) / log(10)));
 }
 function xToY(X) {
+    if (!logMode) return map(X, 0, xLinMax, PLY + PLH, PLY);
     X = max(X, 0.01);
     return map(log(X) / log(10), log(X_MIN) / log(10), log(X_MAX) / log(10), PLY + PLH, PLY);
 }
 
 // ─── Formatters ──────────────────────────────────────────────────────────────
+// Three significant digits. The units change at 999.5 so nothing prints as "1.00e+3".
 function fmtHz(f) {
-    if (f >= 1e6) return (f / 1e6).toPrecision(3) + " MHz";
-    if (f >= 1e3) return (f / 1e3).toPrecision(3) + " kHz";
+    if (f >= 0.9995e6) return (f / 1e6).toPrecision(3) + " MHz";
+    if (f >= 999.5) return (f / 1e3).toPrecision(3) + " kHz";
     return f.toPrecision(3) + " Hz";
 }
 function fmtOhm(x) {
-    if (x >= 1e6) return (x / 1e6).toPrecision(3) + " MΩ";
-    if (x >= 1e3) return (x / 1e3).toPrecision(3) + " kΩ";
-    return x.toPrecision(3) + " Ω";
+    if (x >= 0.9995e6) return (x / 1e6).toPrecision(3) + " MΩ";
+    if (x >= 999.5) return (x / 1e3).toPrecision(3) + " kΩ";
+    if (x >= 0.9995) return x.toPrecision(3) + " Ω";
+    return (x * 1e3).toPrecision(3) + " mΩ";
 }
 function fmtH(h) {
-    if (h >= 1)    return h.toPrecision(3) + " H";
-    if (h >= 1e-3) return (h * 1e3).toPrecision(3) + " mH";
+    if (h >= 0.9995)    return h.toPrecision(3) + " H";
+    if (h >= 0.9995e-3) return (h * 1e3).toPrecision(3) + " mH";
     return (h * 1e6).toPrecision(3) + " µH";
 }
 function fmtF(c) {
-    if (c >= 1e-3) return (c * 1e3).toPrecision(3) + " mF";
-    if (c >= 1e-6) return (c * 1e6).toPrecision(3) + " µF";
-    if (c >= 1e-9) return (c * 1e9).toPrecision(3) + " nF";
+    if (c >= 0.9995e-3) return (c * 1e3).toPrecision(3) + " mF";
+    if (c >= 0.9995e-6) return (c * 1e6).toPrecision(3) + " µF";
+    if (c >= 0.9995e-9) return (c * 1e9).toPrecision(3) + " nF";
     return (c * 1e12).toPrecision(3) + " pF";
+}
+// Short tick labels: "10 kHz", "2.5 Ω"
+function fmtTick(v, unit) {
+    let k = v >= 1e6 ? [1e6, "M"] : v >= 1e3 ? [1e3, "k"] : [1, ""];
+    return parseFloat((v / k[0]).toPrecision(3)) + " " + k[1] + unit;
 }
 
 function mousePressed() {

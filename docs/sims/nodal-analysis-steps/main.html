@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 505 -->
+<!-- design size 660 x 505, scaled to the frame width by CSS -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,6 +11,9 @@
   <style>
     body { margin: 0; background: #f0f0f0; display: flex; justify-content: center; }
     canvas { display: block; }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
   </style>
 </head>
 <body>
@@ -26,9 +31,9 @@
 
 // ── Canvas layout ─────────────────────────────────────────────────────────────
 const CW     = 660;   // canvas width (fixed)
-const DRAW_H = 480;   // drawing region height
-const CTRL_H = 80;    // controls strip height
-const CH     = DRAW_H + CTRL_H;  // 560
+const DRAW_H = 435;   // drawing region height
+const CTRL_H = 70;    // controls strip height
+const CH     = DRAW_H + CTRL_H;  // 505
 
 // ── Panel split ───────────────────────────────────────────────────────────────
 const CIRC_W = 450;              // left (circuit) panel width
@@ -36,9 +41,9 @@ const EQ_X   = 458;              // equation panel x-start
 const EQ_W   = CW - EQ_X - 4;   // ~198px
 
 // ── Circuit node positions ────────────────────────────────────────────────────
-const VS_X   = 65;   // voltage source x-center
-const V1_X   = 240;  // V1 node x
-const V2_X   = 390;  // V2 node x
+const VS_X   = 58;   // voltage source x-center
+const V1_X   = 228;  // V1 node x
+const V2_X   = 372;  // V2 node x
 const TOP_Y  = 120;  // top rail y
 const GND_Y  = 380;  // ground rail y
 const SRC_CY = 250;  // voltage source circle center y
@@ -64,14 +69,14 @@ function setup() {
   const canvas = createCanvas(CW, CH);
   canvas.parent(document.querySelector('main') || document.body);
 
-  const BY = DRAW_H + 22;
+  const BY = DRAW_H + 20;
   const BH = 30;
   btnPrev    = { x: 15,  y: BY, w: 90,  h: BH, label: '← Prev' };
   btnNext    = { x: 115, y: BY, w: 110, h: BH, label: 'Next Step →' };
   btnReset   = { x: 235, y: BY, w: 70,  h: BH, label: 'Reset' };
   cbCurrents = { x: 320, y: BY + 6, sz: 18, label: 'Show All Currents' };
 
-  describe('Nodal analysis step-through: six steps from node identification through branch current calculation', LABEL);
+  describe('Nodal analysis step-through: six steps from node identification through branch current calculation');
 }
 
 function draw() {
@@ -108,9 +113,9 @@ function draw() {
   textAlign(CENTER, TOP);
   text('Nodal Analysis — Three-Node Circuit', CIRC_W / 2, 10);
 
-  // Draw layers in order
-  drawCircuit();
+  // Draw layers in order. Highlights go first so they never tint or cut the labels
   drawHighlights();
+  drawCircuit();
   if (showAllCurrents || currentStep >= 2) {
     drawCurrentArrows(showAllCurrents || currentStep === 6);
   }
@@ -153,9 +158,9 @@ function drawCircuit() {
   line(VS_X + 25 + 120, TOP_Y, V1_X, TOP_Y);                    // post-R1 wire
 
   // ── Top rail: V1 → R3 → V2 ──
-  line(V1_X, TOP_Y, V1_X + 15, TOP_Y);                           // pre-R3 wire
-  drawResistor(V1_X + 15, TOP_Y - 20, 105, 40, lineWidth, HORIZONTAL, 'R3=2kΩ', TOP);
-  line(V1_X + 15 + 105, TOP_Y, V2_X, TOP_Y);                    // post-R3 wire
+  line(V1_X, TOP_Y, V1_X + 34, TOP_Y);                           // pre-R3 wire
+  drawResistor(V1_X + 34, TOP_Y - 20, 102, 40, lineWidth, HORIZONTAL, 'R3=2kΩ', TOP);
+  line(V1_X + 34 + 102, TOP_Y, V2_X, TOP_Y);                    // post-R3 wire
 
   // ── R2 vertical: V1 → GND (midline at V1_X) ──
   drawResistor(V1_X - 12, TOP_Y, 24, GND_Y - TOP_Y, lineWidth, VERTICAL, 'R2=2kΩ', RIGHT);
@@ -210,7 +215,7 @@ function drawGND(x, y) {
 function drawHighlights() {
   noStroke();
   const colV    = GND_Y - TOP_Y + 80;
-  const colTopY = TOP_Y - 65;
+  const colTopY = TOP_Y - 65;   // columns span the node, the resistor and its label
   switch (currentStep) {
     case 1:
       // Highlight all nodes (yellow halos)
@@ -229,18 +234,18 @@ function drawHighlights() {
     case 2:
       // Highlight V1 column
       fill(255, 200, 40, 80);
-      rect(V1_X - 52, colTopY, 104, colV, 10);
+      rect(V1_X - 20, colTopY, 82, colV, 10);
       break;
     case 3:
       // Highlight V2 column
       fill(255, 200, 40, 80);
-      rect(V2_X - 52, colTopY, 104, colV, 10);
+      rect(V2_X - 20, colTopY, 82, colV, 10);
       break;
     case 4:
       // Both columns — blue tint for matrix context
       fill(100, 170, 255, 70);
-      rect(V1_X - 52, colTopY, 104, colV, 10);
-      rect(V2_X - 52, colTopY, 104, colV, 10);
+      rect(V1_X - 20, colTopY, 82, colV, 10);
+      rect(V2_X - 20, colTopY, 82, colV, 10);
       break;
     case 5:
       // Green glow — solution found
@@ -251,7 +256,7 @@ function drawHighlights() {
     case 6:
       // Orange tint over the entire top rail (all branches active)
       fill(255, 140, 0, 55);
-      rect(VS_X - 10, TOP_Y - 70, V2_X - VS_X + 20, 85, 8);
+      rect(VS_X - 14, TOP_Y - 89, V2_X - VS_X + 38, 108, 8);
       break;
   }
 }
@@ -265,20 +270,20 @@ function drawCurrentArrows(showValues) {
 
   // I_R1: rightward above R1 (Vs → V1)
   drawArrow(VS_X + 55, arY, VS_X + 115, arY, color(180, 30, 30));
-  // I_R2: downward through R2 (V1 → GND)
-  drawArrow(V1_X + 30, TOP_Y + 100, V1_X + 30, TOP_Y + 170, color(180, 30, 30));
+  // I_R2: downward through R2 (V1 → GND), below the R2 label
+  drawArrow(V1_X + 26, TOP_Y + 150, V1_X + 26, TOP_Y + 215, color(180, 30, 30));
   // I_R3: rightward above R3 (V1 → V2)
-  drawArrow(V1_X + 50, arY, V1_X + 90, arY, color(180, 30, 30));
+  drawArrow(V1_X + 67, arY, V1_X + 107, arY, color(180, 30, 30));
   // I_R4: downward through R4 (V2 → GND)
-  drawArrow(V2_X + 30, TOP_Y + 100, V2_X + 30, TOP_Y + 170, color(180, 30, 30));
+  drawArrow(V2_X + 26, TOP_Y + 150, V2_X + 26, TOP_Y + 215, color(180, 30, 30));
 
   if (showValues) {
     fill(150, 20, 20); noStroke();
-    textFont('sans-serif'); textSize(11); textAlign(CENTER, CENTER);
+    textFont('sans-serif'); textSize(12); textAlign(CENTER, CENTER);
     text('4mA', VS_X + 85, arY - 12);
-    text('3mA', V1_X + 48, TOP_Y + 140);
-    text('1mA', V1_X + 70, arY - 12);
-    text('1mA', V2_X + 48, TOP_Y + 140);
+    text('3mA', V1_X + 47, TOP_Y + 182);
+    text('1mA', V1_X + 87, arY - 12);
+    text('1mA', V2_X + 47, TOP_Y + 182);
   }
 }
 
@@ -503,7 +508,7 @@ function mousePressed() {
     showAllCurrents = false;
   } else {
     let cx = cbCurrents.x, cy = cbCurrents.y, sz = cbCurrents.sz;
-    if (mouseX >= cx && mouseX <= cx + sz &&
+    if (mouseX >= cx && mouseX <= cx + sz + 125 &&   // box and its label
         mouseY >= cy && mouseY <= cy + sz) {
       showAllCurrents = !showAllCurrents;
     }

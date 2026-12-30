@@ -8,12 +8,12 @@ og:image: sims/wire/wire.png
 
 # Wire MicroSim
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="454px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/wire/main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/wire/main.html" width="100%" height="454px" scrolling="no"></iframe>
 ```
 
 [Run the Wire MicroSim in fullscreen](main.html){ .md-button .md-button--primary }

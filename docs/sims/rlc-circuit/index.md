@@ -5,12 +5,12 @@ description: Interactive simulation of a series RLC circuit showing overdamped, 
 
 # RLC Series Circuit Transient Response MicroSim
 
-<iframe src="main.html" width="100%" height="660px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="644px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/rlc-circuit/main.html" width="100%" height="660px" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/rlc-circuit/main.html" width="100%" height="644px" scrolling="no"></iframe>
 ```
 
 [Run the RLC Circuit MicroSim in fullscreen](main.html){ .md-button .md-button--primary }

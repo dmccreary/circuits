@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 528 -->
+<!-- design size 660 x 528, scaled to the frame width by CSS -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,6 +11,9 @@
   <style>
     body { margin: 0; background: #f0f0f0; display: flex; justify-content: center; }
     canvas { display: block; }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
   </style>
 </head>
 <body>
@@ -19,6 +24,7 @@
 //
 // Circuit: Vs1=10V  R1=1kΩ  R2=2kΩ(shared)  R3=1kΩ  Vs2=5V
 // KVL Mesh 1:  (R1+R2)·I1 − R2·I2 = Vs1  →  3I1 − 2I2 = Vs1
+// Vs2 has its + terminal at the bottom, so both sources drive clockwise current.
 // KVL Mesh 2: −R2·I1 + (R2+R3)·I2 = Vs2  → −2I1 + 3I2 = Vs2
 // Solution (Vs1=10,Vs2=5): I1=8mA, I2=7mA, I_R2=I1−I2=1mA
 //
@@ -26,9 +32,9 @@
 
 // ── Canvas layout ─────────────────────────────────────────────────────────────
 const CW     = 660;
-const DRAW_H = 460;
-const CTRL_H = 130;
-const CH     = DRAW_H + CTRL_H;  // 590
+const DRAW_H = 408;
+const CTRL_H = 120;
+const CH     = DRAW_H + CTRL_H;  // 528
 
 // ── Panel split ───────────────────────────────────────────────────────────────
 const CIRC_W = 490;
@@ -106,9 +112,9 @@ function setup() {
   btnAnim  = { x: 315, y: BY, w: 130, h: BH, label: '▶ Animate Loops' };
 
   slVs1.y = DRAW_H + 62;
-  slVs2.y = DRAW_H + 100;
+  slVs2.y = DRAW_H + 95;
 
-  describe('Mesh analysis step-through: six steps from loop assignment to branch current calculation', LABEL);
+  describe('Mesh analysis step-through: six steps from loop assignment to branch current calculation');
 }
 
 function draw() {
@@ -171,7 +177,8 @@ function drawCircuit() {
   text('+', A_X, SRC_CY - 10);
   text('−', A_X, SRC_CY + 10);
   textSize(12); textAlign(LEFT, CENTER);
-  text('Vs1=' + vs1 + 'V', A_X + SRC_R + 6, SRC_CY);
+  // Beside the wire just above the source, clear of the mesh loop
+  text('Vs1=' + vs1 + 'V', A_X + 8, SRC_CY - SRC_R - 14);
 
   // ── Vs2 (right arm) ──
   stroke(0); strokeWeight(lineWidth); noFill();
@@ -181,10 +188,11 @@ function drawCircuit() {
   circle(C_X, SRC_CY, SRC_R * 2);
   fill(0); noStroke();
   textFont('sans-serif'); textSize(15); textAlign(CENTER, CENTER);
-  text('−', C_X, SRC_CY - 14);   // − on top: Vs2 drives Mesh 2 clockwise
-  text('+', C_X, SRC_CY + 14);
+  // Vs2 drives I2 clockwise (down through this branch), so its + terminal is at the bottom
+  text('−', C_X, SRC_CY - 10);
+  text('+', C_X, SRC_CY + 10);
   textSize(12); textAlign(RIGHT, CENTER);
-  text('Vs2=' + vs2 + 'V', C_X - SRC_R - 6, SRC_CY);
+  text('Vs2=' + vs2 + 'V', C_X - 8, SRC_CY - SRC_R - 14);
 
   stroke(0); strokeWeight(lineWidth); noFill();
 
@@ -269,19 +277,20 @@ function drawBranchCurrentArrows() {
   drawArrow(A_X + 65, TOP_Y - 44, A_X + 120, TOP_Y - 44, color(80, 80, 80));
   // I_R3 rightward above R3
   drawArrow(B_X + 45, TOP_Y - 44, B_X + 100, TOP_Y - 44, color(80, 80, 80));
-  // I_R2 through R2 — drawn inside Mesh 2 loop, left of center label
-  let R2_AX = B_X + 42;
+  // I_R2 beside R2, below the Mesh 2 loop
+  let R2_AX = B_X + 20;
   if (I_R2 >= 0) {
-    drawArrow(R2_AX, TOP_Y + 105, R2_AX, TOP_Y + 155, color(COL_SH[0], COL_SH[1], COL_SH[2]));
+    drawArrow(R2_AX, GND_Y - 80, R2_AX, GND_Y - 18, color(COL_SH[0], COL_SH[1], COL_SH[2]));
   } else {
-    drawArrow(R2_AX, TOP_Y + 155, R2_AX, TOP_Y + 105, color(COL_SH[0], COL_SH[1], COL_SH[2]));
+    drawArrow(R2_AX, GND_Y - 18, R2_AX, GND_Y - 80, color(COL_SH[0], COL_SH[1], COL_SH[2]));
   }
 
-  fill(50); noStroke(); textFont('sans-serif'); textSize(11); textAlign(CENTER, CENTER);
+  fill(50); noStroke(); textFont('sans-serif'); textSize(12); textAlign(CENTER, CENTER);
   text(nf(abs(I_R1), 1, 1)+'mA', A_X + 90, TOP_Y - 57);
   text(nf(abs(I_R3), 1, 1)+'mA', B_X + 72, TOP_Y - 57);
   fill(COL_SH[0], COL_SH[1], COL_SH[2]);
-  text(nf(abs(I_R2), 1, 1)+'mA', R2_AX + 22, TOP_Y + 130);
+  textAlign(LEFT, CENTER);
+  text(nf(abs(I_R2), 1, 1)+'mA', R2_AX + 10, GND_Y - 24);
 }
 
 function drawArrow(x1, y1, x2, y2, col) {
@@ -301,10 +310,11 @@ function drawArrow(x1, y1, x2, y2, col) {
 
 function drawMeshLoops() {
   // Mesh 1 loop — centered between A and B
-  const M1_CX = (A_X + B_X) / 2;   // 177.5
-  const M2_CX = (B_X + C_X) / 2;   // 367.5
+  // Centers and widths leave room for the source labels on the outer branches
+  const M1_CX = A_X + 112;         // 172
+  const M2_CX = C_X - 112;         // 328
   const M_CY  = (TOP_Y + GND_Y) / 2; // 232.5
-  const RX = 65, RY = 90;
+  const RX = 45, RY = 85;
 
   // Determine which meshes to show based on step
   let showM1 = (currentStep !== 3);  // hide M1 loop on step 3 to focus M2
@@ -431,7 +441,7 @@ function drawEquationPanel() {
   line(px, py, EQ_X + EQ_W - 6, py);
   noStroke(); py += 10;
 
-  textFont('monospace'); textSize(10); textAlign(LEFT, TOP);
+  textFont('monospace'); textSize(11); textAlign(LEFT, TOP);
 
   let vs1s = nf(vs1, 1, 0);
   let vs2s = nf(vs2, 1, 0);
@@ -499,8 +509,8 @@ function drawEquationPanel() {
         ['n', '| 3  \u22122| |I\u2081|'],
         ['n', '|\u22122   3| |I\u2082|'],
         ['n', ''],
-        ['n', '  = |' + vs1s + '|'],
-        ['n', '    |' + vs2s + '|'],
+        ['n', '  = |' + vs1s.padStart(2) + '|'],
+        ['n', '    |' + vs2s.padStart(2) + '|'],
         ['w', ''],
         ['d', 'Determinant:'],
         ['d', '3\u00B73 \u2212 (\u22122)(\u22122) = 5'],
@@ -577,11 +587,11 @@ function drawControls() {
   text('Step ' + currentStep + ' / ' + TOTAL_STEPS, CW - 55, DRAW_H + 28);
 
   // Row 2: Vs1 slider
-  drawSliderRow('Vs1:', slVs1, SL_LEFT, SL_W, DRAW_H + 62, 'V',
+  drawSliderRow('Vs1:', slVs1, SL_LEFT, SL_W, slVs1.y, 'V',
                 color(COL_M1[0], COL_M1[1], COL_M1[2]));
 
   // Row 3: Vs2 slider
-  drawSliderRow('Vs2:', slVs2, SL_LEFT, SL_W, DRAW_H + 100, 'V',
+  drawSliderRow('Vs2:', slVs2, SL_LEFT, SL_W, slVs2.y, 'V',
                 color(COL_M2[0], COL_M2[1], COL_M2[2]));
 }
 
@@ -592,7 +602,7 @@ function drawSliderRow(label, sl, leftX, w, y, suffix, col) {
   // Label + value (right-aligned before track)
   fill(40); noStroke();
   textFont('sans-serif'); textSize(13); textAlign(RIGHT, CENTER);
-  text(label + ' ' + sl.val + suffix, leftX - 8, y);
+  text(label + ' ' + sl.val + suffix, leftX - 16, y);
 
   // Track
   stroke(180); strokeWeight(3); noFill();
@@ -626,8 +636,8 @@ function mousePressed() {
   if (inBtn(btnAnim))   { isAnimating = !isAnimating; return; }
 
   // Slider hit detection
-  checkSliderPress(slVs1, SL_LEFT, SL_W, DRAW_H + 62);
-  checkSliderPress(slVs2, SL_LEFT, SL_W, DRAW_H + 100);
+  checkSliderPress(slVs1, SL_LEFT, SL_W, slVs1.y);
+  checkSliderPress(slVs2, SL_LEFT, SL_W, slVs2.y);
 }
 
 function mouseDragged() {

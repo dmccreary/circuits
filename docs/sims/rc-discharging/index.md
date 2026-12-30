@@ -5,7 +5,7 @@ description: Discharge a capacitor through a resistor and follow its voltage, cu
 
 # RC Discharging Circuit
 
-<iframe src="main.html" title="RC Discharging Circuit" height="535px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="RC Discharging Circuit" height="517px" width="100%" scrolling="no"></iframe>
 
 [Run the RC Discharging Circuit MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 

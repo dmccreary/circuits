@@ -1,4 +1,5 @@
 // Resistor Orientation Test
+// CANVAS_HEIGHT: 510
 // This program demonstrates drawing resistors in both horizontal and vertical orientations
 // with customizable labels and responsive design
 
@@ -54,8 +55,8 @@ function setup() {
   
   // Create line width slider
   lineWidthSlider = createSlider(1, 5, 2);
-  lineWidthSlider.position(leftSliderMargin, drawHeight + 55);
-  lineWidthSlider.size(containerWidth - 140);
+  lineWidthSlider.position(leftSliderMargin, drawHeight + 68);
+  lineWidthSlider.size(containerWidth - leftSliderMargin - 20);
 
   describe('Resistor drawing test showing resistors in different orientations with customizable line width and labels.', LABEL);
 }
@@ -219,10 +220,10 @@ function drawControlLabels() {
   textAlign(LEFT, CENTER);
   
   // Current orientation
-  text(`Orientation: ${currentOrientation.toUpperCase()}`, 10, drawHeight + 45);
+  text(`Orientation: ${currentOrientation.toUpperCase()}`, 10, drawHeight + 48);
   
   // Line width
-  text(`Line Width: ${lineWidthSlider.value()}`, 10, drawHeight + 65);
+  text(`Line Width: ${lineWidthSlider.value()}`, 10, drawHeight + 78);
 }
 
 function toggleOrientation() {

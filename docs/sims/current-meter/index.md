@@ -1,13 +1,13 @@
 # Current Meter
 
-<iframe src="./main.html" height="480px" scrolling="no"
+<iframe src="./main.html" height="484px" scrolling="no"
   style="overflow: hidden;"></iframe>
 
 [Edit](https://editor.p5js.org/dmccreary/sketches/84GD5QO86)
 You can include this MicroSim in your course by pasting the following HTML directly into your web page.
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/current-meter/main.html" height="480px" scrolling="no"
+<iframe src="https://dmccreary.github.io/circuits/sims/current-meter/main.html" height="484px" scrolling="no"
   style="overflow: hidden;"></iframe>
 ```
 

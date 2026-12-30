@@ -126,7 +126,7 @@ Try it below: predict what happens to the average power when you double the peak
 #### Diagram: RMS Value Calculator
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/rms-calculation/main.html" title="RMS value calculator comparing AC and DC power in a resistor" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/rms-calculation/main.html" title="RMS value calculator comparing AC and DC power in a resistor" width="100%" height="504px" scrolling="no"></iframe>
 </div>
 
 ---

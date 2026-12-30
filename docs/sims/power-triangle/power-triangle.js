@@ -1,4 +1,5 @@
 // Power Triangle Visualization MicroSim
+// CANVAS_HEIGHT: 450
 // Helps students identify which formula to use for power calculations
 // Based on the relationship P = VI and Ohm's Law V = IR
 // MicroSim template version 2026.02
@@ -20,7 +21,7 @@ let triangleCenterX;
 let triangleCenterY = 140;
 
 // Colors for variables
-const colorP = '#FFD700';  // Gold for Power
+const colorP = '#8A6508';  // Dark gold for Power (bright gold text is unreadable on a light background)
 const colorV = '#4169E1';  // Royal Blue for Voltage
 const colorI = '#228B22';  // Forest Green for Current
 const colorR = '#FF8C00';  // Dark Orange for Resistance
@@ -400,7 +401,7 @@ function drawInstructions() {
     noStroke();
     textAlign(LEFT, CENTER);
     textSize(13);
-    text('Click P, V, or I in triangle to reveal formula', 15, drawHeight + 25);
+    text('Click P, V, or I in triangle to reveal formula', 15, calcButtonY + buttonHeight / 2);
 }
 
 function isMouseOverButton(bx, by, bw, bh) {

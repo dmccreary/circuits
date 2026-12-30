@@ -1,4 +1,5 @@
 // Battery Orientation Test
+// CANVAS_HEIGHT: 480
 // This program demonstrates drawing batteries in both horizontal and vertical orientations
 // The batteries are drawn responsively and can be toggled between orientations
 
@@ -70,7 +71,7 @@ function draw() {
   textAlign(LEFT, CENTER);
   
   // Calculate responsive battery positions
-  let spacing = containerWidth / 4;
+  let spacing = containerWidth / 3;
   let startX = spacing / 2;
   let centerY = drawHeight / 2;
   
@@ -106,7 +107,7 @@ function draw() {
   // Draw current orientation status
   fill('black');
   textAlign(LEFT, CENTER);
-  text(`Current Orientation: ${currentOrientation.toUpperCase()}`, 10, drawHeight + 50);
+  text(`Current Orientation: ${currentOrientation.toUpperCase()}`, 10, drawHeight + 55);
 }
 
 // Single drawBattery function with orientation support using rotation

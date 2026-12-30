@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 494 -->
+<!-- design width 640 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -8,6 +10,9 @@
 <style>
   body { margin: 0; padding: 0; background: #e8eaf0; }
   canvas { display: block; }
+  /* Centre the fixed-size canvas and shrink it to a narrow frame. p5 corrects the mouse for CSS scaling. */
+  body > main { max-width: 640px; margin: 0 auto; }
+  canvas { max-width: 100% !important; height: auto !important; }
 </style>
 </head>
 <body>
@@ -21,19 +26,19 @@
 // ============================================================
 
 const CW  = 640;
-const CH  = 505;
+const CH  = 494;
 const Vs  = 12;   // normalized source voltage (V)
 
 // ── Plot geometry ──────────────────────────────────────────
-const ML = 62, MR = 20, MT = 28, MB = 48;
+const ML = 62, MR = 20, MT = 14, MB = 56;
 const GX  = ML;
 const GY  = MT;
 const GW  = CW - ML - MR;    // 558
 const GH  = 262;
-const CTRL_Y = GY + GH + MB; // 338  (top of control area)
+const CTRL_Y = GY + GH + MB; // 332  (top of control area)
 
 // ── τ slider ───────────────────────────────────────────────
-const TAU_LM  = 178;
+const TAU_LM  = 186;
 const TAU_SX  = TAU_LM + 4;
 const TAU_SW  = CW - TAU_SX - 20;
 const TAU_MIN = 0.4;
@@ -57,11 +62,12 @@ function slopeAt(t)  { return -(Vt(t) - Vf()) / tau; }
 // ── Coordinate maps ────────────────────────────────────────
 function tToX(t)  { return GX + (t / (5 * tau)) * GW; }
 function vToY(v)  { return GY + GH - (v / (Vs * 1.12)) * GH; }
+function tToY(t)  { return vToY(Vt(t)); }
 function xToT(px) { return ((px - GX) / GW) * 5 * tau; }
 
 // ── τ-multiple percentage labels ──────────────────────────
 const PCTS_RISE = ["63.2%", "86.5%", "95.0%", "98.2%", "99.3%"];
-const PCTS_FALL = ["36.8%", "13.5%", " 5.0%", " 1.8%", " 0.7%"];
+const PCTS_FALL = ["36.8%", "13.5%", "5.0%", "1.8%", "0.7%"];
 
 // ══════════════════════════════════════════════════════════
 // SETUP
@@ -96,14 +102,13 @@ function draw() {
   setDash([5, 4]);
   line(GX, pyVf, GX + GW, pyVf);
   setDash([]);
-  fill(130); noStroke(); textAlign(LEFT, BOTTOM); textSize(9);
-  text("V_f = " + vf.toFixed(0) + " V", GX + 4, pyVf - 3);
 
   drawTangentLine(t, vt, sl, vf, tMax);
   if (showRatio) drawRatioMarks(t, tMax);
   drawCurve(tMax);
   drawInterceptMark(t, vf, tMax);
   drawDraggablePoint(t, vt, sl);
+  drawVfLabel(vf);
 
   drawControls(t, vt, sl, vf, tMax);
 }
@@ -111,6 +116,18 @@ function draw() {
 // ══════════════════════════════════════════════════════════
 // PLOT COMPONENTS
 // ══════════════════════════════════════════════════════════
+
+// V_f label at the end of the reference line that is far from the curve, on a
+// background patch because the gap bar of the draggable point can pass behind it
+function drawVfLabel(vf) {
+  const s = "V_f = " + vf.toFixed(0) + " V";
+  textSize(11);
+  const w = textWidth(s) + 6;
+  const x = isRising ? GX + 4 : GX + GW - w - 4;
+  const y = vToY(vf) - (isRising ? 18 : 22);
+  noStroke(); fill(252, 253, 255); rect(x, y, w, 14);
+  fill(90); textAlign(LEFT, CENTER); text(s, x + 3, y + 7);
+}
 
 function drawGrid(tMax) {
   // Horizontal voltage grid
@@ -138,12 +155,12 @@ function drawAxes(tMax) {
     const py = vToY(v);
     stroke(70); strokeWeight(1.8);
     line(GX - 4, py, GX, py);
-    fill(70); noStroke(); textAlign(RIGHT, CENTER); textSize(9);
-    text(v.toFixed(0), GX - 6, py);
+    fill(70); noStroke(); textAlign(RIGHT, CENTER); textSize(11);
+    text(v.toFixed(0), GX - 17, py);   // clear of the draggable point at t = 0
   }
   // y-axis label
-  push(); fill(60); noStroke(); textSize(10); textAlign(CENTER, CENTER);
-  translate(GX - 48, GY + GH / 2); rotate(-HALF_PI);
+  push(); fill(60); noStroke(); textSize(12); textAlign(CENTER, CENTER);
+  translate(GX - 47, GY + GH / 2); rotate(-HALF_PI);
   text("Voltage  V(t)  [V]", 0, 0); pop();
 
   // x-axis ticks and labels
@@ -152,15 +169,15 @@ function drawAxes(tMax) {
     const px = tToX(i * tau);
     stroke(70); strokeWeight(1.8);
     line(px, GY + GH, px, GY + GH + 5);
-    fill(70); noStroke(); textAlign(CENTER, TOP); textSize(9);
-    text(i === 0 ? "0" : i + "τ", px, GY + GH + 6);
+    fill(70); noStroke(); textAlign(CENTER, TOP); textSize(12);
+    text(i === 0 ? "0" : i + "τ", px, GY + GH + 7);
     if (i >= 1) {
-      fill(140); textSize(7.5);
-      text(pcts[i - 1], px, GY + GH + 17);
+      fill(110); textSize(11);
+      text(pcts[i - 1], px, GY + GH + 21);
     }
   }
-  fill(70); noStroke(); textAlign(CENTER, TOP); textSize(9);
-  text("Time  (τ = " + tau.toFixed(2) + " s)", GX + GW / 2, GY + GH + 28);
+  fill(70); noStroke(); textAlign(CENTER, TOP); textSize(12);
+  text("Time  (τ = " + tau.toFixed(2) + " s)", GX + GW / 2, GY + GH + 37);
 }
 
 // ── Exponential curve ──────────────────────────────────────
@@ -178,9 +195,9 @@ function drawCurve(tMax) {
 // Key property: tangent at t hits Vf at exactly t + τ
 function drawTangentLine(t, vt, slope, vf, tMax) {
   // L(s) = vt + slope*(s - t)
-  // Extend: s from max(0, t-1.5τ) to min(tMax, t+2.2τ)
+  // Extend: s from max(0, t-1.5τ) to min(tMax, t+τ), the intercept
   const s0 = max(0, t - tau * 1.3);
-  const s1 = min(tMax, t + tau * 2.3);
+  const s1 = min(tMax, t + tau);
 
   let x0 = tToX(s0), y0 = vToY(vt + slope * (s0 - t));
   let x1 = tToX(s1), y1 = vToY(vt + slope * (s1 - t));
@@ -207,7 +224,8 @@ function drawInterceptMark(t, vf, tMax) {
   // τ span bracket (purple double-arrow, inside plot near bottom)
   const pxT  = tToX(t);
   const pxTI = onScreen ? tToX(tInt) : GX + GW - 2;
-  const brY  = GY + GH - 14;
+  // near the bottom, unless a falling curve is already down there
+  const brY  = (!isRising && tToY(t) > GY + GH - 60) ? GY + 44 : GY + GH - 14;
 
   stroke(145, 50, 210); strokeWeight(2);
   line(pxT + 2, brY, pxTI - 2, brY);
@@ -217,12 +235,12 @@ function drawInterceptMark(t, vf, tMax) {
   // right arrowhead
   line(pxTI - 2, brY, pxTI - 9, brY - 5);
   line(pxTI - 2, brY, pxTI - 9, brY + 5);
-  fill(145, 50, 210); noStroke(); textAlign(CENTER, BOTTOM); textSize(10);
-  text("τ", (pxT + pxTI) / 2, brY - 2);
+  fill(145, 50, 210); noStroke(); textAlign(CENTER, BOTTOM); textSize(13);
+  text("τ", (pxT + pxTI) / 2, brY - 3);
 
   if (!onScreen) {
-    fill(210, 150, 0); noStroke(); textSize(9); textAlign(RIGHT, TOP);
-    text("intercept at t+τ → off-screen", GX + GW - 4, pyVf + 4);
+    fill(165, 110, 0); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
+    text("intercept at t + τ is off-screen →", GX + GW - 4, GY + 11);
     return;
   }
 
@@ -235,15 +253,15 @@ function drawInterceptMark(t, vf, tMax) {
   // Gold circle at intercept (t+τ, Vf)
   fill(220, 165, 0); stroke(175, 130, 0); strokeWeight(2.2);
   circle(tToX(tInt), pyVf, 15);
-  fill(255); noStroke(); textAlign(CENTER, CENTER); textSize(8); fontStyle(BOLD);
+  fill(255); noStroke(); textAlign(CENTER, CENTER); textSize(10); fontStyle(BOLD);
   text("✓", tToX(tInt), pyVf);
 
-  // Label at intercept
+  // Label in the clear band at the top of the plot, beside the vertical line
   const lx = tToX(tInt);
-  const labRight = lx + 10 < GX + GW - 80;
-  fill(210, 150, 0); noStroke(); textSize(9);
-  textAlign(labRight ? LEFT : RIGHT, BOTTOM);
-  text("t + τ = " + tInt.toFixed(2) + " s", labRight ? lx + 9 : lx - 9, pyVf - 3);
+  const labRight = lx + 10 < GX + GW - 90;
+  fill(165, 110, 0); noStroke(); textSize(12);
+  textAlign(labRight ? LEFT : RIGHT, CENTER);
+  text("t + τ = " + tInt.toFixed(2) + " s", labRight ? lx + 7 : lx - 7, GY + 11);
 }
 
 // ── Constant-ratio marks ───────────────────────────────────
@@ -278,21 +296,16 @@ function drawRatioMarks(t, tMax) {
       circle(px, py, 9);
     }
 
-    // Gap label on the bar midpoint
-    const midY = (py + pyF) / 2;
-    if (gap > 0.4 && px + 38 < GX + GW && abs(py - pyF) > 16) {
-      fill(...c); noStroke(); textSize(8); textAlign(LEFT, CENTER);
-      if (k === 0) {
-        text(gap.toFixed(2) + " V", px + 4, midY);
-      } else {
-        text(gap.toFixed(2) + " V", px + 5, midY);
-        // ratio annotation
-        const prevGap = abs(Vt(t + (k-1)*tau) - vf);
-        if (prevGap > 0.01) {
-          fill(...c, 180); textSize(7);
-          text("= e⁻¹ ×", px + 5, midY + 10);
-        }
-      }
+    // k = 0: gap label beside the middle of the bar.
+    // k > 0: gap label on the empty side of the curve (below when rising, above when falling).
+    fill(...c); noStroke(); textSize(11); textAlign(LEFT, CENTER);
+    if (k === 0) {
+      if (abs(py - pyF) > 75) text(gap.toFixed(2) + " V", px + 6, (py + pyF) / 2);
+    } else if (px + (isRising ? 96 : 160) < GX + GW) {   // falling: leave room for the V_f label
+      const prevGap = abs(Vt(t + (k-1)*tau) - vf);
+      const ly = isRising ? py + 15 : py - 29;
+      text(gap.toFixed(2) + " V", px + 8, ly);
+      text("= e⁻¹ × " + prevGap.toFixed(2) + " V", px + 8, ly + 14);
     }
   }
 }
@@ -312,8 +325,9 @@ function drawDraggablePoint(t, vt, slope) {
 
   // Slope arrow (tangent direction, short segment)
   const dtW = 0.45 * tau;
-  const ax0 = tToX(max(0, t - dtW)), ay0 = vToY(vt + slope * (-dtW));
-  const ax1 = tToX(min(5*tau, t + dtW)), ay1 = vToY(vt + slope * (dtW));
+  const ta0 = max(0, t - dtW), ta1 = min(5*tau, t + dtW);
+  const ax0 = tToX(ta0), ay0 = vToY(vt + slope * (ta0 - t));
+  const ax1 = tToX(ta1), ay1 = vToY(vt + slope * (ta1 - t));
   stroke(50, 185, 80); strokeWeight(2.2);
   line(ax0, ay0, ax1, ay1);
   // Arrowhead at right end
@@ -321,15 +335,23 @@ function drawDraggablePoint(t, vt, slope) {
   line(ax1, ay1, ax1 - 9*cos(ang-0.4), ay1 - 9*sin(ang-0.4));
   line(ax1, ay1, ax1 - 9*cos(ang+0.4), ay1 - 9*sin(ang+0.4));
 
-  // Value label (above or below depending on room)
-  const lblAbove = py > GY + GH * 0.5;
-  fill(40, 30, 140); noStroke(); textAlign(CENTER, lblAbove ? BOTTOM : TOP); textSize(9);
-  const lbl = "t=" + t.toFixed(2) + "s   V=" + vt.toFixed(2) + "V";
-  text(lbl, px, lblAbove ? py - 13 : py + 13);
+  // Value label on the empty side of the curve: below-right when rising, above-right
+  // when falling. Two short lines so it ends before the t + τ marker line.
+  const flip = px + 100 > GX + GW;
+  const low  = isRising && py + 14 > GY + GH - 58;   // near the origin the steep curve needs more room
+  const lx = flip ? px - 32 : px + (low ? 46 : 32);
+  const ly = isRising ? min(py + (flip ? 30 : 14), GY + GH - 58) : max(py - 30, GY + 10);
+  fill(40, 30, 140); noStroke(); textAlign(flip ? RIGHT : LEFT, CENTER); textSize(12);
+  text("t = " + t.toFixed(2) + " s", lx, ly);
+  text("V = " + vt.toFixed(2) + " V", lx, ly + 15);
 
-  // "drag" hint on first draw (always shown subtly)
-  fill(150); noStroke(); textAlign(CENTER, BOTTOM); textSize(8);
-  text("◀ drag ▶", px, py + (lblAbove ? 3 : -14));
+  // "drag" hint on the other side of the curve, while there is room for it
+  const hintFits = px - 18 - 34 > GX &&
+    (isRising ? py > vToY(Vs) + 24 : py < GY + GH - 30);
+  if (hintFits) {
+    fill(110); textAlign(RIGHT, CENTER); textSize(11);
+    text("drag", px - 18, isRising ? py - 10 : py + 12);
+  }
 }
 
 // ══════════════════════════════════════════════════════════
@@ -344,14 +366,12 @@ function drawControls(t, vt, sl, vf, tMax) {
   // ── Button row ──────────────────────────────────────────
   drawBtn("▲ Rising",   isRising,   14,  CTRL_Y + 10, 88,  26);
   drawBtn("▼ Falling",  !isRising,  110, CTRL_Y + 10, 88,  26);
-  drawBtn("Ratio Marks " + (showRatio ? "●" : "○"), false, 210, CTRL_Y + 10, 125, 26);
+  drawBtn("Ratio Marks " + (showRatio ? "●" : "○"), false, 210, CTRL_Y + 10, 130, 26);
 
   // ── τ slider ────────────────────────────────────────────
-  const sLabelY = CTRL_Y + 52;
-  fill(80); noStroke(); textAlign(RIGHT, CENTER); textSize(10);
-  text("τ = " + tau.toFixed(2) + " s", TAU_SX - 6, sLabelY);
-  fill(80); textSize(9); textAlign(LEFT, CENTER);
-  text("Time constant:", 14, sLabelY);
+  const sLabelY = CTRL_Y + 54;
+  fill(80); noStroke(); textAlign(RIGHT, CENTER); textSize(12);
+  text("Time constant:  τ = " + tau.toFixed(2) + " s", TAU_SX - 20, sLabelY);
 
   fill(200); stroke(172); strokeWeight(1.5);
   rect(TAU_SX, sLabelY - 5, TAU_SW, 10, 5);
@@ -363,7 +383,7 @@ function drawControls(t, vt, sl, vf, tMax) {
   fill(80, 100, 195); noStroke(); circle(hx, sLabelY, 6);
 
   // ── Info panel ──────────────────────────────────────────
-  const iy = CTRL_Y + 70;
+  const iy = CTRL_Y + 72;
   fill(246, 249, 255); stroke(200); strokeWeight(1);
   rect(10, iy, CW - 20, CH - iy - 6, 5);
 
@@ -374,30 +394,28 @@ function drawControls(t, vt, sl, vf, tMax) {
   const tIntS  = (t + tau).toFixed(3) + " s";
   const gapS   = abs(vt - vf).toFixed(3) + " V";
   const tNext  = t + tau;
-  const vNext  = tNext <= 5*tau ? Vt(tNext) : null;
-  const gapNxt = vNext !== null ? abs(vNext - vf).toFixed(3) + " V" : "—";
-  const ratioV = vNext !== null && abs(vt-vf) > 0.01
-               ? (abs(vNext-vf)/abs(vt-vf)).toFixed(4)
-               : "—";
+  const vNext  = Vt(tNext);
+  const gapNxt = abs(vNext - vf).toFixed(3) + " V";
+  const ratioV = (abs(vNext-vf)/abs(vt-vf)).toFixed(4);
 
-  const LH = 17;  // line height
+  const LH = 18;  // line height
 
   // Row 1: point info
-  fill(40); noStroke(); textAlign(LEFT, TOP); textSize(10);
+  fill(40); noStroke(); textAlign(LEFT, TOP); textSize(12);
   text("Point: t = " + t.toFixed(3) + " s    V(t) = " + vtS +
        "    (" + (abs(vt - V0()) / abs(Vf() - V0()) * 100).toFixed(1) + "% complete)", 18, iy + 8);
 
   // Row 2: derivative / slope (green)
-  fill(40, 175, 75);
+  fill(25, 130, 50);
   text("dV/dt  =  –(V – V_f) / τ  =  –(" + vtS + " – " + vfS + ") / " + tauS + "  =  " + slS, 18, iy + 8 + LH);
 
   // Row 3: tangent-line property (gold)
-  fill(200, 145, 0);
+  fill(150, 100, 0);
   text("Tangent property:  tangent at any t hits V_f at  t + τ  =  " + tIntS + "  ✓ (always true)", 18, iy + 8 + 2*LH);
 
   // Row 4: constant-ratio property (teal)
   if (showRatio) {
-    fill(0, 150, 150);
+    fill(0, 120, 120);
     text("Ratio property:  gap to V_f at t = " + gapS +
          ";  at t+τ = " + gapNxt + ";  ratio = " + ratioV + " ≈ e⁻¹ = 0.3679", 18, iy + 8 + 3*LH);
   }
@@ -408,7 +426,7 @@ function drawBtn(label, active, x, y, w, h) {
   stroke(158); strokeWeight(1);
   rect(x, y, w, h, 5);
   fill(active ? color(35, 58, 165) : 60);
-  noStroke(); textAlign(CENTER, CENTER); textSize(10);
+  noStroke(); textAlign(CENTER, CENTER); textSize(12);
   text(label, x + w / 2, y + h / 2);
 }
 
@@ -424,10 +442,10 @@ function mousePressed() {
   // Buttons
   if (inR(14,  CTRL_Y+10, 88,  26)) { isRising = true;    return; }
   if (inR(110, CTRL_Y+10, 88,  26)) { isRising = false;   return; }
-  if (inR(210, CTRL_Y+10, 125, 26)) { showRatio = !showRatio; return; }
+  if (inR(210, CTRL_Y+10, 130, 26)) { showRatio = !showRatio; return; }
 
   // τ slider
-  const sy = CTRL_Y + 52;
+  const sy = CTRL_Y + 54;
   if (abs(mouseY - sy) < 14 && mouseX >= TAU_SX - 12 && mouseX <= TAU_SX + TAU_SW + 12) {
     isTauDrag = true; applyTau(mouseX); return;
   }

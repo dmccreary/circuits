@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 440 (design 720 x 440, scaled to the frame by CSS) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -19,7 +20,7 @@
 // Bloom L3 – Demonstrate variable voltage divider
 // ============================================================
 
-const CW = 820, CH = 495;
+const CW = 720, CH = 440;
 
 // ---- State ----
 let pos      = 0.5;    // wiper position 0.0–1.0
@@ -30,18 +31,23 @@ const R_LBLS = ['1 kΩ', '10 kΩ', '100 kΩ'];
 let rIdx     = 1;      // default 10kΩ
 
 // Knob geometry
-const KNX = 190, KNY = 195, KNR = 88;  // knob center & radius
-const KNOB_R = 32;
+const KNX = 174, KNY = 200, KNR = 90;  // knob center & radius
+const KNOB_R = 28;
 const START_ANG = Math.PI * 0.75;       // 135° (bottom-left) = 0%
 const SWEEP     = Math.PI * 1.5;        // 270° total sweep
 let dragging = false;
 
-// Slider: position (beneath knob area)
-const SL_POS = { x:60, y:340, w:260 };
+// Panel edges
+const LP_W = 332;                       // left panel width (starts at x = 8)
+const RP_X = 348, RP_W = CW - RP_X - 8; // right panels
+const CP_Y = 260;                       // control panel top
+
+// Slider: position (beneath knob area); y is the track centre
+const SL_POS = { x:146, y:344, w:178 };
 // Vin slider (right panel)
-const SL_VIN = { x:490, y:305, w:220 };
+const SL_VIN = { x:520, y:304, w:174 };
 // R buttons
-const RBTN_Y = 340;
+const RBTN = { x:482, y:322, w:70, h:28, dx:76 };
 
 function posToAngle(p2) { return START_ANG + p2 * SWEEP; }
 function angleToPos(a) {
@@ -77,7 +83,7 @@ new p5(function(p) {
   // ---- Centre divider line ----
   function drawDivider() {
     p.stroke(180,185,200); p.strokeWeight(1);
-    p.line(420, 10, 420, CH-10);
+    p.line(344, 10, 344, CH-10);
   }
 
   // ============================================================
@@ -86,11 +92,11 @@ new p5(function(p) {
   function drawKnobPanel() {
     // Panel bg
     p.fill(245,247,255); p.noStroke();
-    p.rect(8, 8, 406, CH-16, 8);
+    p.rect(8, 8, LP_W, CH-16, 8);
 
-    p.fill(30,30,60); p.noStroke(); p.textSize(14); p.textStyle(p.BOLD);
+    p.fill(30,30,60); p.noStroke(); p.textSize(16); p.textStyle(p.BOLD);
     p.textAlign(p.CENTER,p.TOP);
-    p.text('Potentiometer', 210, 18);
+    p.text('Potentiometer', KNX, 16);
     p.textStyle(p.NORMAL);
 
     drawKnob();
@@ -120,20 +126,20 @@ new p5(function(p) {
     // Tick marks at 0%, 25%, 50%, 75%, 100%
     for (let t=0; t<=4; t++) {
       const a = START_ANG + (t/4)*SWEEP;
-      const inner = KNR - 20, outer2 = KNR + 6;
+      const inner = KNR - 11, outer2 = KNR + 6;
       p.stroke(120); p.strokeWeight(2);
       p.line(KNX+Math.cos(a)*inner, KNY+Math.sin(a)*inner,
              KNX+Math.cos(a)*outer2, KNY+Math.sin(a)*outer2);
-      // Tick label
-      const lx = KNX + Math.cos(a)*(KNR+22);
-      const ly = KNY + Math.sin(a)*(KNR+22);
-      p.noStroke(); p.fill(80,80,100); p.textSize(10); p.textAlign(p.CENTER,p.CENTER);
+      // Tick label, inside the ring so the wiper outside never covers it
+      const lx = KNX + Math.cos(a)*(KNR-29);
+      const ly = KNY + Math.sin(a)*(KNR-29);
+      p.noStroke(); p.fill(80,80,100); p.textSize(12); p.textAlign(p.CENTER,p.CENTER);
       p.text(t*25+'%', lx, ly);
     }
 
     // Potentiometer body circle
     p.fill(60,55,50); p.stroke(40); p.strokeWeight(2);
-    p.circle(KNX, KNY, KNOB_R*2 + 30);
+    p.circle(KNX, KNY, KNOB_R*2 + 26);
 
     // Knob body
     p.fill(90,85,80); p.stroke(50); p.strokeWeight(1.5);
@@ -160,26 +166,26 @@ new p5(function(p) {
     const aStart = START_ANG, aEnd = START_ANG + SWEEP;
     const dotR = KNR;
 
-    // Terminal 1 (CCW end = 0%) — R_upper connects here
+    // Terminal 1 (CCW end = 0%) — GND, bottom of divider
     const t1x = KNX+Math.cos(aStart)*dotR, t1y = KNY+Math.sin(aStart)*dotR;
-    // Terminal 3 (CW end = 100%) — bottom of divider
+    // Terminal 3 (CW end = 100%) — Vin, top of divider
     const t3x = KNX+Math.cos(aEnd)*dotR,   t3y = KNY+Math.sin(aEnd)*dotR;
     // Terminal 2 (wiper)
     const wiperA = posToAngle(pos);
     const t2x = KNX+Math.cos(wiperA)*(dotR+16), t2y = KNY+Math.sin(wiperA)*(dotR+16);
-    // The wiper label sits outside the percentage ticks so the two do not collide
-    const wlx = KNX+Math.cos(wiperA)*(dotR+46), wly = KNY+Math.sin(wiperA)*(dotR+46);
+    // The wiper label sits outside its dot, further out where the text is wide
+    const wlx = t2x+Math.cos(wiperA)*34, wly = t2y+Math.sin(wiperA)*22;
 
-    [[t1x,t1y,'Pin 1\n(Vin)',[50,80,200]],
-     [t3x,t3y,'Pin 3\n(GND)',[140,30,30]],
+    [[t1x,t1y,'Pin 1 (GND)',[140,30,30]],
+     [t3x,t3y,'Pin 3 (Vin)',[50,80,200]],
     ].forEach(([x,y,lbl,col]) => {
       p.fill(...col); p.noStroke(); p.circle(x,y,10);
-      p.fill(...col); p.textSize(10); p.textAlign(p.CENTER,p.CENTER);
-      p.text(lbl, x + (x<KNX ? -22 : 22), y);
+      p.fill(...col); p.textSize(12); p.textAlign(p.CENTER,p.CENTER);
+      p.text(lbl, KNX + (x<KNX ? -40 : 40), y + 26);
     });
 
     p.fill(180,130,0); p.noStroke(); p.circle(t2x,t2y,8);
-    p.fill(140,100,0); p.textSize(10); p.textAlign(p.CENTER,p.CENTER);
+    p.fill(120,85,0); p.textSize(12); p.textLeading(14); p.textAlign(p.CENTER,p.CENTER);
     p.text('Wiper\n(Vout)', wlx, wly);
   }
 
@@ -193,37 +199,35 @@ new p5(function(p) {
     const tx2 = x + w*pos;
     p.fill(255); p.stroke(100,130,200); p.strokeWeight(2);
     p.circle(tx2, y, 18);
-    // Label
-    p.noStroke(); p.fill(50,50,80); p.textSize(11); p.textAlign(p.LEFT,p.CENTER);
-    p.text('Position:', x, y-18);
-    p.textAlign(p.RIGHT,p.CENTER);
-    p.text((pos*100).toFixed(1)+'%', x+w, y-18);
+    // Label with value, left of the track
+    p.noStroke(); p.fill(50,50,80); p.textSize(13); p.textAlign(p.RIGHT,p.CENTER);
+    p.text('Position: ' + (pos*100).toFixed(1)+'%', x-16, y);
   }
 
   function drawPosReadout() {
-    const x=60, y=368;
-    p.noStroke(); p.fill(50,50,80); p.textSize(11); p.textAlign(p.LEFT,p.TOP);
+    const x=24, y=378;
+    p.noStroke(); p.fill(50,50,80); p.textSize(13); p.textAlign(p.LEFT,p.TOP);
     p.text(`R_upper (blue): ${fmtR(rUpper())}`, x, y);
-    p.text(`R_lower (red):  ${fmtR(rLower())}`, x, y+18);
+    p.text(`R_lower (red):  ${fmtR(rLower())}`, x, y+22);
   }
 
   // ============================================================
   // RIGHT PANEL – Schematic + controls
   // ============================================================
   function drawSchematic() {
-    const ox = 430, oy = 8;
+    const ox = RP_X, oy = 8;
     p.fill(245,247,255); p.noStroke();
-    p.rect(ox, oy, CW-ox-8, 250, 8);
+    p.rect(ox, oy, RP_W, CP_Y - 16, 8);
 
-    p.fill(30,30,60); p.textSize(14); p.textStyle(p.BOLD);
+    p.fill(30,30,60); p.textSize(16); p.textStyle(p.BOLD);
     p.textAlign(p.CENTER,p.TOP);
-    p.text('Equivalent Circuit', ox + (CW-ox-8)/2, oy+10);
+    p.text('Equivalent Circuit', ox + RP_W/2, 16);
     p.textStyle(p.NORMAL);
 
     // Schematic layout: Vin source on left, two resistors stacked on right
-    const scx = 570, vtop = oy+45, vbot = oy+230;
-    const rcx = 660;  // resistor column
-    const wiperY = vtop + (vbot-vtop)*(1-pos); // wiper moves DOWN as pos increases
+    const scx = 432, vtop = 56, vbot = 216;
+    const rcx = 562;  // resistor column
+    const wiperY = vtop + (vbot-vtop)*(1-pos); // wiper moves UP as pos increases
 
     // Vin source
     drawVsource(scx, vtop, vbot);
@@ -237,26 +241,26 @@ new p5(function(p) {
     p.line(scx, vbot, rcx, vbot);
 
     // R_upper (blue): vtop to wiperY
-    drawResistorV(p, rcx, vtop, wiperY, `R₁ = ${fmtR(rUpper())}`, [50,80,200]);
+    drawResistorV(p, rcx, vtop, wiperY, `R₁ = ${fmtR(rUpper())}`, [50,80,200], vtop+14, vbot-14);
 
     // R_lower (red): wiperY to vbot
-    drawResistorV(p, rcx, wiperY, vbot, `R₂ = ${fmtR(rLower())}`, [180,40,40]);
+    drawResistorV(p, rcx, wiperY, vbot, `R₂ = ${fmtR(rLower())}`, [180,40,40], vtop+14, vbot-14);
 
     // Wiper wire to Vout
-    const voutX = rcx + 55;
+    const voutX = rcx + 34;
     p.stroke(160,110,0); p.strokeWeight(2);
     p.line(rcx, wiperY, voutX, wiperY);
     // Vout dot
     p.fill(200,150,0); p.noStroke(); p.circle(voutX, wiperY, 10);
     // Vout label
     p.fill(140,90,0); p.textSize(12); p.textAlign(p.LEFT,p.CENTER);
-    p.text('Vout = ' + fmtV(vout()), voutX+8, wiperY);
+    p.text('Vout = ' + fmtV(vout()), voutX+10, wiperY);
 
     // Vin labels
-    p.noStroke(); p.fill(50,80,200); p.textSize(11); p.textAlign(p.RIGHT,p.CENTER);
-    p.text('Vin = '+fmtV(vin), scx-35, vtop);
+    p.noStroke(); p.fill(50,80,200); p.textSize(12); p.textAlign(p.RIGHT,p.CENTER);
+    p.text('Vin', scx-8, vtop);
     p.fill(140,30,30); p.textAlign(p.RIGHT,p.CENTER);
-    p.text('GND', scx-35, vbot);
+    p.text('GND', scx-8, vbot);
 
     // Junction dots
     [[rcx,vtop],[rcx,vbot],[rcx,wiperY]].forEach(([x,y]) => {
@@ -264,8 +268,8 @@ new p5(function(p) {
     });
 
     // Formula
-    p.fill(50,50,90); p.textSize(11); p.textAlign(p.CENTER,p.TOP);
-    p.text('Vout = Vin × R₂ / (R₁+R₂) = Vin × pos', scx+10, vbot+10);
+    p.fill(50,50,90); p.textSize(12); p.textAlign(p.CENTER,p.TOP);
+    p.text('Vout = Vin × R₂ / (R₁ + R₂) = Vin × position', ox + RP_W/2, vbot+14);
   }
 
   function drawVsource(x, y1, y2) {
@@ -277,11 +281,11 @@ new p5(function(p) {
     p.noStroke(); p.fill(60,60,80); p.textSize(14); p.textAlign(p.CENTER,p.CENTER);
     p.text('+', x, cy-r*0.4);
     p.text('−', x, cy+r*0.45);
-    p.textSize(11); p.textAlign(p.RIGHT,p.CENTER);
-    p.text(fmtV(vin), x-r-4, cy);
+    p.textSize(12); p.textAlign(p.RIGHT,p.CENTER);
+    p.text(fmtV(vin), x-r-5, cy);
   }
 
-  function drawResistorV(p2, cx, y1, y2, lbl, col) {
+  function drawResistorV(p2, cx, y1, y2, lbl, col, yMin, yMax) {
     if (Math.abs(y2-y1) < 8) {
       // Too small to draw — just a wire
       p2.stroke(...col); p2.strokeWeight(2); p2.noFill();
@@ -300,69 +304,65 @@ new p5(function(p) {
     }
     p2.vertex(cx, cy+rh);
     p2.endShape();
-    // Label to the right
-    p2.noStroke(); p2.fill(...col); p2.textSize(11); p2.textAlign(p2.LEFT,p2.CENTER);
-    p2.text(lbl, cx+18, cy);
+    // Label to the left; the right side belongs to the wiper wire and Vout
+    p2.noStroke(); p2.fill(...col); p2.textSize(12); p2.textAlign(p2.RIGHT,p2.CENTER);
+    // Keep it off the top and bottom wires when the resistor is very short
+    p2.text(lbl, cx-18, Math.max(yMin, Math.min(yMax, cy)));
   }
 
   function drawControlPanel() {
-    const ox=430, oy=268;
+    const ox=RP_X, oy=CP_Y;
     p.fill(220,225,242); p.noStroke();
-    p.rect(ox, oy, CW-ox-8, CH-oy-8, 8);
+    p.rect(ox, oy, RP_W, CH-oy-8, 8);
 
-    p.fill(30,30,60); p.textSize(13); p.textStyle(p.BOLD);
+    p.fill(30,30,60); p.textSize(14); p.textStyle(p.BOLD);
     p.textAlign(p.LEFT,p.TOP);
     p.text('Controls', ox+14, oy+10);
     p.textStyle(p.NORMAL);
 
     // Vin slider
-    drawLabelledSlider('Input Voltage (Vin):', SL_VIN, vin, 1, 12,
-      v => vin = v, fmtV(vin));
+    drawLabelledSlider('Input voltage Vin: ' + vin.toFixed(1) + ' V', SL_VIN, vin, 1, 12);
 
     // Resistance selector buttons
-    p.fill(50,50,80); p.textSize(12); p.textAlign(p.LEFT,p.TOP);
-    p.text('Total Resistance:', ox+14, RBTN_Y);
+    p.noStroke(); p.fill(50,50,80); p.textSize(13); p.textAlign(p.RIGHT,p.CENTER);
+    p.text('Total resistance:', RBTN.x-12, RBTN.y+RBTN.h/2);
     R_LBLS.forEach((lbl,i) => {
-      const bx = ox+14 + i*76, by=RBTN_Y+18, bw=70, bh=28;
-      p.fill(i===rIdx ? [60,100,200] : [140,155,190]); p.noStroke();
-      p.rect(bx, by, bw, bh, 6);
-      p.fill(255); p.textSize(12); p.textAlign(p.CENTER,p.CENTER);
-      p.text(lbl, bx+bw/2, by+bh/2);
+      const bx = RBTN.x + i*RBTN.dx;
+      p.fill(i===rIdx ? [60,100,200] : [115,128,165]); p.noStroke();
+      p.rect(bx, RBTN.y, RBTN.w, RBTN.h, 6);
+      p.fill(255); p.textSize(13); p.textAlign(p.CENTER,p.CENTER);
+      p.text(lbl, bx+RBTN.w/2, RBTN.y+RBTN.h/2);
     });
 
     // Live readout
-    const rx=ox+14, ry=RBTN_Y+58;
-    p.noStroke(); p.fill(40,40,80); p.textSize(12); p.textAlign(p.LEFT,p.TOP);
+    const rx=ox+14, ry=362;
+    p.noStroke(); p.fill(40,40,80); p.textSize(13); p.textAlign(p.LEFT,p.TOP);
     p.text(`R₁ (upper) = ${fmtR(rUpper())}`, rx, ry);
-    p.text(`R₂ (lower) = ${fmtR(rLower())}`, rx, ry+18);
-    p.text(`Vin = ${fmtV(vin)}`, rx+200, ry);
+    p.text(`R₂ (lower) = ${fmtR(rLower())}`, rx+170, ry);
 
     // Vout large
-    p.fill(140,90,0); p.textSize(22); p.textStyle(p.BOLD);
+    p.fill(120,85,0); p.textSize(22); p.textStyle(p.BOLD);
     p.textAlign(p.LEFT,p.TOP);
-    p.text('Vout = ' + fmtV(vout()), rx, ry+38);
+    p.text('Vout = ' + fmtV(vout()), rx, ry+22);
     p.textStyle(p.NORMAL);
 
     // Divider equation
-    p.fill(80,80,110); p.textSize(11); p.textAlign(p.LEFT,p.TOP);
-    p.text(`= ${fmtV(vin)} × ${(pos*100).toFixed(1)}% = ${fmtV(vout())}`, rx+6, ry+66);
+    p.fill(70,70,100); p.textSize(12); p.textAlign(p.LEFT,p.TOP);
+    p.text(`= ${fmtV(vin)} × ${(pos*100).toFixed(1)}% = ${fmtV(vout())}`, rx, ry+50);
   }
 
-  function drawLabelledSlider(label, sl, val, mn, mx2, setter, dispVal) {
+  function drawLabelledSlider(label, sl, val, mn, mx2) {
     const {x,y,w} = sl;
     const t = (val-mn)/(mx2-mn);
-    // Label
-    p.noStroke(); p.fill(50,50,80); p.textSize(11); p.textAlign(p.LEFT,p.CENTER);
-    p.text(label, 430+14, y);
-    p.textAlign(p.RIGHT,p.CENTER);
-    p.text(dispVal, x+w, y);
+    // Label with value, left of the track
+    p.noStroke(); p.fill(50,50,80); p.textSize(13); p.textAlign(p.RIGHT,p.CENTER);
+    p.text(label, x-16, y);
     // Track
-    p.fill(180,185,200); p.noStroke(); p.rect(x, y+12, w, 7, 3);
-    p.fill(50,130,220); p.rect(x, y+12, w*t, 7, 3);
+    p.fill(180,185,200); p.noStroke(); p.rect(x, y-4, w, 8, 4);
+    p.fill(50,130,220); p.rect(x, y-4, w*t, 8, 4);
     // Thumb
-    const tx2 = x + w*t;
     p.fill(255); p.stroke(100,130,200); p.strokeWeight(2);
-    p.circle(tx2, y+15, 18);
+    p.circle(x + w*t, y, 18);
   }
 
   // ============================================================
@@ -370,9 +370,8 @@ new p5(function(p) {
   // ============================================================
   p.mousePressed = function() {
     // Resistance buttons
-    const oy=268;
     R_LBLS.forEach((lbl,i) => {
-      const bx = 430+14 + i*76, by=RBTN_Y+18, bw=70, bh=28;
+      const bx = RBTN.x + i*RBTN.dx, by=RBTN.y, bw=RBTN.w, bh=RBTN.h;
       if (p.mouseX>=bx && p.mouseX<=bx+bw && p.mouseY>=by && p.mouseY<=by+bh) {
         rIdx=i; rTotal=R_OPTS[i];
       }
@@ -393,11 +392,9 @@ new p5(function(p) {
       let a = Math.atan2(dy, dx);
       // Normalise angle to 0–2π
       if (a < 0) a += 2*Math.PI;
-      // Clamp to START_ANG…START_ANG+SWEEP
-      let relA = a - START_ANG;
-      // Handle wrap-around (atan2 discontinuity)
-      if (relA < -Math.PI) relA += 2*Math.PI;
-      if (relA > Math.PI)  relA -= 2*Math.PI;
+      // Angle swept from START_ANG, 0–2π; in the 90° gap snap to the nearer end
+      let relA = (a - START_ANG + 2*Math.PI) % (2*Math.PI);
+      if (relA > SWEEP + (2*Math.PI - SWEEP)/2) relA = 0;
       pos = Math.max(0, Math.min(1, relA / SWEEP));
     }
     checkSliderDrag();
@@ -408,7 +405,7 @@ new p5(function(p) {
 
   function checkSliderClick() {
     const {x,y,w} = SL_POS;
-    if (p.mouseX>=x && p.mouseX<=x+w && p.mouseY>=y-12 && p.mouseY<=y+12)
+    if (p.mouseX>=x-10 && p.mouseX<=x+w+10 && p.mouseY>=y-12 && p.mouseY<=y+12)
       pos = Math.max(0, Math.min(1, (p.mouseX-x)/w));
   }
   function checkSliderDrag() {
@@ -418,12 +415,12 @@ new p5(function(p) {
   }
   function checkVinSliderClick() {
     const {x,y,w} = SL_VIN;
-    if (p.mouseX>=x && p.mouseX<=x+w && p.mouseY>=y+3 && p.mouseY<=y+28)
+    if (p.mouseX>=x-10 && p.mouseX<=x+w+10 && p.mouseY>=y-12 && p.mouseY<=y+12)
       vin = Math.max(1, Math.min(12, 1 + ((p.mouseX-x)/w)*11));
   }
   function checkVinSliderDrag() {
     const {x,y,w} = SL_VIN;
-    if (p.mouseX>=x-10 && p.mouseX<=x+w+10 && p.mouseY>=y && p.mouseY<=y+30)
+    if (p.mouseX>=x-10 && p.mouseX<=x+w+10 && p.mouseY>=y-15 && p.mouseY<=y+15)
       vin = Math.max(1, Math.min(12, 1 + ((p.mouseX-x)/w)*11));
   }
 

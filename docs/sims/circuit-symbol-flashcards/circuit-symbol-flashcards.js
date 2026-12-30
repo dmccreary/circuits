@@ -1,4 +1,5 @@
 // Circuit Symbol Flashcard Trainer MicroSim
+// CANVAS_HEIGHT: 480
 // Helps students identify common circuit schematic symbols and recall their names and functions
 // Uses the p5-circuit-lib.js for standard component drawing functions
 // MicroSim template version 2026.02
@@ -124,6 +125,7 @@ let nextBtnX, nextBtnY;
 let shuffleBtnX, shuffleBtnY;
 let modeBtnX, modeBtnY;
 let buttonWidth = 70;
+let modeButtonWidth = 100;   // wide enough for 'Mode: Learn'
 let buttonHeight = 28;
 
 function setup() {
@@ -838,7 +840,7 @@ function drawControls() {
     } else {
         modeColor = '#f44336';  // Red for quiz
     }
-    drawButton(modeBtnX, modeBtnY, buttonWidth, buttonHeight, currentMode, modeColor, true);
+    drawButton(modeBtnX, modeBtnY, modeButtonWidth, buttonHeight, 'Mode: ' + currentMode, modeColor, true);
 
     // Category selector (right side of row 1)
     fill('black');
@@ -922,7 +924,7 @@ function mousePressed() {
     }
 
     // Mode button - cycle through modes
-    if (isOverButton(modeBtnX, modeBtnY, buttonWidth, buttonHeight)) {
+    if (isOverButton(modeBtnX, modeBtnY, modeButtonWidth, buttonHeight)) {
         let idx = modes.indexOf(currentMode);
         currentMode = modes[(idx + 1) % modes.length];
         isFlipped = false;

@@ -5,7 +5,7 @@ description: Interactive MicroSim teaching KVL, KCL, mesh current method, and no
 
 # Kirchhoff's Laws, Mesh & Node Analysis
 
-<iframe src="main.html" width="100%" height="550px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="546px" scrolling="no"></iframe>
 
 [Open in full page](main.html){ .md-button }
 

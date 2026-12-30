@@ -11,7 +11,7 @@ quality_score: 100
 
 # Phase Relationship Visualizer
 
-<iframe src="main.html" height="517px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="519px" width="100%" scrolling="no"></iframe>
 
 [Run the Phase Relationship Visualizer MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -53,7 +53,7 @@ You can add this MicroSim to any web page by adding this to your HTML:
 
 ```html
 <iframe src="https://dmccreary.github.io/circuits/sims/phase-relationship/main.html"
-        height="517px"
+        height="519px"
         width="100%"
         scrolling="no"></iframe>
 ```

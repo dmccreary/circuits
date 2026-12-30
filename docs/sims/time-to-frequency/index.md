@@ -5,13 +5,13 @@ description: Compare common periodic waveforms with their frequency spectra, sid
 
 # Time Domain to Frequency Domain
 
-<iframe src="main.html" title="Time Domain to Frequency Domain" height="575px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="Time Domain to Frequency Domain" height="460px" width="100%" scrolling="no"></iframe>
 
 [Run the Time Domain to Frequency Domain MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 
 ## About This MicroSim
 
-The left chart shows three periods of a waveform built from its harmonics. The right chart shows the amplitude of each harmonic. Turn on **Show individual harmonics** to color the bars to match the sine waves that make up the waveform. Amplitudes are scaled so that the fundamental is 1.
+The left chart shows three periods of a waveform built from its harmonics. The right chart shows the amplitude of each harmonic. Turn on **Show harmonics on time plot** to color the bars to match the sine waves that make up the waveform. Amplitudes are scaled so that the fundamental is 1.
 
 **Learning objective:** Match a periodic waveform to its spectrum, using which harmonics are present and how quickly they shrink.
 

@@ -1,3 +1,4 @@
+// CANVAS_HEIGHT: 640
 // RL Energizing / De-energizing Circuit MicroSim
 // SPDT switch on the top rail:
 //   Position A (left)  — battery + R₁ energizes the inductor
@@ -9,9 +10,9 @@
 
 // ── Canvas dimensions ──────────────────────────────────────────────────────
 let canvasWidth   = 580;
-let circuitHeight = 280;
-let graphHeight   = 210;
-let controlHeight = 155;
+let circuitHeight = 262;
+let graphHeight   = 218;
+let controlHeight = 160;   // button row, hint row, 4 slider rows
 let drawHeight;
 let canvasHeight;
 let containerWidth;
@@ -40,7 +41,7 @@ let tau1  = 0;    // L/R1 (s)
 let tau2  = 0;    // L/R2 (s)
 
 // ── Layout ─────────────────────────────────────────────────────────────────
-let sliderLeftMargin = 280;
+let sliderLeftMargin = 200;
 let sliderX, sliderWidth;
 let sy1, sy2, sy3, sy4;
 
@@ -78,14 +79,14 @@ function computeLayout() {
     sliderX     = sliderLeftMargin;
     sliderWidth = containerWidth - sliderX - 20;
 
-    sy1 = drawHeight + 55;
-    sy2 = drawHeight + 80;
-    sy3 = drawHeight + 105;
-    sy4 = drawHeight + 130;
+    sy1 = drawHeight + 74;
+    sy2 = drawHeight + 98;
+    sy3 = drawHeight + 122;
+    sy4 = drawHeight + 146;
 
-    startBtnX = 15;  startBtnY = drawHeight + 12;
-    resetBtnX = 105; resetBtnY = drawHeight + 12;
-    swBtnX    = 185; swBtnY   = drawHeight + 12;
+    startBtnX = 15;  startBtnY = drawHeight + 10;
+    resetBtnX = 105; resetBtnY = drawHeight + 10;
+    swBtnX    = 185; swBtnY   = drawHeight + 10;
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -96,8 +97,12 @@ function draw() {
     background(255);
 
     if (isAnimating) {
+        if (graphData.length === 0) {   // start the trace at t = 0
+            const vl0 = switchPos === 'A' ? vs - (ilNow / 1000) * r1Val : -(ilNow / 1000) * r2Val;
+            graphData.push({ t: 0, il: ilNow, vl: vl0, phase: switchPos });
+        }
         const tau_cur = switchPos === 'A' ? tau1 : tau2;
-        const dt_sim  = (deltaTime / 1000) * max(tau_cur, 0.001);
+        const dt_sim  = (deltaTime / 1000) * max(tau_cur, 1e-9);
         simTime  += dt_sim;
         absTime  += dt_sim;
         animationTime += deltaTime;
@@ -105,9 +110,9 @@ function draw() {
         const ilFinal = vs / max(r1Val, 0.001) * 1000;  // mA — final current at Vs/R1
 
         if (switchPos === 'A') {
-            // Energize: IL rises toward Vs/R1, VL = Vs·e^(−t/τ)
-            ilNow = ilFinal * (1 - Math.exp(-simTime / max(tau1, 1e-9)));
-            vlNow = vs * Math.exp(-simTime / max(tau1, 1e-9));
+            // Energize: IL rises from its value at the flip toward Vs/R1, VL = Vs − IL·R1
+            ilNow = ilFinal - (ilFinal - ilAtSwitch) * Math.exp(-simTime / max(tau1, 1e-9));
+            vlNow = vs - (ilNow / 1000) * r1Val;
             ilNow = constrain(ilNow, 0, ilFinal);
         } else {
             // De-energize: IL decays from ilAtSwitch, VL is negative (flyback)
@@ -118,7 +123,7 @@ function draw() {
         }
 
         const lastT = graphData.length > 0 ? graphData[graphData.length - 1].t : -Infinity;
-        if (absTime - lastT > max(tau_cur, 0.001) * 0.02) {
+        if (absTime - lastT > max(tau_cur, 1e-9) * 0.02) {
             graphData.push({ t: absTime, il: ilNow, vl: vlNow, phase: switchPos });
         }
     }
@@ -146,8 +151,8 @@ function drawCircuit() {
     push();
 
     const W    = containerWidth;
-    const topY = 55;
-    const botY = 228;
+    const topY = 74;
+    const botY = 214;
 
     const batX    = Math.floor(W * 0.10);
     const r1W     = Math.floor(W * 0.13);
@@ -165,7 +170,7 @@ function drawCircuit() {
     const r2BotY = r2TopY + r2H;
 
     const indX    = swCX;
-    const indTopY = swY + 40;
+    const indTopY = swY + 28;
     const indBotY = botY;
     const indH    = indBotY - indTopY;
 
@@ -182,19 +187,25 @@ function drawCircuit() {
     const eSpeed = constrain(iFrac, 0, 1) * 0.06;
     const active = isAnimating && iFrac > 0.005;
 
-    function liveWire(x1, y1, x2, y2) {
-        if (active) drawAnimatedWire(x1, y1, x2, y2, eSpeed, 1.0);
+    // Only the loop closed by the switch carries current:
+    //   A: battery → R₁ → inductor → battery;  B: inductor → R₂ → inductor
+    function wire(x1, y1, x2, y2, on) {
+        if (on) drawAnimatedWire(x1, y1, x2, y2, eSpeed, 1.0);
         else { stroke(0); strokeWeight(lineWidth); line(x1, y1, x2, y2); }
     }
+    const onA = active && switchPos === 'A';
+    const onB = active && switchPos === 'B';
+
+    drawSwitchPanel(swAX, swBX, swY, switchPos);   // behind the wires
 
     // ── Title ──────────────────────────────────────────────────────────────
-    fill(0); noStroke(); textSize(14); textAlign(CENTER, TOP);
-    text('RL Energizing / De-energizing Circuit', W / 2, 10);
+    fill(0); noStroke(); textSize(16); textAlign(CENTER, TOP);
+    text('RL Energizing / De-energizing Circuit', W / 2, 8);
 
     // ── Battery (left vertical) ────────────────────────────────────────────
     const batMidY = Math.round((topY + botY) / 2);
-    liveWire(batX, topY, batX, batMidY - 22);
-    liveWire(batX, batMidY + 22, batX, botY);
+    wire(batX, batMidY - 18, batX, topY, onA);
+    wire(batX, botY, batX, batMidY + 18, onA);
     stroke(0); strokeWeight(2);
     line(batX - 15, batMidY - 18, batX + 15, batMidY - 18);
     strokeWeight(5);
@@ -209,27 +220,19 @@ function drawCircuit() {
     textAlign(LEFT,  CENTER); text(vs + ' V', batX + 22, batMidY);
 
     // ── Top rail: bat+ → R₁ → terminal A ──────────────────────────────────
-    liveWire(batX, topY, r1Left, topY);
+    wire(batX, topY, r1Left, topY, onA);
     drawRHorizRL(r1Left, topY, r1W, r1Val, 'R₁');
-    liveWire(r1Right, topY, swAX, topY);
+    wire(r1Right, topY, swAX, topY, onA);
 
     // ── Terminal B → R₂ (right, vertical) ─────────────────────────────────
-    if (switchPos === 'B' && active) {
-        drawAnimatedWire(swBX, swY, r2X, swY, eSpeed, 1.0);
-        drawAnimatedWire(r2X, r2BotY, r2X, botY, eSpeed, 1.0);
-    } else {
-        stroke(0); strokeWeight(lineWidth);
-        line(swBX, swY, r2X, swY);
-        line(r2X, r2BotY, r2X, botY);
-    }
+    // The inductor keeps its current flowing downward, so it returns up through R₂
+    wire(r2X, swY, swBX, swY, onB);
+    wire(r2X, swY, r2X, r2TopY, false);
+    wire(r2X, botY, r2X, r2BotY, onB);
     drawRVertRL(r2X, r2TopY, r2H, r2Val, 'R₂');
 
-    // ── SPDT switch ────────────────────────────────────────────────────────
-    drawSPDTSwitch(swAX, swCX, swBX, swY, switchPos);
-
     // ── Common → inductor top ──────────────────────────────────────────────
-    if (active) drawAnimatedWire(swCX, swY + 10, indX, indTopY, eSpeed, 1.0);
-    else { stroke(0); strokeWeight(lineWidth); line(swCX, swY + 10, indX, indTopY); }
+    wire(swCX, swY, indX, indTopY, active);
 
     // ── Inductor with magnetic field glow ─────────────────────────────────
     const ilFrac = constrain(ilNow / max(ilFinal, 0.001), 0, 1);
@@ -262,20 +265,23 @@ function drawCircuit() {
     line(indX, indTopY + endW + coilsH, indX, indBotY);
 
     // Labels beside inductor
-    fill(0); noStroke(); textSize(11); textAlign(LEFT, CENTER);
+    fill(0); noStroke(); textSize(12); textAlign(LEFT, CENTER);
     text('L = ' + lVal + ' mH', indX + coilRad + 8, indTopY + indH * 0.30);
     fill(0, 70, 190);
     text('IL = ' + ilNow.toFixed(1) + ' mA', indX + coilRad + 8, indTopY + indH * 0.50);
     fill(vlNow >= 0 ? color(0, 130, 0) : color(180, 0, 0));
     text('VL = ' + vlNow.toFixed(2) + ' V', indX + coilRad + 8, indTopY + indH * 0.68);
 
+    // ── SPDT switch (after the wires so its dots and blade stay on top) ────
+    drawSPDTSwitch(swAX, swCX, swBX, swY, switchPos);
+
     // ── Ground symbols ─────────────────────────────────────────────────────
     drawGndSymbol(indX, botY);
     drawGndSymbol(r2X,  botY);
 
     // ── Bottom rail ────────────────────────────────────────────────────────
-    liveWire(batX, botY, indX, botY);
-    liveWire(indX, botY, r2X,  botY);
+    wire(indX, botY, batX, botY, onA);
+    wire(indX, botY, r2X, botY, onB);
 
     // ── Live readouts ──────────────────────────────────────────────────────
     fill(0, 70, 190); noStroke(); textSize(12); textAlign(LEFT, TOP);
@@ -302,7 +308,7 @@ function drawRHorizRL(x, railY, w, rOhms, label) {
     }
     vertex(x + w - ew, railY);
     endShape();
-    fill(0); noStroke(); textSize(11); textAlign(CENTER, BOTTOM);
+    fill(0); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
     text((label || 'R') + ' = ' + rOhms + ' Ω', x + w / 2, railY - ph - 3);
     pop();
 }
@@ -322,7 +328,7 @@ function drawRVertRL(x, topYr, h, rOhms, label) {
     }
     vertex(x, topYr + h - eh);
     endShape();
-    fill(0); noStroke(); textSize(11); textAlign(LEFT, CENTER);
+    fill(0); noStroke(); textSize(12); textAlign(LEFT, CENTER);
     text((label || 'R') + ' = ' + rOhms + ' Ω', x + pw + 8, topYr + h / 2);
     pop();
 }
@@ -339,30 +345,34 @@ function drawGndSymbol(x, y) {
 }
 
 // ── SPDT switch ───────────────────────────────────────────────────────────
-function drawSPDTSwitch(xA, xC, xB, y, pos) {
+function drawSwitchPanel(xA, xB, y, pos) {
     push();
-    const padX = 14, padTop = 36, padBot = 18;
+    const padX = 14, padTop = 40, padBot = 16;
     noStroke();
     fill(pos === 'A' ? color(210, 255, 215, 200) : color(210, 230, 255, 200));
     rect(xA - padX, y - padTop, (xB - xA) + padX * 2, padTop + padBot, 4);
+    pop();
+}
 
+function drawSPDTSwitch(xA, xC, xB, y, pos) {
+    push();
     fill(0); stroke(0); strokeWeight(1);
     circle(xA, y, 9);
     circle(xC, y, 9);
     circle(xB, y, 9);
 
-    fill(0); noStroke(); textSize(10); textAlign(CENTER, BOTTOM);
-    text('A', xA, y - 5);
-    text('B', xB, y - 5);
+    fill(0); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
+    text('A', xA, y - 6);
+    text('B', xB, y - 6);
 
     stroke(0); strokeWeight(3);
     if (pos === 'A') line(xC, y, xA, y);
     else             line(xC, y, xB, y);
 
     fill(pos === 'A' ? color(0, 130, 0) : color(0, 70, 180));
-    noStroke(); textSize(10); textAlign(CENTER, BOTTOM);
+    noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
     text(pos === 'A' ? 'Pos A — energizing' : 'Pos B — de-energizing',
-         (xA + xB) / 2, y - 22);
+         (xA + xB) / 2, y - 23);
     pop();
 }
 
@@ -375,100 +385,92 @@ function drawSPDTSwitch(xA, xC, xB, y, pos) {
 function drawGraphs() {
     push();
 
-    const gTop    = circuitHeight + 18;
-    const gBottom = circuitHeight + graphHeight - 18;
+    const gTop    = circuitHeight + 44;
+    const gBottom = circuitHeight + graphHeight - 38;
     const gMid    = Math.round(containerWidth / 2);
-    const g1Left  = 52,        g1Right = gMid - 15;
-    const g2Left  = gMid + 18, g2Right = containerWidth - 15;
+    const g1Left  = 44,        g1Right = gMid - 16;
+    const g2Left  = gMid + 44, g2Right = containerWidth - 18;
 
-    const totalT = max(absTime, 5 * max(tau1, tau2), 0.001);
+    const totalT = max(absTime, 5 * max(tau1, tau2), 1e-6);
     const Imax   = vs / max(r1Val, 0.001) * 1000;                    // mA
-    const VLmax  = max(vs, (ilAtSwitch / 1000) * r2Val, 1);          // V  (max |VL|)
+    // Largest |VL| so far, so an earlier flyback spike is never clipped
+    let VLmax = max(vs, (ilAtSwitch / 1000) * r2Val);
+    for (const pt of graphData) VLmax = max(VLmax, abs(pt.vl));
+    const colIA = color(0, 100, 220), colIB = color(210, 70, 0);
+    const colVA = color(0, 130, 0),   colVB = color(180, 0, 0);
 
-    // ── Current graph (IL) ─────────────────────────────────────────────────
-    fill(0); noStroke(); textSize(11); textAlign(CENTER, TOP);
-    text('Inductor Current  IL(t)', (g1Left + g1Right) / 2, gTop - 15);
-    stroke(0); strokeWeight(1);
-    line(g1Left, gTop, g1Left, gBottom);
-    line(g1Left, gBottom, g1Right, gBottom);
-
-    fill(80); noStroke(); textSize(9);
-    const iStep = max(round(Imax / 4 / 10) * 10, 10);
-    for (let iv = 0; iv <= Imax * 1.05; iv += iStep) {
-        const gy = map(iv, 0, Imax, gBottom, gTop);
-        if (gy < gTop) continue;
-        textAlign(RIGHT, CENTER);
-        text(iv.toFixed(0) + 'mA', g1Left - 3, gy);
-        stroke(220); strokeWeight(0.5); line(g1Left, gy, g1Right, gy); noStroke();
+    // Shared axis helpers: ticks every "step" of the larger time constant, so the
+    // labels stay correct after several switch flips stretch the time axis
+    const tauMax  = max(tau1, tau2, 1e-9);
+    const tauName = tau1 === tau2 ? 'τ' : (tau1 > tau2 ? 'τ₁' : 'τ₂');
+    const nTau    = totalT / tauMax;
+    const tauStep = max(1, niceStep(nTau / 5));
+    function timeAxis(left, right) {
+        for (let k = 0; k <= nTau * 1.0001; k += tauStep) {
+            const gx = map(k, 0, nTau, left, right);
+            noStroke(); fill(80); textSize(10); textAlign(CENTER, TOP);
+            text(k + 'τ', gx, gBottom + 4);
+            if (k > 0) { stroke(220); strokeWeight(0.5); line(gx, gTop, gx, gBottom); }
+        }
+        noStroke(); fill(80); textSize(11); textAlign(CENTER, TOP);
+        text('Time (' + tauName + ' = ' + formatTau(tauMax) + ')', (left + right) / 2, gBottom + 18);
     }
-    textAlign(CENTER, TOP); fill(80);
-    for (let i = 0; i <= 5; i++) {
-        const gx = map(i, 0, 5, g1Left, g1Right);
-        text(i + 'τ', gx, gBottom + 2);
-        if (i > 0) { stroke(220); strokeWeight(0.5); line(gx, gTop, gx, gBottom); noStroke(); }
+    function valueAxis(vMin, vMax, step, left, right) {
+        for (let v = Math.ceil(vMin / step) * step; v <= vMax + step * 0.001; v += step) {
+            const gy = map(v, vMin, vMax, gBottom, gTop);
+            noStroke(); fill(80); textSize(10); textAlign(RIGHT, CENTER);
+            text(formatTick(v, step), left - 5, gy);
+            stroke(220); strokeWeight(0.5); line(left, gy, right, gy);
+        }
     }
-    // Dashed line at IL_final (Vs/R1)
-    const ilFinDash = map(Imax, 0, Imax, gBottom, gTop);
-    drawDashedLine(g1Left, ilFinDash, g1Right, ilFinDash, [4, 4], color(0, 100, 220));
-
-    if (graphData.length > 1) {
+    function plotFrame(left, right, title) {
+        fill(0); noStroke(); textSize(12); textAlign(CENTER, TOP);
+        text(title, (left + right) / 2, circuitHeight + 7);
+        stroke(0); strokeWeight(1);
+        line(left, gTop, left, gBottom);
+        line(left, gBottom, right, gBottom);
+    }
+    // Legend centred on its own row between the plot title and the plot
+    function legend(left, right, nameA, colA, nameB, colB) {
+        textSize(11); textAlign(LEFT, CENTER);
+        const wA = textWidth(nameA), total = wA + textWidth(nameB) + 18 * 2 + 16;
+        let lx = (left + right) / 2 - total / 2;
+        const ly = circuitHeight + 30;
+        for (const [name, col] of [[nameA, colA], [nameB, colB]]) {
+            stroke(col); strokeWeight(2.5); line(lx, ly, lx + 13, ly);
+            noStroke(); fill(col); text(name, lx + 18, ly);
+            lx += 18 + wA + 16;
+        }
+    }
+    function trace(key, vMin, vMax, left, right, colA, colB) {
         let prev = null;
+        strokeWeight(2.5);
         for (const pt of graphData) {
-            const gx = constrain(map(pt.t, 0, totalT, g1Left, g1Right), g1Left, g1Right);
-            const gy = constrain(map(pt.il, 0, Imax, gBottom, gTop), gTop, gBottom);
-            if (prev) {
-                stroke(pt.phase === 'A' ? color(0, 100, 220) : color(210, 70, 0));
-                strokeWeight(2.5);
-                line(prev.x, prev.y, gx, gy);
-            }
+            const gx = constrain(map(pt.t, 0, totalT, left, right), left, right);
+            const gy = constrain(map(key(pt), vMin, vMax, gBottom, gTop), gTop, gBottom);
+            if (prev) { stroke(pt.phase === 'A' ? colA : colB); line(prev.x, prev.y, gx, gy); }
             prev = { x: gx, y: gy };
         }
     }
 
-    // ── Voltage graph (VL, signed) ─────────────────────────────────────────
-    fill(0); noStroke(); textSize(11); textAlign(CENTER, TOP);
-    text('Inductor Voltage  VL(t)', (g2Left + g2Right) / 2, gTop - 15);
-    stroke(0); strokeWeight(1);
-    line(g2Left, gTop, g2Left, gBottom);
-    line(g2Left, gBottom, g2Right, gBottom);
+    // ── Current graph (IL) ─────────────────────────────────────────────────
+    plotFrame(g1Left, g1Right, 'Inductor Current  IL(t)  (mA)');
+    legend(g1Left, g1Right, 'energizing (A)', colIA, 'de-energizing (B)', colIB);
+    valueAxis(0, Imax, niceStep(Imax / 5), g1Left, g1Right);
+    timeAxis(g1Left, g1Right);
+    // Dashed line at IL_final (Vs/R1)
+    drawDashedLine(g1Left, gTop, g1Right, gTop, [4, 4], color(0, 100, 220));
+    trace(pt => pt.il, 0, Imax, g1Left, g1Right, colIA, colIB);
 
+    // ── Voltage graph (VL, signed) ─────────────────────────────────────────
+    plotFrame(g2Left, g2Right, 'Inductor Voltage  VL(t)  (V)');
+    legend(g2Left, g2Right, 'energizing (A)', colVA, 'de-energizing (B)', colVB);
+    valueAxis(-VLmax, VLmax, niceStep(VLmax / 2.5), g2Left, g2Right);
+    timeAxis(g2Left, g2Right);
     // Zero line (centre of graph)
     const gZero = (gTop + gBottom) / 2;
     drawDashedLine(g2Left, gZero, g2Right, gZero, [4, 2], color(150));
-
-    fill(80); noStroke(); textSize(9);
-    for (let iv = -VLmax; iv <= VLmax * 1.05; iv += max(round(VLmax / 2 * 10) / 10, 0.5)) {
-        const gy = map(iv, -VLmax, VLmax, gBottom, gTop);
-        if (gy < gTop || gy > gBottom) continue;
-        textAlign(RIGHT, CENTER);
-        text(iv.toFixed(1) + 'V', g2Left - 3, gy);
-        stroke(220); strokeWeight(0.5); line(g2Left, gy, g2Right, gy); noStroke();
-    }
-    textAlign(CENTER, TOP); fill(80);
-    for (let i = 0; i <= 5; i++) {
-        const gx = map(i, 0, 5, g2Left, g2Right);
-        text(i + 'τ', gx, gBottom + 2);
-        if (i > 0) { stroke(220); strokeWeight(0.5); line(gx, gTop, gx, gBottom); noStroke(); }
-    }
-
-    if (graphData.length > 1) {
-        let prev = null;
-        for (const pt of graphData) {
-            const gx = constrain(map(pt.t, 0, totalT, g2Left, g2Right), g2Left, g2Right);
-            const gy = constrain(map(pt.vl, -VLmax, VLmax, gBottom, gTop), gTop, gBottom);
-            if (prev) {
-                stroke(pt.phase === 'A' ? color(0, 130, 0) : color(180, 0, 0));
-                strokeWeight(2.5);
-                line(prev.x, prev.y, gx, gy);
-            }
-            prev = { x: gx, y: gy };
-        }
-    }
-
-    // Legend
-    noStroke(); textSize(9); textAlign(LEFT, TOP);
-    fill(0, 130, 0);  text('─ energizing (A)',       g2Left + 4,  gTop - 13);
-    fill(180, 0, 0);  text('─ de-energizing (B)',    g2Left + 95, gTop - 13);
+    trace(pt => pt.vl, -VLmax, VLmax, g2Left, g2Right, colVA, colVB);
 
     pop();
 }
@@ -491,25 +493,25 @@ function drawControls() {
     const swColor = switchPos === 'A' ? color(0, 80, 200) : color(0, 130, 60);
     drawBtn(swLabel, swBtnX, swBtnY, swBtnW, swBtnH, swColor);
 
-    fill(60); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
+    fill(60); noStroke(); textSize(12); textAlign(RIGHT, CENTER);
     text('τ₁ = ' + formatTau(tau1) + '   τ₂ = ' + formatTau(tau2),
-         containerWidth - 15, drawHeight + 25);
+         containerWidth - 15, drawHeight + 23);
 
     drawSlider('Source Voltage Vs:', vs,    1, 20,   sliderX, sy1, sliderWidth, ' V');
     drawSlider('Energize R₁:',      r1Val, 10, 1000, sliderX, sy2, sliderWidth, ' Ω');
     drawSlider('De-energize R₂:',   r2Val, 10, 1000, sliderX, sy3, sliderWidth, ' Ω');
     drawSlider('Inductance L:',     lVal,  10, 500,  sliderX, sy4, sliderWidth, ' mH');
 
-    if (!isAnimating) {
-        fill(120, 50, 150); noStroke(); textSize(10); textAlign(LEFT, CENTER);
-        text("Press 'Start', then flip the switch to energize (A) or de-energize (B).",
-             15, drawHeight + 45);
-    }
+    fill(120, 50, 150); noStroke(); textSize(11); textAlign(LEFT, CENTER);
+    text(isAnimating
+            ? 'Click the switch in the circuit, or use the button above, to change position.'
+            : "Press 'Start', then flip the switch to energize (A) or de-energize (B).",
+         15, drawHeight + 50);
 }
 
 function drawSlider(label, value, minVal, maxVal, x, y, w, suffix) {
-    fill(0); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
-    text(label + ' ' + value + suffix, x - 8, y);
+    fill(0); noStroke(); textSize(12); textAlign(RIGHT, CENTER);
+    text(label + ' ' + value + suffix, x - 14, y);
     fill(200); stroke(150); strokeWeight(1);
     rect(x, y - 4, w, 8, 4);
     const fw = map(value, minVal, maxVal, 0, w);
@@ -546,6 +548,22 @@ function drawDashedLine(x1, y1, x2, y2, pattern, col) {
         pos += sl; idx++;
     }
     pop();
+}
+
+// Nice round step size for axis ticks
+function niceStep(rawStep) {
+    const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const frac = rawStep / magnitude;
+    if (frac <= 1) return magnitude;
+    if (frac <= 2) return 2 * magnitude;
+    if (frac <= 5) return 5 * magnitude;
+    return 10 * magnitude;
+}
+
+// Tick label with just enough decimals for the tick spacing
+function formatTick(v, step) {
+    if (Math.abs(v) < step * 0.001) return '0';
+    return v.toFixed(max(0, -Math.floor(Math.log10(step) + 1e-9)));
 }
 
 function formatTau(tauSec) {
@@ -616,6 +634,7 @@ function resetData() {
     graphData  = [];
     simTime    = 0;
     absTime    = 0;
+    ilNow      = min(ilNow, vs / max(r1Val, 0.001) * 1000);   // stay at or below the new Vs/R1
     ilAtSwitch = ilNow;
 }
 

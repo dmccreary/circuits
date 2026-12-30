@@ -5,7 +5,7 @@ description: Two tones pass through an amplifier with quadratic and cubic terms 
 
 # Intermodulation Distortion Lab
 
-<iframe src="main.html" height="612px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="614px" width="100%" scrolling="no"></iframe>
 
 [Run the Intermodulation Distortion Lab MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 

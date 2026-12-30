@@ -1,12 +1,14 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 400 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <title>Power Dissipation Calculator</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
 <style>
-  body { margin: 0; background: #e8eaf0; display: flex; justify-content: center; padding: 10px; font-family: Arial, sans-serif; }
-  canvas { border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); }
+  body { margin: 0; background: #e8eaf0; font-family: Arial, sans-serif; }
+  main { display: block; }
+  canvas { display: block; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -16,7 +18,17 @@
 // Bloom L3 – Calculate power, determine resistor safety
 // ============================================================
 
-const CW = 820, CH = 390;
+// The canvas follows the frame width: the inputs column is fixed (so the HTML
+// inputs never move) and the circuit and results panels take the rest.
+const MIN_W = 620, MAX_W = 820, CH = 400;
+let CW = MAX_W;
+const LEFT_W = 210, GAP = 8;
+const RX = LEFT_W + GAP;          // left edge of circuit + results panels
+const CIRC_H = 190;               // circuit panel height
+const RES_Y = CIRC_H + GAP;       // results panel top
+function frameWidth() {
+  return Math.max(MIN_W, Math.min(MAX_W, document.documentElement.clientWidth));
+}
 
 // ---- UI state ----
 // mode: 'VI' | 'VR' | 'IR'
@@ -34,6 +46,7 @@ let heatAnim = 0; // 0–1 for shimmer
 // ---- DOM inputs ----
 let inpV, inpI, inpR;
 let selVu, selIu, selRu; // unit selectors
+const INPUT_ROWS = [54, 98, 142]; // row centre y for V, I, R
 
 // Unit multipliers
 const V_UNITS  = ['V', 'mV'];
@@ -53,6 +66,7 @@ let modeBtns = [], ratingBtns = [], calcBtn = {};
 new p5(function(p) {
 
   p.setup = function() {
+    CW = frameWidth();
     const cnv = p.createCanvas(CW, CH);
     p.textFont('Arial');
     createDOMInputs(cnv);
@@ -60,19 +74,24 @@ new p5(function(p) {
     recalculate();
   };
 
+  p.windowResized = function() {
+    CW = frameWidth();
+    p.resizeCanvas(CW, CH);
+  };
+
   // ---- DOM inputs (HTML overlaid on canvas) ----
   function createDOMInputs(cnv) {
     const parent = cnv.parent() || document.body;
     const el = cnv.elt;
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative; display:inline-block;';
+    wrap.style.cssText = 'position:relative; display:block; width:max-content;';
     el.parentNode.insertBefore(wrap, el);
     wrap.appendChild(el);
 
     function inp(id, val, w) {
       const e = document.createElement('input');
       e.id = id; e.type = 'text'; e.value = val;
-      e.style.cssText = `position:absolute; width:${w}px; height:24px; font-size:14px;
+      e.style.cssText = `position:absolute; width:${w}px; height:26px; font-size:14px;
         border:2px solid #9ab; border-radius:4px; padding:0 4px; box-sizing:border-box;
         background:#fff; outline:none;`;
       wrap.appendChild(e);
@@ -84,22 +103,20 @@ new p5(function(p) {
       const e = document.createElement('select');
       e.id = id;
       e.style.cssText = `position:absolute; width:${w}px; height:26px; font-size:13px;
-        border:2px solid #9ab; border-radius:4px; background:#fff; cursor:pointer;`;
+        border:2px solid #9ab; border-radius:4px; background:#fff; cursor:pointer; box-sizing:border-box;`;
       opts.forEach((o,i) => { const op=document.createElement('option'); op.value=i; op.text=o; e.appendChild(op); });
       wrap.appendChild(e);
       e.addEventListener('change', recalculate);
       return e;
     }
 
-    // Positions: left panel x~20-200, inputs at y~95,145,195
-    inpV  = inp('inpV',  '5',    58); posEl(inpV,  46, 95);
-    selVu = sel('selVu', V_UNITS, 46); posEl(selVu, 108, 94);
-
-    inpI  = inp('inpI',  '5',    58); posEl(inpI,  46, 145);
-    selIu = sel('selIu', I_UNITS, 46); posEl(selIu, 108, 144);
-
-    inpR  = inp('inpR',  '1',    58); posEl(inpR,  46, 195);
-    selRu = sel('selRu', R_UNITS, 46); posEl(selRu, 108, 194);
+    // Positions: left panel, one row each, centred on INPUT_ROWS
+    [[inpV = inp('inpV', '5', 56), selVu = sel('selVu', V_UNITS, 50)],
+     [inpI = inp('inpI', '5', 56), selIu = sel('selIu', I_UNITS, 50)],
+     [inpR = inp('inpR', '1', 56), selRu = sel('selRu', R_UNITS, 50)]].forEach(([e, u], i) => {
+      posEl(e,  90, INPUT_ROWS[i] - 13);
+      posEl(u, 150, INPUT_ROWS[i] - 13);
+    });
     // default: R in kΩ
     selRu.selectedIndex = 1;
 
@@ -115,9 +132,13 @@ new p5(function(p) {
     inpV.disabled  = (mode === 'IR');
     inpI.disabled  = (mode === 'VR');
     inpR.disabled  = (mode === 'VI');
-    [inpV, inpI, inpR].forEach(el => {
+    // The calculated value picks its own unit, so its unit menu is off too
+    selVu.disabled = inpV.disabled;
+    selIu.disabled = inpI.disabled;
+    selRu.disabled = inpR.disabled;
+    [inpV, inpI, inpR, selVu, selIu, selRu].forEach(el => {
       el.style.background = el.disabled ? '#e8e8e8' : '#fff';
-      el.style.color      = el.disabled ? '#999'    : '#222';
+      el.style.color      = el.disabled ? '#666'    : '#222';
     });
   }
 
@@ -152,29 +173,31 @@ new p5(function(p) {
   }
 
   function setOutput(inp, selEl, mults, units, val) {
-    // Pick best unit
-    let best = 0;
-    for (let i = mults.length-1; i >= 0; i--) {
-      if (val / mults[i] >= 0.1) { best = i; break; }
-    }
+    // Pick best unit: the largest one that keeps the number at 1 or more
+    let best = -1, smallest = 0;
+    mults.forEach((m, i) => {
+      if (m < mults[smallest]) smallest = i;
+      if (val / m >= 1 && (best < 0 || m > mults[best])) best = i;
+    });
+    if (best < 0) best = smallest;
     selEl.selectedIndex = best;
     const disp = val / mults[best];
     inp.value = +disp.toPrecision(4);
   }
 
   function buildButtons() {
-    // Mode radio buttons: left panel, y~240
+    // Mode radio buttons: left panel
     modeBtns = MODES.map((lbl, i) => ({
       label: lbl, key: MODE_KEYS[i],
-      x: 18 + i*52, y: 250, w: 48, h: 26,
+      x: 12 + i*64, y: 192, w: 58, h: 26,
     }));
-    // Rating buttons: left panel, y~300
+    // Rating buttons: left panel, two rows of three
     ratingBtns = RATINGS.map((r, i) => ({
       label: RATING_LABELS[i], val: r,
-      x: 14 + i*51, y: 300, w: 47, h: 26,
+      x: 12 + (i%3)*64, y: 252 + Math.floor(i/3)*34, w: 58, h: 26,
     }));
     // Calculate button
-    calcBtn = { x: 20, y: 340, w: 120, h: 30 };
+    calcBtn = { x: 12, y: 340, w: 186, h: 32 };
   }
 
   // ---- Draw ----
@@ -191,69 +214,71 @@ new p5(function(p) {
   function drawLeftPanel() {
     // Background
     p.fill(220, 225, 242); p.noStroke();
-    p.rect(0, 0, 175, CH, 0, 8, 8, 0);
+    p.rect(0, 0, LEFT_W, CH, 8);
 
     p.fill(30, 30, 60); p.noStroke();
-    p.textSize(14); p.textStyle(p.BOLD);
+    p.textSize(16); p.textStyle(p.BOLD);
     p.textAlign(p.LEFT, p.TOP);
-    p.text('Inputs', 18, 14);
+    p.text('Inputs', 12, 12);
     p.textStyle(p.NORMAL);
 
     // V label
-    drawInputRow('Voltage  V =', 18, 78,  mode === 'IR', '(calculated)');
-    drawInputRow('Current  I =', 18, 128, mode === 'VR', '(calculated)');
-    drawInputRow('Resistance R=', 18, 178, mode === 'VI', '(calculated)');
+    drawInputRow('Voltage V',    12, INPUT_ROWS[0], mode === 'IR', '(calculated)');
+    drawInputRow('Current I',    12, INPUT_ROWS[1], mode === 'VR', '(calculated)');
+    drawInputRow('Resistance R', 12, INPUT_ROWS[2], mode === 'VI', '(calculated)');
 
     // Mode buttons
     p.textSize(12); p.fill(50,50,80); p.textAlign(p.LEFT,p.TOP);
-    p.text('Input mode:', 18, 238);
+    p.text('Input mode:', 12, 174);
     for (const b of modeBtns) {
       const active = b.key === mode;
-      p.fill(active ? [50,90,200] : [150,160,200]);
+      p.fill(active ? [50,90,200] : [115,125,170]);
       p.noStroke(); p.rect(b.x, b.y, b.w, b.h, 5);
-      p.fill(255); p.textSize(11); p.textAlign(p.CENTER,p.CENTER);
+      p.fill(255); p.textSize(12); p.textAlign(p.CENTER,p.CENTER);
       p.text(b.label, b.x+b.w/2, b.y+b.h/2);
     }
 
     // Rating buttons
     p.fill(50,50,80); p.textSize(12); p.textAlign(p.LEFT,p.TOP);
-    p.text('Power rating:', 18, 288);
+    p.text('Power rating:', 12, 234);
     for (const b of ratingBtns) {
       const active = RATINGS[ratingIdx] === b.val;
-      p.fill(active ? [160,80,20] : [170,140,110]);
+      p.fill(active ? [160,80,20] : [140,112,84]);
       p.noStroke(); p.rect(b.x, b.y, b.w, b.h, 5);
-      p.fill(255); p.textSize(10); p.textAlign(p.CENTER,p.CENTER);
+      p.fill(255); p.textSize(12); p.textAlign(p.CENTER,p.CENTER);
       p.text(b.label, b.x+b.w/2, b.y+b.h/2);
     }
 
     // Calc button
     p.fill(40,130,70); p.noStroke();
     p.rect(calcBtn.x, calcBtn.y, calcBtn.w, calcBtn.h, 7);
-    p.fill(255); p.textSize(13); p.textAlign(p.CENTER,p.CENTER);
+    p.fill(255); p.textSize(14); p.textAlign(p.CENTER,p.CENTER);
     p.text('Calculate', calcBtn.x+calcBtn.w/2, calcBtn.y+calcBtn.h/2);
   }
 
   function drawInputRow(label, x, y, disabled, hint) {
-    p.textSize(12); p.textAlign(p.LEFT,p.TOP);
-    p.fill(disabled ? 120 : 30, disabled ? 120 : 30, disabled ? 140 : 60);
+    p.textSize(12); p.textAlign(p.LEFT,p.CENTER);
+    p.fill(disabled ? 100 : 30, disabled ? 100 : 30, disabled ? 120 : 60);
     p.noStroke();
-    p.text(label, x, y);
+    p.text(label, x, disabled ? y - 7 : y);
     if (disabled) {
-      p.fill(100,100,130); p.textSize(10); p.textStyle(p.ITALIC);
-      p.text(hint, x + 2, y + 15);
+      p.fill(90,90,120); p.textSize(11); p.textStyle(p.ITALIC);
+      p.text(hint, x, y + 8);
       p.textStyle(p.NORMAL);
     }
   }
 
   // ================ CIRCUIT CENTER ================
   function drawCircuitCenter() {
-    const cx = 390, cy = 175, rw = 120, rh = 70;
-    const lx = cx - 180, rx = cx + 180;
-    const ty = cy - 90, by = cy + 90;
+    // One series loop: source on the left, resistor in the top wire
+    const pw = CW - RX;
+    const cx = RX + pw/2 + 30;
+    const lx = RX + 100, rx = CW - 40;
+    const ty = 78, by = 164;
 
     // Panel bg
     p.fill(250,252,255); p.noStroke();
-    p.rect(180, 10, 420, CH-20, 8);
+    p.rect(RX, 0, pw, CIRC_H, 8);
 
     // ---- Resistor body ----
     const safety = getSafety();
@@ -265,49 +290,39 @@ new p5(function(p) {
     if (safety === 'over') {
       for (let i = 0; i < 4; i++) {
         const sx = cx - 40 + i*26 + Math.sin(heatAnim + i) * 5;
-        const sy = cy - rh/2 - 22 - Math.abs(Math.sin(heatAnim*1.5 + i)) * 14;
+        const sy = ty - 26 - Math.abs(Math.sin(heatAnim*1.5 + i)) * 8;
         p.noStroke(); p.fill(255, 80 + i*40, 0, 120);
         p.ellipse(sx, sy, 10, 18);
       }
     }
 
-    // Wires
-    p.stroke(...resistorColor); p.strokeWeight(2.5); p.noFill();
-    p.line(lx, cy, cx-60, cy); // left wire
-    p.line(cx+60, cy, rx, cy);  // right wire
-    p.line(lx, ty, lx, cy);     // left top
-    p.line(lx, by, lx, cy);     // left bottom — wait, draw as rect
-    // Actually draw a simple loop: top rail, bottom rail
-    p.line(lx, ty, rx, ty);
-    p.line(lx, by, rx, by);
-    p.line(lx, ty, lx, by);
-    p.line(rx, ty, rx, by);
+    // Wires: thicker and bluer as the resistor nears its rating
+    const pct = isFinite(P) && P > 0 ? Math.min(P / RATINGS[ratingIdx], 1.5) : 0;
+    p.stroke(p.lerpColor(p.color(20,20,20), p.color(50,80,200), Math.min(pct, 1)));
+    p.strokeWeight(2.5 + pct); p.noFill();
+    p.line(lx, ty, cx-78, ty);   // top wire, source to resistor
+    p.line(cx+78, ty, rx, ty);   // top wire, resistor to corner
+    p.line(rx, ty, rx, by);      // right side
+    p.line(lx, by, rx, by);      // bottom wire (return)
 
     // Voltage source on left
     drawVSource(p, lx, ty, by, safety);
 
     // Resistor zigzag
-    drawResistorH(p, cx, cy, 60, 14, resistorColor, safety);
+    drawResistorH(p, cx, ty, 60, 14, resistorColor, safety);
 
-    // Labels on wires
-    const pct = isFinite(P) && P > 0 ? Math.min(P / RATINGS[ratingIdx], 1.5) : 0;
-    const wireAlpha = 80 + pct * 80;
-    p.stroke(50, 80, 200, wireAlpha); sw(p, 2.5 + pct*2);
-    p.line(lx, ty, rx, ty); // redraw top wire with current color
-    p.line(lx, by, rx, by); // bottom wire
-
-    // Voltage label (top wire)
-    p.noStroke(); p.fill(20,20,120); p.textSize(13); p.textAlign(p.CENTER,p.BOTTOM);
-    p.text('+ ' + fmtVal(V, 'V'), cx, ty - 6);
-
-    // Current arrow on top wire
-    drawArrow(p, cx-50, ty, cx+50, ty, [50,80,200]);
-    p.noStroke(); p.fill(50,80,200); p.textSize(12); p.textAlign(p.CENTER,p.BOTTOM);
-    p.text('I = ' + fmtVal(I, 'A'), cx, ty - 22);
+    // Voltage label above the resistor, clear of the heat shimmer
+    p.noStroke(); p.fill(20,20,120); p.textSize(13); p.textAlign(p.CENTER,p.TOP);
+    p.text('V = ' + fmtVal(V, 'V'), cx, 12);
 
     // R label below resistor
     p.fill(...resistorColor); p.textSize(13); p.textAlign(p.CENTER,p.TOP);
-    p.text('R = ' + fmtVal(R, 'Ω'), cx, cy + 28);
+    p.text('R = ' + fmtVal(R, 'Ω'), cx, ty + 22);
+
+    // Current arrow above the bottom wire, pointing back to the source
+    drawArrow(p, cx, by - 10, [50,80,200]);
+    p.noStroke(); p.fill(50,80,200); p.textSize(13); p.textAlign(p.CENTER,p.BOTTOM);
+    p.text('I = ' + fmtVal(I, 'A'), cx, by - 18);
   }
 
   function drawVSource(p, x, ty, by, safety) {
@@ -318,9 +333,9 @@ new p5(function(p) {
     p.line(x, cy+r, x, by);
     p.circle(x, cy, r*2);
     p.noStroke(); p.fill(...col); p.textSize(14); p.textAlign(p.CENTER,p.CENTER);
-    p.text('+', x, cy - r*0.38);
+    p.text('+', x, cy - r*0.42);
     p.text('−', x, cy + r*0.42);
-    p.textSize(12); p.textAlign(p.RIGHT,p.CENTER);
+    p.textSize(13); p.textAlign(p.RIGHT,p.CENTER);
     p.text(fmtVal(V,'V'), x - r - 6, cy);
   }
 
@@ -353,24 +368,23 @@ new p5(function(p) {
     }
   }
 
-  function drawArrow(p, x1, y, x2, _y2, col) {
+  function drawArrow(p, cx, y, col) {
     p.stroke(...col); sw(p, 2); p.noFill();
-    const mx = (x1+x2)/2;
-    p.line(mx-12, y-8, mx+12, y-8);
+    p.line(cx-14, y, cx+20, y);
     p.fill(...col); p.noStroke();
-    p.triangle(mx+12, y-8, mx+6, y-14, mx+18, y-14);
+    p.triangle(cx-22, y, cx-12, y-5, cx-12, y+5);
   }
 
   // ================ RESULTS PANEL ================
   function drawResultsPanel() {
-    const px = 610, pw = CW - px - 10, py = 10;
+    const px = RX, pw = CW - RX, py = RES_Y;
 
     p.fill(218, 225, 245); p.noStroke();
-    p.rect(px, py, pw, CH-20, 8);
+    p.rect(px, py, pw, CH - RES_Y, 8);
 
-    p.fill(30,30,60); p.textSize(14); p.textStyle(p.BOLD);
+    p.fill(30,30,60); p.textSize(16); p.textStyle(p.BOLD);
     p.textAlign(p.LEFT,p.TOP);
-    p.text('Results', px+12, py+12);
+    p.text('Results', px+12, py+10);
     p.textStyle(p.NORMAL);
 
     // Large P readout
@@ -380,43 +394,43 @@ new p5(function(p) {
                  :                      [20,140,50];
 
     p.fill(...pColor); p.textSize(13); p.textAlign(p.LEFT,p.TOP);
-    p.text('Power:', px+12, py+38);
+    p.text('Power:', px+12, py+34);
     p.textSize(28); p.textStyle(p.BOLD);
-    p.text(fmtVal(P,'W'), px+12, py+54);
+    p.text(fmtVal(P,'W'), px+12, py+50);
     p.textStyle(p.NORMAL);
 
     // Thermometer
-    drawThermometer(p, px+155, py+20, 22, 140);
+    drawThermometer(p, px+pw-60, py+16, 22, 128);
 
     // Safety badge
-    drawSafetyBadge(p, px+12, py+100, pw-30, safety);
+    drawSafetyBadge(p, px+158, py+34, 170, safety);
 
     // Equations
-    p.fill(40,40,80); p.textSize(11); p.textAlign(p.LEFT,p.TOP);
-    p.textStyle(p.BOLD); p.text('Equations:', px+12, py+170);
+    p.fill(40,40,80); p.textSize(12); p.textAlign(p.LEFT,p.TOP);
+    p.textStyle(p.BOLD); p.text('Equations:', px+12, py+116);
     p.textStyle(p.NORMAL);
     const eqs = [
       `P = V × I  =  ${fmtVal(V,'V')} × ${fmtVal(I,'A')}  =  ${fmtVal(P,'W')}`,
-      `P = V²/R  =  ${fmtVal(V,'V')}² / ${fmtVal(R,'Ω')}  =  ${fmtVal(P,'W')}`,
-      `P = I²×R  =  ${fmtVal(I,'A')}² × ${fmtVal(R,'Ω')}  =  ${fmtVal(P,'W')}`,
+      `P = V² / R  =  (${fmtVal(V,'V')})² / ${fmtVal(R,'Ω')}  =  ${fmtVal(P,'W')}`,
+      `P = I² × R  =  (${fmtVal(I,'A')})² × ${fmtVal(R,'Ω')}  =  ${fmtVal(P,'W')}`,
     ];
     eqs.forEach((eq,i) => {
-      p.fill(50,50,100); p.textSize(10); p.textAlign(p.LEFT,p.TOP);
-      p.text(eq, px+12, py+188+i*18);
+      p.fill(50,50,100); p.textSize(12); p.textAlign(p.LEFT,p.TOP);
+      p.text(eq, px+12, py+136+i*20);
     });
 
     // Rating info
-    p.fill(80,60,20); p.textSize(11);
-    p.text(`Rating: ${RATING_LABELS[ratingIdx]}  (${RATINGS[ratingIdx]}W)`, px+12, py+248);
-    const pct = Math.min(P/RATINGS[ratingIdx]*100, 999);
-    p.text(`Usage: ${isFinite(pct)?pct.toFixed(0):'—'}% of rating`, px+12, py+264);
+    p.fill(80,60,20); p.textSize(12); p.textAlign(p.LEFT,p.TOP);
+    p.text(`Rating: ${RATING_LABELS[ratingIdx]}` + (RATINGS[ratingIdx] < 1 ? ` (${RATINGS[ratingIdx]} W)` : ''), px+12, py+88);
+    const pct = P/RATINGS[ratingIdx]*100;
+    p.text(`Usage: ${!isFinite(pct) ? '—' : pct > 999 ? '> 999' : pct.toFixed(0)}% of rating`, px+158, py+88);
   }
 
   function drawThermometer(p, x, y, w, h) {
     const safety = getSafety();
     const pct = isFinite(P) && RATINGS[ratingIdx] > 0
       ? Math.min(P / RATINGS[ratingIdx], 1.5) : 0;
-    const fillH = (h - 20) * Math.min(pct, 1.0);
+    const fillH = (h - 10) * Math.min(pct, 1.0); // same scale as the tick marks
 
     const bulbR = w/2 + 3;
     const stemW = w;
@@ -448,7 +462,7 @@ new p5(function(p) {
     for (let t=0; t<=4; t++) {
       const ty2 = stemY + stemH - (stemH-10)*t/4;
       p.line(x+stemW/2+2, ty2, x+stemW/2+8, ty2);
-      p.noStroke(); p.fill(60); p.textSize(8); p.textAlign(p.LEFT,p.CENTER);
+      p.noStroke(); p.fill(60); p.textSize(11); p.textAlign(p.LEFT,p.CENTER);
       p.text(t*25+'%', x+stemW/2+10, ty2);
       p.stroke(80);
     }
@@ -457,15 +471,15 @@ new p5(function(p) {
     if (safety === 'over') {
       for (let i=0;i<3;i++) {
         const wx = x + Math.sin(heatAnim*2+i*2)*5;
-        const wy = stemY - 10 - i*12 - Math.abs(Math.sin(heatAnim+i))*8;
+        const wy = stemY + 40 + i*14 - Math.abs(Math.sin(heatAnim+i))*8;
         p.noStroke(); p.fill(255,100,0, 140 - i*30);
         p.ellipse(wx, wy, 8, 14);
       }
     }
 
     // Label
-    p.noStroke(); p.fill(60); p.textSize(10); p.textAlign(p.CENTER,p.TOP);
-    p.text('Load', x, bulbY + bulbR*1.5 + 2);
+    p.noStroke(); p.fill(60); p.textSize(12); p.textAlign(p.CENTER,p.TOP);
+    p.text('Load', x, bulbY + bulbR*1.6 + 3);
   }
 
   function drawSafetyBadge(p, x, y, w, safety) {
@@ -481,7 +495,7 @@ new p5(function(p) {
     p.rect(x, y, w, h, 8);
     p.fill(...c.fg); p.textSize(14); p.textStyle(p.BOLD); p.textAlign(p.CENTER,p.CENTER);
     p.text(c.text, x+w/2, y+h/2-6);
-    p.textStyle(p.NORMAL); p.textSize(10);
+    p.textStyle(p.NORMAL); p.textSize(11);
     p.text(c.sub, x+w/2, y+h/2+10);
   }
 
@@ -498,7 +512,9 @@ new p5(function(p) {
     if (!isFinite(v)) return '—';
     let disp, u;
     if (unit === 'V') {
-      if (Math.abs(v) >= 1)      { disp=v;       u='V'; }
+      if (Math.abs(v) >= 1e6)    { disp=v/1e6;   u='MV'; }
+      else if (Math.abs(v)>=1e3) { disp=v/1e3;   u='kV'; }
+      else if (Math.abs(v) >= 1) { disp=v;       u='V'; }
       else                       { disp=v*1e3;    u='mV'; }
     } else if (unit === 'A') {
       if (Math.abs(v) >= 1)      { disp=v;       u='A'; }
@@ -509,7 +525,9 @@ new p5(function(p) {
       else if (Math.abs(v)>=1e3) { disp=v/1e3;   u='kΩ'; }
       else                       { disp=v;        u='Ω'; }
     } else if (unit === 'W') {
-      if (Math.abs(v) >= 1)      { disp=v;       u='W'; }
+      if (Math.abs(v) >= 1e6)    { disp=v/1e6;   u='MW'; }
+      else if (Math.abs(v)>=1e3) { disp=v/1e3;   u='kW'; }
+      else if (Math.abs(v) >= 1) { disp=v;       u='W'; }
       else if (Math.abs(v)>=1e-3){ disp=v*1e3;   u='mW'; }
       else                       { disp=v*1e6;   u='μW'; }
     }

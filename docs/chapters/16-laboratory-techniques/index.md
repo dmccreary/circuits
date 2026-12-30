@@ -105,7 +105,7 @@ A scope also has a **bandwidth**: the frequency at which a sine wave is displaye
 #### Diagram: Oscilloscope Interface Guide
 
 <div class="microsim-frame">
-<iframe src="../../sims/oscilloscope/main.html" title="Oscilloscope interface guide" width="100%" height="550px" scrolling="no"></iframe>
+<iframe src="../../sims/oscilloscope/main.html" title="Oscilloscope interface guide" width="100%" height="547px" scrolling="no"></iframe>
 </div>
 
 **Try it.** The default signal is a 1 kHz sine of 1 V peak. Predict the time per division that shows exactly two cycles, then set it. Next, predict the height in divisions at 500 mV/div and check. Finally, add a DC offset and switch between DC and AC coupling.
@@ -433,7 +433,7 @@ Breadboards add parasitic effects. Adjacent strips have a few picofarads between
 #### Diagram: Animated Switch Types
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/animated-switches/main.html" title="Animated current flow through two switches" width="100%" height="520px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/animated-switches/main.html" title="Animated current flow through two switches" width="100%" height="524px" scrolling="no"></iframe>
 </div>
 
 **Try it.** Before pressing anything, predict which combinations of the two switches let current flow. Then test all four. A breadboard version needs two switches in series with an LED and a resistor.

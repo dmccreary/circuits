@@ -5,7 +5,7 @@ description: Step through how negative feedback creates the two golden rules —
 
 # Op-Amp Golden Rules Visualizer
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="441px" scrolling="no"></iframe>
 
 [Run fullscreen](main.html){ .md-button .md-button--primary }
 

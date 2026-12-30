@@ -8,7 +8,7 @@ bloom_verb: use
 
 # Oscilloscope Interface Guide
 
-<iframe src="main.html" width="660" height="568" scrolling="no" frameborder="0"></iframe>
+<iframe src="main.html" width="660" height="547px" scrolling="no" frameborder="0"></iframe>
 
 ## How to Use
 

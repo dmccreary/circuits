@@ -8,12 +8,12 @@ og:image: sims/circuit-similarity/circuit-similarity.png
 
 # Circuit Similarity Map
 
-<iframe src="main.html" width="100%" height="750px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="770px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/circuit-similarity/main.html" width="100%" height="750px" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/circuit-similarity/main.html" width="100%" height="770px" scrolling="no"></iframe>
 ```
 
 [Run the Circuit Similarity Map in fullscreen](main.html){ .md-button .md-button--primary }

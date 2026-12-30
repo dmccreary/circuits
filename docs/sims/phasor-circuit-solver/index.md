@@ -5,7 +5,7 @@ description: Solve a series RLC circuit step-by-step in the phasor domain, compu
 
 # Phasor Domain Circuit Solver
 
-<iframe src="main.html" width="100%" height="550px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="554px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 513 -->
+<!-- design size 680 x 513, scaled by CSS to the frame width -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -7,6 +9,9 @@
   <style>
     body { margin: 0; background: #f0f0f0; display: flex; justify-content: center; }
     canvas { display: block; }
+    /* Shrink the fixed-size canvas to the frame. p5 corrects mouse and touch positions for CSS scaling. */
+    body > main { min-width: 0; max-width: 100%; }
+    canvas { max-width: 100% !important; height: auto !important; }
   </style>
 </head>
 <body>
@@ -22,18 +27,18 @@
 const CW        = 680;
 const CIRC_H    = 185;   // circuit diagram section height
 const GRAPH_H   = 200;   // voltage graph + energy bar height
-const CTRL_H    = 145;   // controls section height
-const CH        = CIRC_H + GRAPH_H + CTRL_H;  // 530
+const CTRL_H    = 128;   // controls section height
+const CH        = CIRC_H + GRAPH_H + CTRL_H;  // 513
 
 // ─── Circuit drawing coords ───────────────────────────────────────────────────
 const SPLIT_X   = 430;   // left = circuit/graph, right = info panels
 
 // Circuit loop geometry (centered in left half)
 const CX        = SPLIT_X / 2;   // 215
-const TOP_Y     = 38;
-const BOT_Y     = CIRC_H - 30;   // 155
+const TOP_Y     = 46;
+const BOT_Y     = CIRC_H - 18;   // 167
 const LEFT_X    = 70;
-const RIGHT_X   = 360;
+const RIGHT_X   = 320;
 
 // Capacitor block (left vertical arm)
 const CAP_X     = LEFT_X;
@@ -50,10 +55,10 @@ const RES_H     = 80;
 // ─── Graph margins (graph section starts at y = CIRC_H) ──────────────────────
 const GM_L      = 58;
 const GM_R      = 16;
-const GM_T      = 28;
-const GM_B      = 48;
+const GM_T      = 36;
+const GM_B      = 24;
 const GRAPH_W   = SPLIT_X - GM_L - GM_R;   // ~356
-const GRAPH_PH  = GRAPH_H - GM_T - GM_B;   // ~124
+const GRAPH_PH  = GRAPH_H - GM_T - GM_B;   // 140
 
 // ─── Animation ───────────────────────────────────────────────────────────────
 let simFrac     = 0;      // 0..1 → 0..5τ
@@ -73,10 +78,9 @@ let Cval  = 10;   // µF
 function getTau() { return (Rval * 1000) * (Cval * 1e-6); }  // seconds
 
 // ─── Slider layout ───────────────────────────────────────────────────────────
-const SL_LEFT   = 260;   // label right edge
-const SL_X      = 265;   // track start x
-const SL_W      = 200;   // track width
-const SL_Y0     = CIRC_H + GRAPH_H + 18;  // first slider y
+const SL_X      = 290;   // track start x
+const SL_W      = 365;   // track width
+const SL_Y0     = CIRC_H + GRAPH_H + 26;  // first slider y
 const SL_DY     = 30;    // spacing between sliders
 
 let sliders = []; // filled in setup
@@ -112,11 +116,11 @@ function setup() {
 
 function buildSliders() {
   sliders = [
-    { label:'V₀ (V)',   min:1,   max:20,  val:V0val, log:false, suffix:' V',
+    { label:'Initial voltage V₀:',  min:1,   max:20,  val:V0val, log:false, suffix:' V',
       y: SL_Y0 },
-    { label:'R (kΩ)',   min:1,   max:100, val:Rval,  log:true,  suffix:' kΩ',
+    { label:'Resistance R:',  min:1,   max:100, val:Rval,  log:true,  suffix:' kΩ',
       y: SL_Y0 + SL_DY },
-    { label:'C (µF)',   min:1,   max:100, val:Cval,  log:true,  suffix:' µF',
+    { label:'Capacitance C:',  min:1,   max:100, val:Cval,  log:true,  suffix:' µF',
       y: SL_Y0 + 2*SL_DY },
   ];
 }
@@ -156,8 +160,9 @@ function draw() {
 
   // ── Section headers ───────────────────────────────────────────────────────
   noStroke(); fill(60);
-  textSize(12); textAlign(LEFT, TOP);
-  text('RC Discharge Circuit', 8, 6);
+  textAlign(LEFT, TOP);
+  textSize(17); text('RC Discharge Circuit', 10, 8);
+  textSize(13);
   text('Voltage vs. Time', GM_L, CIRC_H + 5);
 
   // ── Draw circuit section ──────────────────────────────────────────────────
@@ -168,9 +173,6 @@ function draw() {
 
   // ── Draw graph section ────────────────────────────────────────────────────
   drawGraphSection(tau, V0val, simFrac);
-
-  // ── Draw energy bar (right of graph section) ──────────────────────────────
-  drawEnergyBar(Erem, Edis, Etot);
 
   // ── Controls ─────────────────────────────────────────────────────────────
   drawControls(tau);
@@ -206,9 +208,10 @@ function drawCircuitSection(chargeFrac, V, I, P, tau, tNow) {
   // ── Resistor with heat glow (right vertical arm) ──────────────────────────
   drawResistorWithHeat(RIGHT_X, RES_CY, RES_W, RES_H, P, V0val, Rval);
 
-  // ── Switch label top-center ───────────────────────────────────────────────
-  noStroke(); fill(70); textSize(11); textAlign(CENTER, BOTTOM);
-  text('(switch closed — discharging)', (LEFT_X + RIGHT_X)/2, TOP_Y - 3);
+  // ── Switch label, inside the loop clear of the wires and arrows ───────────
+  noStroke(); fill(70); textSize(11); textAlign(CENTER, CENTER);
+  text('(switch closed —', 218, CAP_CY - 7);
+  text('discharging)', 218, CAP_CY + 7);
 }
 
 function drawCurrentArrow(cx, y, rightward, alpha) {
@@ -255,12 +258,11 @@ function drawCapacitorSymbol(cx, cy, w, h, chargeFrac, V, V0) {
   line(cx, wireTop, cx, plateTopY);
   line(cx, plateBotY, cx, wireBot);
 
-  // Voltage label
-  noStroke(); fill(30); textSize(11); textAlign(CENTER, CENTER);
-  text('C', cx, cy);
-  textSize(10);
+  // Value and voltage labels, beside the symbol
+  noStroke(); fill(30); textSize(12); textAlign(LEFT, CENTER);
+  text('C = ' + nf(Cval, 1, 1) + ' µF', cx + w/2 + 8, cy - 8);
   fill(COL_CURVE[0], COL_CURVE[1], COL_CURVE[2]);
-  text(nf(V, 1, 2) + ' V', cx, cy + 20);
+  text(nf(V, 1, 2) + ' V', cx + w/2 + 8, cy + 9);
 
   // +/- symbols
   fill(30); textSize(12); textAlign(CENTER, CENTER);
@@ -280,7 +282,7 @@ function drawResistorWithHeat(cx, cy, w, h, P, V0, Rval) {
     for (let r = 3; r >= 1; r--) {
       let a = map(r, 1, 3, 80, 20) * glowR;
       fill(255, 120, 0, a);
-      ellipse(cx, cy, w * (1 + r * 0.5), h * (1 + r * 0.3));
+      ellipse(cx, cy, w * (1 + r * 0.4), h * (1 + r * 0.3));
     }
   }
 
@@ -314,12 +316,13 @@ function drawResistorWithHeat(cx, cy, w, h, P, V0, Rval) {
   endShape();
 
   // Label
-  noStroke(); fill(30); textSize(10); textAlign(LEFT, CENTER);
-  text('R', cx + w/2 + 6, cy);
+  noStroke(); fill(30); textSize(12); textAlign(LEFT, CENTER);
+  text('R', cx + w/2 + 26, cy - 16);
+  text(nf(Rval, 1, 1) + ' kΩ', cx + w/2 + 26, cy);
 
   // Power label
-  fill(200, 80, 0); textSize(9);
-  text(nf(P * 1000, 1, 2) + ' mW', cx + w/2 + 6, cy + 13);
+  fill(200, 80, 0); textSize(11);
+  text(nf(P * 1000, 1, 2) + ' mW', cx + w/2 + 26, cy + 16);
 }
 
 // ─── Right info panel ─────────────────────────────────────────────────────────
@@ -330,8 +333,8 @@ function drawInfoPanel(V, I, P, Erem, Edis, Etot, tau, tNow) {
 
   // Panel header
   noStroke(); fill(240); rect(px - 4, py, pw + 2, CIRC_H + GRAPH_H - 16);
-  fill(50); textSize(12); textAlign(LEFT, TOP);
-  text('Live Measurements', px, py + 2);
+  fill(50); textSize(13); textAlign(LEFT, TOP);
+  text('Live Measurements', px, py + 4);
 
   // Live values
   let items = [
@@ -343,24 +346,24 @@ function drawInfoPanel(V, I, P, Erem, Edis, Etot, tau, tNow) {
     ['5τ',      nf(5 * tau * 1000, 1, 0) + ' ms'],
   ];
 
-  let iy = py + 20;
+  let iy = py + 23;
   for (let [k, v] of items) {
-    fill(80); textSize(10); textAlign(LEFT, TOP);
+    fill(80); textSize(11); textAlign(LEFT, TOP);
     text(k, px, iy);
     fill(20); textAlign(RIGHT, TOP);
     text(v, px + pw - 8, iy);
-    iy += 18;
+    iy += 15;
   }
 
   // Separator
   stroke(210); strokeWeight(1);
-  line(px, iy + 2, px + pw - 4, iy + 2);
-  iy += 8;
+  line(px, iy + 2, px + pw - 8, iy + 2);
+  iy += 7;
 
   // Energy values
-  noStroke(); fill(50); textSize(11); textAlign(LEFT, TOP);
+  noStroke(); fill(50); textSize(12); textAlign(LEFT, TOP);
   text('Energy', px, iy);
-  iy += 16;
+  iy += 17;
 
   let energyItems = [
     ['E total',  nf(Etot * 1e6, 1, 2) + ' µJ', [60, 60, 60]],
@@ -368,40 +371,45 @@ function drawInfoPanel(V, I, P, Erem, Edis, Etot, tau, tNow) {
     ['E dissip', nf(Edis * 1e6, 1, 2) + ' µJ', COL_E_DIS],
   ];
   for (let [k, v, col] of energyItems) {
-    fill(80); textSize(10); textAlign(LEFT, TOP);
+    fill(80); textSize(11); textAlign(LEFT, TOP);
     text(k, px, iy);
     fill(col[0], col[1], col[2]); textAlign(RIGHT, TOP);
     text(v, px + pw - 8, iy);
-    iy += 17;
+    iy += 15;
   }
+
+  // Stacked energy bar, on its own row below the energy values
+  iy += 2;
+  drawEnergyBar(Erem, Edis, Etot, px, iy, pw - 8, 20);
+  iy += 24;
 
   // τ multiples table
   stroke(210); strokeWeight(1);
-  line(px, iy + 4, px + pw - 4, iy + 4);
+  line(px, iy + 4, px + pw - 8, iy + 4);
   iy += 10;
 
-  noStroke(); fill(50); textSize(11); textAlign(LEFT, TOP);
-  text('V at nτ', px, iy); iy += 14;
+  noStroke(); fill(50); textSize(12); textAlign(LEFT, TOP);
+  text('V at nτ', px, iy); iy += 16;
 
   let tauRows = [
     [1, 36.8], [2, 13.5], [3, 5.0], [4, 1.8], [5, 0.7]
   ];
   for (let [n, pct] of tauRows) {
     let vAtN = V0val * pct / 100;
-    fill(80); textSize(9); textAlign(LEFT, TOP);
-    text(n + 'τ  ' + pct + '%', px, iy);
+    fill(80); textSize(11); textAlign(LEFT, TOP);
+    text(n + 'τ  ' + nf(pct, 1, 1) + '%', px, iy);
     fill(40); textAlign(RIGHT, TOP);
     text(nf(vAtN, 1, 2) + ' V', px + pw - 8, iy);
     iy += 14;
   }
 
   // Key insight box
-  iy += 4;
+  iy += 6;
   fill(255, 250, 220); stroke(200, 180, 80); strokeWeight(1);
-  rect(px - 2, iy, pw + 2, 42);
-  noStroke(); fill(80, 60, 0); textSize(9); textAlign(LEFT, TOP);
-  textLeading(13);
-  text('At t = τ, voltage falls to\n36.8% of initial.\nAt t = 5τ, fully discharged.', px + 2, iy + 4);
+  rect(px, iy, pw - 8, 50);
+  noStroke(); fill(80, 60, 0); textSize(11); textAlign(LEFT, TOP);
+  textLeading(14);
+  text('At t = τ, voltage falls to 36.8% of\ninitial. At t = 5τ, the capacitor is\nmore than 99% discharged.', px + 6, iy + 5);
 }
 
 // ─── Voltage graph ─────────────────────────────────────────────────────────────
@@ -418,8 +426,8 @@ function drawGraphSection(tau, V0, simFrac) {
     let yy = gy + GRAPH_PH * (1 - v);
     stroke(220); strokeWeight(1);
     line(gx, yy, gx + GRAPH_W, yy);
-    noStroke(); fill(130); textSize(9); textAlign(RIGHT, CENTER);
-    text(nf(v * V0val, 1, 0) + 'V', gx - 3, yy);
+    noStroke(); fill(100); textSize(11); textAlign(RIGHT, CENTER);
+    text(nf(v * V0val, 1, V0val % 4 === 0 ? 0 : (V0val % 2 === 0 ? 1 : 2)), gx - 5, yy);
   }
 
   // τ markers (dashed vertical lines)
@@ -430,7 +438,7 @@ function drawGraphSection(tau, V0, simFrac) {
     let tc = tauColors[n-1];
     stroke(tc[0], tc[1], tc[2], 160); strokeWeight(1);
     drawDashedLine(xx, gy, xx, gy + GRAPH_PH, 4, 4);
-    noStroke(); fill(tc[0], tc[1], tc[2]); textSize(9); textAlign(CENTER, BOTTOM);
+    noStroke(); fill(tc[0], tc[1], tc[2]); textSize(11); textAlign(CENTER, BOTTOM);
     text(n + 'τ', xx, gy - 2);
   }
 
@@ -456,8 +464,8 @@ function drawGraphSection(tau, V0, simFrac) {
   circle(markerX, dotY, 9);
 
   // Axes labels
-  noStroke(); fill(60); textSize(10); textAlign(CENTER, TOP);
-  text('Time (0 → 5τ)', gx + GRAPH_W / 2, gy + GRAPH_PH + 4);
+  noStroke(); fill(60); textSize(11); textAlign(CENTER, TOP);
+  text('Time (0 → 5τ)', gx + GRAPH_W / 2, gy + GRAPH_PH + 6);
   push();
   translate(gx - 42, gy + GRAPH_PH / 2);
   rotate(-HALF_PI);
@@ -465,8 +473,8 @@ function drawGraphSection(tau, V0, simFrac) {
   pop();
 
   // x-axis origin label
-  textAlign(CENTER, TOP); fill(100); textSize(9);
-  text('0', gx, gy + GRAPH_PH + 4);
+  textAlign(CENTER, TOP); fill(100); textSize(11);
+  text('0', gx, gy + GRAPH_PH + 6);
 }
 
 function drawDashedLine(x1, y1, x2, y2, dashLen, gapLen) {
@@ -481,57 +489,25 @@ function drawDashedLine(x1, y1, x2, y2, dashLen, gapLen) {
   }
 }
 
-// ─── Energy bar (right of graph area) ────────────────────────────────────────
-function drawEnergyBar(Erem, Edis, Etot) {
-  let bx    = SPLIT_X + 10;
-  let by    = CIRC_H + GM_T;
-  let bw    = CW - SPLIT_X - 20;
-  let bh    = GRAPH_PH;
+// ─── Energy bar (inside the info panel) ──────────────────────────────────────
+// Blue (stored) shrinks from the left, orange (heat) grows from the right
+function drawEnergyBar(Erem, Edis, Etot, bx, by, bw, bh) {
+  let remW = bw * ((Etot > 0) ? Erem / Etot : 0);
+  let disW = bw - remW;
 
-  // Header
-  noStroke(); fill(50); textSize(11); textAlign(CENTER, BOTTOM);
-  text('Energy', bx + bw/2, by - 2);
-
-  // Background
-  fill(240); stroke(200); strokeWeight(1);
-  rect(bx, by, bw, bh);
-
-  // Stacked bar: blue (remaining) on top, orange (dissipated) on bottom
-  // Total bar = bh. E_rem fraction on top, E_dis fraction below.
-  let remFrac = (Etot > 0) ? Erem / Etot : 0;
-  let disFrac = 1 - remFrac;
-
-  let remH = bh * remFrac;
-  let disH = bh * disFrac;
-
-  // Dissipated (bottom, grows)
   noStroke(); fill(COL_E_DIS[0], COL_E_DIS[1], COL_E_DIS[2]);
-  rect(bx, by + bh - disH, bw, disH);
-
-  // Remaining (top, shrinks)
+  rect(bx + remW, by, disW, bh);
   fill(COL_E_REM[0], COL_E_REM[1], COL_E_REM[2]);
-  rect(bx, by, bw, remH);
+  rect(bx, by, remW, bh);
 
   // Border
   noFill(); stroke(180); strokeWeight(1);
   rect(bx, by, bw, bh);
 
-  // Labels
-  noStroke();
-  if (remH > 18) {
-    fill(255); textSize(9); textAlign(CENTER, CENTER);
-    text('Stored', bx + bw/2, by + remH/2);
-    if (remH > 32) {
-      text(nf(Erem * 1e6, 1, 1) + 'µJ', bx + bw/2, by + remH/2 + 11);
-    }
-  }
-  if (disH > 18) {
-    fill(255); textSize(9); textAlign(CENTER, CENTER);
-    text('Heat', bx + bw/2, by + bh - disH/2);
-    if (disH > 32) {
-      text(nf(Edis * 1e6, 1, 1) + 'µJ', bx + bw/2, by + bh - disH/2 + 11);
-    }
-  }
+  // Labels, only where the segment is wide enough
+  noStroke(); fill(255); textSize(11); textAlign(CENTER, CENTER);
+  if (remW > textWidth('Stored') + 8) text('Stored', bx + remW/2, by + bh/2);
+  if (disW > textWidth('Heat') + 8)   text('Heat', bx + remW + disW/2, by + bh/2);
 }
 
 // ─── Controls ─────────────────────────────────────────────────────────────────
@@ -556,8 +532,8 @@ function drawControls(tau) {
   rect(pbX, pbY, pbW, pbH);
   fill(50, 120, 200); noStroke();
   rect(pbX, pbY, pbW * simFrac, pbH);
-  noStroke(); fill(60); textSize(9); textAlign(LEFT, TOP);
-  text(nf(simFrac * 100, 1, 0) + '%  (t = ' + nf(simFrac * 5 * tau * 1000, 1, 1) + ' ms)', pbX, pbY + 10);
+  noStroke(); fill(60); textSize(11); textAlign(LEFT, TOP);
+  text(nf(simFrac * 100, 1, 0) + '%  (t = ' + nf(simFrac * 5 * tau * 1000, 1, 1) + ' ms)', pbX, pbY + 12);
 
   // Sliders
   for (let s of sliders) {
@@ -565,9 +541,9 @@ function drawControls(tau) {
   }
 
   // τ display
-  noStroke(); fill(60); textSize(11); textAlign(LEFT, TOP);
+  noStroke(); fill(60); textSize(11); textAlign(LEFT, CENTER);
   let tauStr = 'τ = RC = ' + nf(tau * 1000, 1, 1) + ' ms  |  5τ = ' + nf(5 * tau * 1000, 1, 0) + ' ms';
-  text(tauStr, SL_X, cy0 + CTRL_H - 18);
+  text(tauStr, SL_X, cy0 + 112);
 }
 
 function drawButton(x, y, w, h, label, col) {
@@ -580,9 +556,9 @@ function drawButton(x, y, w, h, label, col) {
 function drawSlider(s) {
   let y = s.y;
   // Label + value (right-aligned before track)
-  noStroke(); fill(50); textSize(11); textAlign(RIGHT, CENTER);
+  noStroke(); fill(50); textSize(12); textAlign(RIGHT, CENTER);
   let valStr = s.log ? nf(s.val, 1, 1) : nf(s.val, 1, 0);
-  text(s.label + '  ' + valStr + s.suffix, SL_X - 8, y);
+  text(s.label + '  ' + valStr + s.suffix, SL_X - 14, y);
 
   // Track
   stroke(180); strokeWeight(2); fill(255);
@@ -633,6 +609,7 @@ function mousePressed() {
       s._dragging = true;
     }
   }
+  mouseDragged();   // a click on the track also moves the thumb
 }
 
 function mouseDragged() {

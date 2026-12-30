@@ -1,8 +1,9 @@
 // Circuit Topology Explorer MicroSim
+// CANVAS_HEIGHT: 500
 // Shows circuit schematics with nodes, branches, loops, and meshes
 
 let canvasWidth;
-const canvasHeight = 550;
+const canvasHeight = 500;
 const margin = 20;
 
 // Circuit selection
@@ -59,7 +60,7 @@ function windowResized() {
 
 function buildCircuits() {
     let cx = canvasWidth / 2;
-    let cy = 310;
+    let cy = 262;
     let w = min(canvasWidth - 120, 500);
     let h = 200;
     let hw = w / 2;
@@ -111,7 +112,7 @@ function buildCircuits() {
     let s_branches = [
         { from: 0, to: 1, type: 'resistor', label: 'R1', mid: null },
         { from: 1, to: 2, type: 'resistor', label: 'R2', mid: null },
-        { from: 2, to: 0, type: 'source', label: 'Vs', mid: null }
+        { from: 0, to: 2, type: 'source', label: 'Vs', mid: null }
     ];
     let s_meshes = [
         { nodeIndices: [0, 1, 2], color: colMesh1 }
@@ -163,7 +164,7 @@ function buildCircuits() {
     ];
     let t_meshes = [
         { nodeIndices: [0, 1, 3], color: colMesh1, extraPoints: [{ x: cx - tm_hw, y: cy + hh }] },
-        { nodeIndices: [1, 2, 3], color: colMesh2, extraPoints: [{ x: cx + tm_hw, y: cy + hh }] }
+        { nodeIndices: [3, 1, 2], color: colMesh2, extraPoints: [{ x: cx + tm_hw, y: cy + hh }] }
     ];
     circuits.push({
         nodes: t_nodes, branches: t_branches, meshes: t_meshes,
@@ -187,27 +188,31 @@ function buildCircuits() {
     // 6 branches, 4 nodes. b=n-1+m => 6=3+m => m=3.
 
     let bh = hh * 0.95;
-    let bw2 = hw * 0.75;
+    let bw2 = hw * 0.68;
+    let bcx = cx + 45;                  // diamond shifted right to leave room for the source branch
+    let srcX = bcx - bw2 - 105;         // Vs branch runs outside the diamond, on the left
     let b_nodes = [
-        { x: cx, y: cy - bh, label: 'A' },
-        { x: cx - bw2, y: cy, label: 'B' },
-        { x: cx + bw2, y: cy, label: 'C' },
-        { x: cx, y: cy + bh, label: 'D' }
+        { x: bcx, y: cy - bh, label: 'A' },
+        { x: bcx - bw2, y: cy, label: 'B' },
+        { x: bcx + bw2, y: cy, label: 'C' },
+        { x: bcx, y: cy + bh, label: 'D' }
     ];
+    let srcPath = [{ x: srcX, y: cy + bh }, { x: srcX, y: cy - bh }];
     let b_branches = [
         { from: 0, to: 1, type: 'resistor', label: 'R1', mid: null },
         { from: 0, to: 2, type: 'resistor', label: 'R2', mid: null },
         { from: 1, to: 2, type: 'resistor', label: 'R5', mid: null },
         { from: 1, to: 3, type: 'resistor', label: 'R3', mid: null },
         { from: 2, to: 3, type: 'resistor', label: 'R4', mid: null },
-        { from: 3, to: 0, type: 'source', label: 'Vs', mid: null }
+        { from: 3, to: 0, type: 'source', label: 'Vs', mid: null, path: srcPath }
     ];
-    // For the bridge source, draw it on the left side as a vertical branch
-    // Actually let's route it: D to A directly (vertical)
+    // The source branch is routed around the left side (path). Drawn straight from D to A
+    // it would cross R5 and look like a connection.
     let b_meshes = [
-        { nodeIndices: [0, 1, 2], color: colMesh1 },      // top triangle
-        { nodeIndices: [1, 2, 3], color: colMesh2 },      // bottom triangle
-        { nodeIndices: [0, 1, 3], color: colMesh3 }       // left outer
+        { nodeIndices: [0, 1, 2], color: colMesh1, arrowAt: { x: bcx, y: cy - bh * 0.42 } },      // top triangle
+        { nodeIndices: [1, 3, 2], color: colMesh2, arrowAt: { x: bcx, y: cy + bh * 0.56 } },      // bottom triangle
+        { nodeIndices: [0, 1, 3], color: colMesh3, extraPoints: srcPath,
+          arrowAt: { x: srcX + 65, y: cy - bh * 0.5 } }   // left outer: Vs, R1, R3
     ];
     circuits.push({
         nodes: b_nodes, branches: b_branches, meshes: b_meshes,
@@ -351,20 +356,30 @@ function drawBranch(c, br) {
     let n2 = c.nodes[br.to];
     let mx, my;
 
-    if (br.mid) {
+    if (br.path) {
+        // Source branch routed through two corners; the symbol sits on the vertical segment
+        let [p1, p2] = br.path;
+        let r = 18;
+        let midY = (p1.y + p2.y) / 2;
+        drawWireSeg(n1.x, n1.y, p1.x, p1.y);
+        drawWireSeg(p1.x, p1.y, p1.x, midY + r);
+        drawWireSeg(p2.x, midY - r, p2.x, p2.y);
+        drawWireSeg(p2.x, p2.y, n2.x, n2.y);
+        drawSourceSymbol(p1.x, midY, br.label, true);
+    } else if (br.mid) {
         mx = br.mid.x;
         my = br.mid.y;
         // Draw two-segment branch
         if (br.type === 'source') {
-            drawWireSeg(n1.x, n1.y, mx, my);
             drawWireSeg(mx, my, n2.x, n2.y);
-            let smx = (n1.x + mx) / 2;
-            let smy = (n1.y + my) / 2;
             // Check if vertical or horizontal for better placement
             if (abs(n1.x - mx) < 5) {
-                // vertical segment - put source symbol here
+                // vertical segment - put source symbol here, wire stops at the circle
+                drawWireSeg(n1.x, n1.y, mx, (n1.y + my) / 2 - 18);
+                drawWireSeg(mx, (n1.y + my) / 2 + 18, mx, my);
                 drawSourceSymbol(n1.x, (n1.y + my) / 2, br.label, true);
             } else {
+                drawWireSeg(n1.x, n1.y, mx, my);
                 drawSourceSymbol((n1.x + mx) / 2, n1.y, br.label, false);
             }
         } else if (br.type === 'wire') {
@@ -555,7 +570,9 @@ function drawLoopArrow(c, mesh, idx) {
         cy2 /= mesh.nodeIndices.length;
     }
 
-    // Draw circular arrow
+    if (mesh.arrowAt) { cx2 = mesh.arrowAt.x; cy2 = mesh.arrowAt.y; }
+
+    // Draw circular arrow (clockwise)
     let r = 20;
     noFill();
     stroke(colLoop);
@@ -567,7 +584,7 @@ function drawLoopArrow(c, mesh, idx) {
     fill(colLoop);
     noStroke();
     let aSize = 6;
-    triangle(ax2 - aSize, ay2 - aSize / 2, ax2 + aSize / 2, ay2, ax2 - aSize, ay2 + aSize / 2);
+    triangle(ax2 + 4, ay2 - aSize, ax2 - aSize, ay2, ax2 + 4, ay2 + aSize);
 
     // Label
     textSize(12);
@@ -698,7 +715,7 @@ function mousePressed() {
 
     // Check checkboxes
     for (let cb of checkboxes) {
-        if (mouseInRect(cb.x, cb.y, 16, 16)) {
+        if (mouseInRect(cb.x, cb.y, 75, 16)) {   // box and its label
             cb.toggle();
             return;
         }

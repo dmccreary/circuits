@@ -1,19 +1,21 @@
 // Mesh vs Supermesh Comparison MicroSim
+// CANVAS_HEIGHT: 464
 //
 // Circuit topology:
 //   +--[R1]---A---[R2]--+
 //   |         |         |
-//  Vs        [R3]       Is or wire
+//  Vs     [R3] or Is   wire
 //   |         |         |
 //   +---------B---------+
 //
-// Standard mode: right branch is a wire (0V), two KVL mesh equations
-// Supermesh mode: right branch has current source Is
+// Standard mode: R3 is the branch shared by both meshes, two KVL mesh equations
+// Supermesh mode: a current source Is (pointing up) is the shared branch, so KVL is
+// written around the outer loop and Is gives the constraint I2 - I1 = Is
 
 'use strict';
 
 let drawHeight = 340;
-let controlHeight = 180;
+let controlHeight = 124;
 let canvasHeight;
 let containerWidth;
 
@@ -23,14 +25,14 @@ let mode = 0;
 // Circuit parameters
 let R1 = 2, R2 = 4, R3 = 3; // kOhm
 let Vs = 12; // V
-let Is = 2;  // A
+let Is = 2;  // mA
 
 // Solved mesh currents (mA)
 let I1 = 0, I2 = 0;
 
 // Layout
 let sliders = [];
-let solveBtn = { x: 0, y: 0, w: 100, h: 32 };
+let solveBtn = { x: 0, y: 0, w: 100, h: 30 };
 let modeBtn = { x: 0, y: 0, w: 200, h: 32 };
 let solved = false;
 
@@ -64,14 +66,17 @@ function updateCanvasSize() {
 function initSliders() {
     let sx = 70;
     let sw = containerWidth - sx - 80;
-    let sy = drawHeight + 10;
+    let sy = drawHeight + 20;
     let gap = 28;
+    // The third row belongs to the shared branch: R3 in standard mode, Is in supermesh mode
+    let shared = mode === 0
+        ? { label: 'R3', min: 1, max: 10, val: R3, unit: 'k\u03A9', x: sx, y: sy + gap * 2, w: sw }
+        : { label: 'Is', min: 0.5, max: 5, val: Is, unit: 'mA', x: sx, y: sy + gap * 2, w: sw };
     sliders = [
         { label: 'R1', min: 1, max: 10, val: R1, unit: 'k\u03A9', x: sx, y: sy, w: sw },
         { label: 'R2', min: 1, max: 10, val: R2, unit: 'k\u03A9', x: sx, y: sy + gap, w: sw },
-        { label: 'R3', min: 1, max: 10, val: R3, unit: 'k\u03A9', x: sx, y: sy + gap * 2, w: sw },
+        shared,
         { label: 'Vs', min: 1, max: 20, val: Vs, unit: 'V', x: sx, y: sy + gap * 3, w: sw },
-        { label: 'Is', min: 0.5, max: 5, val: Is, unit: 'A', x: sx, y: sy + gap * 4, w: sw },
     ];
 }
 
@@ -87,13 +92,12 @@ function solveMesh() {
         I1 = (Vs * a22) / det;
         I2 = (Vs * R3) / det;
     } else {
-        // Supermesh: Is in right branch (upward)
+        // Supermesh: Is in the shared middle branch (upward)
         // Supermesh KVL (outer boundary): Vs = I1*R1 + I2*R2
         // Constraint: I2 - I1 = Is
         I2 = (Vs + Is * R1) / (R1 + R2);
         I1 = I2 - Is;
     }
-    solved = true;
 }
 
 function draw() {
@@ -115,23 +119,27 @@ function draw() {
     // Divider
     stroke(200);
     strokeWeight(1);
-    line(containerWidth / 2, 68, containerWidth / 2, drawHeight - 5);
+    line(containerWidth / 2, 72, containerWidth / 2, drawHeight - 8);
 
     // Left: circuit diagram
     fill(30);
     noStroke();
     textSize(13);
     textAlign(CENTER, TOP);
-    text('Circuit Diagram', containerWidth * 0.28, 64);
-    drawCircuit(containerWidth * 0.28, 175, containerWidth * 0.42);
+    text('Circuit Diagram', containerWidth * 0.28, 70);
+    drawCircuit(containerWidth * 0.28, 190, containerWidth * 0.44);
 
     // Right: equations and solution
-    text('Equations & Solution', containerWidth * 0.72, 64);
-    drawEquations(containerWidth * 0.72, 80);
+    fill(30);
+    noStroke();
+    textSize(13);
+    textAlign(CENTER, TOP);
+    text('Equations & Solution', containerWidth * 0.75, 70);
+    drawEquations(containerWidth * 0.75, 80);
 
-    // Solve button
-    solveBtn.x = containerWidth / 2 - 50;
-    solveBtn.y = drawHeight - 42;
+    // Solve button (under the circuit, clear of the divider)
+    solveBtn.x = containerWidth * 0.28 - 50;
+    solveBtn.y = drawHeight - 38;
     solveBtn.w = 100;
     drawButton(solveBtn, 'Solve', isOver(solveBtn));
 
@@ -146,7 +154,7 @@ function draw() {
 
 function drawCircuit(cx, cy, w) {
     let hw = w * 0.42;
-    let hh = 80;
+    let hh = 74;
     let lx = cx - hw;
     let rx = cx + hw;
     let ty = cy - hh;
@@ -159,29 +167,25 @@ function drawCircuit(cx, cy, w) {
     noFill();
 
     // Top wires (leave gap for resistors)
-    line(lx, ty, (lx + mx) / 2 - 32, ty);
-    line((lx + mx) / 2 + 32, ty, mx, ty);
-    line(mx, ty, (mx + rx) / 2 - 32, ty);
-    line((mx + rx) / 2 + 32, ty, rx, ty);
+    line(lx, ty, (lx + mx) / 2 - 24, ty);
+    line((lx + mx) / 2 + 24, ty, mx, ty);
+    line(mx, ty, (mx + rx) / 2 - 24, ty);
+    line((mx + rx) / 2 + 24, ty, rx, ty);
 
     // Left vertical (leave gap for Vs)
-    line(lx, ty, lx, cy - 16);
-    line(lx, cy + 16, lx, by);
+    line(lx, ty, lx, cy - 14);
+    line(lx, cy + 14, lx, by);
 
-    // Right vertical
-    if (mode === 0) {
-        line(rx, ty, rx, by);
-    } else {
-        line(rx, ty, rx, cy - 16);
-        line(rx, cy + 16, rx, by);
-    }
+    // Right vertical (plain wire in both modes)
+    line(rx, ty, rx, by);
 
     // Bottom wire
     line(lx, by, rx, by);
 
-    // Middle vertical (leave gap for R3)
-    line(mx, ty, mx, cy - 32);
-    line(mx, cy + 32, mx, by);
+    // Middle vertical (leave gap for the shared component)
+    let gapHalf = mode === 0 ? 24 : 14;
+    line(mx, ty, mx, cy - gapHalf);
+    line(mx, cy + gapHalf, mx, by);
 
     // R1
     drawResistorH((lx + mx) / 2, ty, 'R1', R1 + 'k\u03A9');
@@ -189,72 +193,57 @@ function drawCircuit(cx, cy, w) {
     // R2
     drawResistorH((mx + rx) / 2, ty, 'R2', R2 + 'k\u03A9');
 
-    // R3
-    drawResistorV(mx, cy, 'R3', R3 + 'k\u03A9');
-
     // Vs
     drawVoltageSource(lx, cy, Vs + 'V');
 
-    // Right branch
+    // Right branch is a wire
+    fill(100);
+    noStroke();
+    textSize(11);
+    textAlign(RIGHT, CENTER);
+    text('(wire)', rx - 6, by - 11);
+
+    // Shared branch
     if (mode === 0) {
-        fill(100);
-        noStroke();
-        textSize(9);
-        textAlign(CENTER, CENTER);
-        text('(wire)', rx + 28, cy);
+        drawResistorV(mx, cy, 'R3', R3 + 'k\u03A9');
     } else {
-        drawCurrentSource(rx, cy, Is + 'A');
-        drawSuperMeshBoundary(lx, rx, ty, by, cx, cy);
+        drawCurrentSource(mx, cy, Is + 'mA');
+        drawSuperMeshBoundary(lx, rx, ty, by);
     }
 
-    // Mesh current arrows
-    if (solved) {
-        drawMeshCurrent(cx - hw / 2, cy, I1, 'I\u2081', COL_I1);
-        drawMeshCurrent(cx + hw / 2, cy, I2, 'I\u2082', COL_I2);
-    }
+    // Mesh current arrows. I2 sits against the right wire to stay clear of the shared-branch label
+    drawMeshCurrent(cx - hw / 2 + 2, cy, I1, 'I\u2081', COL_I1);
+    drawMeshCurrent(rx - 33, cy, I2, 'I\u2082', COL_I2);
 
-    // Node labels
+    // Node labels, inside the corners of the shared branch
     fill(60);
     noStroke();
-    textSize(10);
-    textAlign(CENTER, BOTTOM);
-    text('A', mx, ty - 5);
-    textAlign(CENTER, TOP);
-    text('B', mx, by + 4);
+    textSize(12);
+    textAlign(LEFT, CENTER);
+    text('A', mx + 6, ty + 11);
+    text('B', mx + 6, by - 10);
 
     // GND
     drawGround(mx, by);
 }
 
-function drawSuperMeshBoundary(lx, rx, ty, by, cx, cy) {
+function drawSuperMeshBoundary(lx, rx, ty, by) {
+    // Dashed boundary around the outer loop: it encloses both meshes and the current source
     noFill();
     stroke(COL_SUPER);
     strokeWeight(2.5);
     drawingContext.setLineDash([7, 5]);
-
     let pad = 14;
-    // Draw dashed boundary around outer loop, with gap at Is
-    beginShape();
-    vertex(lx - pad, ty - pad);
-    vertex(rx + pad, ty - pad);
-    vertex(rx + pad, cy - 22);
-    endShape();
-
-    beginShape();
-    vertex(rx + pad, cy + 22);
-    vertex(rx + pad, by + pad);
-    vertex(lx - pad, by + pad);
-    vertex(lx - pad, ty - pad);
-    endShape();
-
+    let left = lx - 20;   // extra room so the outline clears the Vs circle
+    rect(left, ty - pad, rx + pad - left, by - ty + 2 * pad);
     drawingContext.setLineDash([]);
 
-    // Label
+    // Label, below the lower left corner
     fill(COL_SUPER);
     noStroke();
-    textSize(10);
+    textSize(12);
     textAlign(LEFT, CENTER);
-    text('Supermesh', rx + pad + 3, ty - pad + 8);
+    text('Supermesh', left, by + pad + 11);
 }
 
 function drawResistorH(x, y, label, valStr) {
@@ -279,12 +268,12 @@ function drawResistorH(x, y, label, valStr) {
 
     noStroke();
     fill(COL_R);
-    textSize(11);
+    textSize(12);
     textAlign(CENTER, TOP);
     text(label, 0, amp + 3);
-    textSize(9);
-    fill(100);
-    text(valStr, 0, amp + 16);
+    textSize(11);
+    fill(90);
+    text(valStr, 0, amp + 17);
     pop();
 }
 
@@ -310,12 +299,12 @@ function drawResistorV(x, y, label, valStr) {
 
     noStroke();
     fill(COL_R);
-    textSize(11);
+    textSize(12);
     textAlign(LEFT, CENTER);
-    text(label, amp + 5, -5);
-    textSize(9);
-    fill(100);
-    text(valStr, amp + 5, 9);
+    text(label, amp + 5, -7);
+    textSize(11);
+    fill(90);
+    text(valStr, amp + 5, 8);
     pop();
 }
 
@@ -334,12 +323,12 @@ function drawVoltageSource(x, y, valStr) {
     text('+', 0, -8);
     text('\u2013', 0, 7);
 
-    textSize(10);
+    textSize(12);
     textAlign(RIGHT, CENTER);
-    text('Vs', -19, -9);
-    textSize(9);
-    fill(100);
-    text(valStr, -19, 5);
+    text('Vs', -25, -9);
+    textSize(11);
+    fill(90);
+    text(valStr, -25, 6);
     pop();
 }
 
@@ -358,12 +347,12 @@ function drawCurrentSource(x, y, valStr) {
     noStroke();
     triangle(0, -8, -4, -2, 4, -2);
 
-    textSize(10);
+    textSize(12);
     textAlign(LEFT, CENTER);
-    text('Is', 19, -9);
-    textSize(9);
-    fill(100);
-    text(valStr, 19, 5);
+    text('Is', 18, -8);
+    textSize(11);
+    fill(90);
+    text(valStr, 18, 7);
     pop();
 }
 
@@ -379,7 +368,7 @@ function drawMeshCurrent(cx, cy, current, label, col) {
     push();
     translate(cx, cy);
 
-    let r = 28;
+    let r = 25;
     stroke(col[0], col[1], col[2], 180);
     strokeWeight(1.8);
     noFill();
@@ -400,9 +389,16 @@ function drawMeshCurrent(cx, cy, current, label, col) {
     // Label with value
     noStroke();
     fill(col);
-    textSize(11);
+    textSize(12);
     textAlign(CENTER, CENTER);
-    text(label + '=' + nf(current, 1, 2) + 'mA', 0, 2);
+    if (solved) {
+        text(label, 0, -7);
+        textSize(11);
+        text(nf(current, 1, 2), 0, 6);
+        text('mA', 0, 18);
+    } else {
+        text(label, 0, 0);
+    }
     pop();
 }
 
@@ -415,51 +411,51 @@ function drawEquations(cx, topY) {
 
     if (mode === 0) {
         fill(COL_I1);
-        textSize(12);
+        textSize(13);
         text('Loop 1 KVL (CW):', cx, y); y += lh;
         fill(50);
-        textSize(11);
+        textSize(12);
         text('Vs = I\u2081\u00B7R1 + (I\u2081 \u2013 I\u2082)\u00B7R3', cx, y); y += lh;
         fill(80);
-        textSize(10);
+        textSize(12);
         text(Vs + ' = I\u2081\u00B7' + R1 + 'k + (I\u2081 \u2013 I\u2082)\u00B7' + R3 + 'k', cx, y); y += lh * 1.5;
 
         fill(COL_I2);
-        textSize(12);
+        textSize(13);
         text('Loop 2 KVL (CW):', cx, y); y += lh;
         fill(50);
-        textSize(11);
+        textSize(12);
         text('0 = I\u2082\u00B7R2 + (I\u2082 \u2013 I\u2081)\u00B7R3', cx, y); y += lh;
         fill(80);
-        textSize(10);
+        textSize(12);
         text('0 = I\u2082\u00B7' + R2 + 'k + (I\u2082 \u2013 I\u2081)\u00B7' + R3 + 'k', cx, y);
     } else {
         fill(COL_SUPER);
-        textSize(12);
+        textSize(13);
         text('Supermesh KVL:', cx, y); y += lh;
         fill(50);
-        textSize(11);
+        textSize(12);
         text('Vs = I\u2081\u00B7R1 + I\u2082\u00B7R2', cx, y); y += lh;
         fill(80);
-        textSize(10);
+        textSize(12);
         text(Vs + ' = I\u2081\u00B7' + R1 + 'k + I\u2082\u00B7' + R2 + 'k', cx, y); y += lh * 1.5;
 
         fill(COL_IS);
-        textSize(12);
+        textSize(13);
         text('Constraint (current source):', cx, y); y += lh;
         fill(50);
-        textSize(11);
+        textSize(12);
         text('I\u2082 \u2013 I\u2081 = Is', cx, y); y += lh;
         fill(80);
-        textSize(10);
-        text('I\u2082 \u2013 I\u2081 = ' + nf(Is, 1, 1), cx, y);
+        textSize(12);
+        text('I\u2082 \u2013 I\u2081 = ' + nf(Is, 1, 1) + ' mA', cx, y);
     }
 
     // Solution box
     if (solved) {
-        y += lh * 1.8;
-        let boxW = 170;
-        let boxH = 52;
+        y += lh * 1.6;
+        let boxW = 180;
+        let boxH = 60;
         let bx = cx - boxW / 2;
 
         fill(255);
@@ -471,28 +467,26 @@ function drawEquations(cx, topY) {
         fill(30);
         textSize(12);
         textAlign(CENTER, TOP);
-        text('Solved Currents', cx, y + 4);
+        text('Solved Currents', cx, y + 6);
 
         fill(COL_I1);
-        textSize(12);
-        text('I\u2081 = ' + nf(I1, 1, 3) + ' mA', cx, y + 19);
+        textSize(13);
+        text('I\u2081 = ' + nf(I1, 1, 3) + ' mA', cx, y + 23);
         fill(COL_I2);
-        text('I\u2082 = ' + nf(I2, 1, 3) + ' mA', cx, y + 35);
+        text('I\u2082 = ' + nf(I2, 1, 3) + ' mA', cx, y + 40);
     }
 }
 
 function drawSliders() {
     for (let i = 0; i < sliders.length; i++) {
         let s = sliders[i];
-        if (mode === 0 && s.label === 'Is') continue;
-
         let y = s.y;
 
         noStroke();
         fill(40);
         textSize(12);
         textAlign(RIGHT, CENTER);
-        text(s.label + ':', s.x - 8, y);
+        text(s.label + ':', s.x - 14, y);
 
         // Track background
         stroke(200);
@@ -518,9 +512,9 @@ function drawSliders() {
         // Value text
         fill(60);
         noStroke();
-        textSize(10);
+        textSize(12);
         textAlign(LEFT, CENTER);
-        text(nf(s.val, 1, 1) + ' ' + s.unit, s.x + s.w + 8, y);
+        text(nf(s.val, 1, 1) + ' ' + s.unit, s.x + s.w + 13, y);
     }
 }
 
@@ -544,15 +538,17 @@ let draggingSlider = -1;
 function mousePressed() {
     if (isOver(modeBtn)) {
         mode = 1 - mode;
+        solved = false;          // new equations: predict first, then press Solve
+        initSliders();
         solveMesh();
         return;
     }
     if (isOver(solveBtn)) {
         solveMesh();
+        solved = true;           // values then follow the sliders live
         return;
     }
     for (let i = 0; i < sliders.length; i++) {
-        if (mode === 0 && sliders[i].label === 'Is') continue;
         let s = sliders[i];
         let t = (s.val - s.min) / (s.max - s.min);
         let tx = s.x + t * s.w;
@@ -572,9 +568,9 @@ function mouseDragged() {
 
         R1 = sliders[0].val;
         R2 = sliders[1].val;
-        R3 = sliders[2].val;
+        if (mode === 0) R3 = sliders[2].val;
+        else Is = sliders[2].val;
         Vs = sliders[3].val;
-        Is = sliders[4].val;
 
         solveMesh();
     }

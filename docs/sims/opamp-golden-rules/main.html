@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 437 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -9,9 +10,10 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; margin: 0; padding: 8px; background: #fff; }
-        .sim-container { max-width: 720px; margin: 0 auto; }
+        .sim-container { max-width: 632px; margin: 0 auto; }
         h3 { text-align: center; margin: 0 0 6px; font-size: 1.05em; color: #222; }
-        #canvas-container canvas { display: block; }
+        /* Native width in a chapter; scaled down only on a phone */
+        #canvas-container canvas { display: block; max-width: 100% !important; height: auto !important; }
         .controls {
             background: #f0f0f0;
             border-radius: 6px;
@@ -21,17 +23,17 @@
         .slider-row {
             display: flex;
             align-items: center;
-            margin: 5px 0;
+            margin: 3px 0;
         }
         .slider-label {
-            min-width: 200px;
+            min-width: 245px;
             text-align: right;
             padding-right: 10px;
             font-size: 0.84em;
             font-family: 'Courier New', monospace;
             color: #333;
         }
-        .slider-row input[type=range] { flex: 1; accent-color: #1A237E; cursor: pointer; }
+        .slider-row input[type=range] { flex: 1; min-width: 0; accent-color: #1A237E; cursor: pointer; }
         .btn-row { display: flex; gap: 8px; margin-top: 6px; }
         .step-btn {
             padding: 4px 14px;
@@ -54,12 +56,18 @@
             font-size: 0.85em;
             font-weight: bold;
         }
+        /* Subscripts must not push their line taller than its neighbours */
+        sub, sup { line-height: 0; font-size: 0.78em; }
         .step-label {
-            font-size: 0.82em;
-            color: #555;
+            font-size: 0.88em;
+            color: #444;
             line-height: 1.4;
-            margin-top: 4px;
-            min-height: 36px;
+            margin-top: 6px;
+            min-height: 40px;
+        }
+        @media (max-width: 500px) {   /* phone: label above its slider */
+            .slider-row { flex-wrap: wrap; }
+            .slider-label { flex: 1 0 100%; min-width: 0; text-align: left; }
         }
     </style>
 </head>
@@ -69,11 +77,11 @@
     <div id="canvas-container"></div>
     <div class="controls">
         <div class="slider-row">
-            <span class="slider-label" id="vinLabel">V&#x1D56C;&#x2099;: +1.0 V</span>
+            <span class="slider-label" id="vinLabel">V<sub>in</sub>: +1.0 V</span>
             <input type="range" id="vinSlider" min="-50" max="50" value="10" oninput="updateSim()">
         </div>
         <div class="slider-row">
-            <span class="slider-label" id="gainLabel">Rf/Ri ratio: 10 (Gain = &minus;10)</span>
+            <span class="slider-label" id="gainLabel">R<sub>f</sub>/R<sub>i</sub> ratio: 10 (gain = &minus;10)</span>
             <input type="range" id="gainSlider" min="1" max="20" value="10" oninput="updateSim()">
         </div>
         <div class="btn-row">
@@ -82,7 +90,7 @@
             <button class="reset-btn" onclick="resetSim()">&#8635; Reset</button>
         </div>
         <div class="step-label" id="stepLabel">
-            <b>Step 1 of 4:</b> Input voltage V&#x1D56C;&#x2099; is applied through R&#x1D456; to the inverting input (V&#x207B;).
+            <b>Step 1 of 4:</b> Input voltage V<sub>in</sub> is applied through R<sub>i</sub> to the inverting input (V<sub>&minus;</sub>).
         </div>
     </div>
 </div>
@@ -96,20 +104,20 @@ let gain = 10;
 let step = 1;   // 1–4
 
 const STEPS = [
-    { title: "Step 1 of 4", text: "Input voltage V\u1D56C\u2099 is applied through R\u1D456 to the inverting input (V\u207B)." },
-    { title: "Step 2 of 4", text: "Negative feedback: the op-amp drives its output to minimise the difference (V\u207A \u2212 V\u207B). The output adjusts until V\u207B \u2248 V\u207A." },
-    { title: "Step 3 of 4", text: "Golden Rule 1 \u2014 Virtual Short: V\u207B = V\u207A = 0 V (virtual ground). The inverting input is held at 0 V by feedback \u2014 not by a direct connection to ground." },
-    { title: "Step 4 of 4", text: "Golden Rule 2 \u2014 No input current: I\u207A = I\u207B = 0. All of I\u1D456 must flow through R\u2093. Output settles at V\u2080\u1D64\u209C = \u2212V\u1D56C\u2099 \u00D7 R\u2093/R\u1D456." }
+    { title: "Step 1 of 4", text: "Input voltage V<sub>in</sub> is applied through R<sub>i</sub> to the inverting input (V<sub>\u2212</sub>)." },
+    { title: "Step 2 of 4", text: "Negative feedback: the op-amp drives its output to minimise the difference (V<sub>+</sub> \u2212 V<sub>\u2212</sub>). The output adjusts until V<sub>\u2212</sub> \u2248 V<sub>+</sub>." },
+    { title: "Step 3 of 4", text: "Golden Rule 1 \u2014 Virtual Short: V<sub>\u2212</sub> = V<sub>+</sub> = 0 V (virtual ground). The inverting input is held at 0 V by feedback \u2014 not by a direct connection to ground." },
+    { title: "Step 4 of 4", text: "Golden Rule 2 \u2014 No input current: I<sub>+</sub> = I<sub>\u2212</sub> = 0. All of I<sub>i</sub> must flow through R<sub>f</sub>. Output settles at V<sub>out</sub> = \u2212V<sub>in</sub> \u00D7 R<sub>f</sub>/R<sub>i</sub>." }
 ];
 
 function updateSim() {
     Vin  = parseFloat(document.getElementById('vinSlider').value) / 10;
     gain = parseFloat(document.getElementById('gainSlider').value);
 
-    document.getElementById('vinLabel').textContent =
-        'V\u{1D56C}n: ' + (Vin >= 0 ? '+' : '') + Vin.toFixed(1) + ' V';
+    document.getElementById('vinLabel').innerHTML =
+        'V<sub>in</sub>: ' + (Vin >= 0 ? '+' : '') + Vin.toFixed(1) + ' V';
     document.getElementById('gainLabel').innerHTML =
-        'Rf/Ri ratio: ' + gain + ' (Gain = &minus;' + gain + ')';
+        'R<sub>f</sub>/R<sub>i</sub> ratio: ' + gain + ' (gain = &minus;' + gain + ')';
 
     redrawCanvas();
 }
@@ -136,26 +144,27 @@ function resetSim() {
 // p5.js sketch
 // =====================================================
 const sketch = function (p) {
-    const CW = 700, CH = 310;
+    const CW = 632, CH = 252;
 
     // Op-amp geometry
-    const OA_CX = 390, OA_CY = 150;
-    const OA_W  = 90,  OA_H  = 80;
+    const OA_CX = 362, OA_CY = 118;
+    const OA_W  = 92,  OA_H  = 90;
     const OA_LX = OA_CX - OA_W / 2;   // left face x
     const OA_RX = OA_CX + OA_W / 2;   // apex x
     const OA_VM = OA_CY - OA_H * 0.2; // V- pin y  (upper input)
     const OA_VP = OA_CY + OA_H * 0.2; // V+ pin y  (lower input)
 
     // Key nodes
-    const VIN_X  = 55,  VIN_Y  = OA_VM;
-    const NODE_X = 285, NODE_Y = OA_VM;   // V- junction
-    const VOUT_X = 590, VOUT_Y = OA_CY;
+    const VIN_X  = 34,  VIN_Y  = OA_VM;
+    const NODE_X = 236, NODE_Y = OA_VM;   // V- junction
+    const VOUT_X = 575, VOUT_Y = OA_CY;   // output terminal
+    const FB_X   = 480;                   // output tap for the feedback wire
 
     // Feedback wire y (above everything)
-    const FB_Y = 75;
+    const FB_Y = 32;
 
     // Ground anchor
-    const GND_X = OA_LX, GND_Y = OA_VP + 70;
+    const GND_X = OA_LX - 46, GND_Y = OA_VP + 60;
 
     // ---- drawing helpers ----
     function drawResistorH(x1, x2, y, label) {
@@ -169,7 +178,7 @@ const sketch = function (p) {
         p.rect(mx - bw / 2, y - bh / 2, bw, bh, 3);
         p.noStroke(); p.fill(40);
         p.textAlign(p.CENTER, p.BOTTOM);
-        p.textSize(11);
+        p.textSize(13);
         p.text(label, mx, y - bh / 2 - 2);
     }
 
@@ -181,7 +190,7 @@ const sketch = function (p) {
         // Input labels
         p.noStroke(); p.fill(40);
         p.textAlign(p.LEFT, p.CENTER);
-        p.textSize(13);
+        p.textSize(16);
         p.text('\u2212', lx + 8, OA_VM);
         p.text('+', lx + 8, OA_VP);
     }
@@ -195,20 +204,23 @@ const sketch = function (p) {
         });
     }
 
+    // Value box centred on (x, y), sized to its own text
     function nodeVoltageLabel(x, y, label, value, highlight) {
-        p.noStroke();
+        const v   = Math.abs(value) < 0.005 ? 0 : value;
+        const txt = label + ' = ' + (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(2) + ' V';
+        p.textSize(12);
+        const w = p.textWidth(txt) + 14;
         p.fill(highlight ? p.color(255, 240, 200) : p.color(230, 240, 255));
         p.stroke(highlight ? p.color(200, 140, 0) : p.color(100, 100, 180));
         p.strokeWeight(1);
-        p.rect(x - 30, y - 14, 60, 20, 4);
+        p.rect(x - w / 2, y - 10, w, 20, 4);
         p.noStroke();
         p.fill(highlight ? p.color(160, 80, 0) : p.color(40, 40, 140));
         p.textAlign(p.CENTER, p.CENTER);
-        p.textSize(11);
-        p.text(label + ' = ' + (value >= 0 ? '+' : '') + value.toFixed(2) + 'V', x, y - 4);
+        p.text(txt, x, y);
     }
 
-    function currentArrow(x, y, rightward, label, isZero) {
+    function currentArrow(x, y, rightward, label, isZero, below) {
         const col = isZero ? p.color(150, 150, 150) : p.color(200, 60, 0);
         p.stroke(col); p.strokeWeight(2);
         const dx = rightward ? 20 : -20;
@@ -219,10 +231,10 @@ const sketch = function (p) {
         } else {
             p.triangle(x + dx, y - 5, x + dx, y + 5, x + dx - 8, y);
         }
-        p.textAlign(p.CENTER, p.BOTTOM);
-        p.textSize(10);
-        p.fill(col);
-        p.text(label, x + dx / 2, y - 3);
+        p.textAlign(p.CENTER, below ? p.TOP : p.BOTTOM);
+        p.textSize(12);
+        p.fill(isZero ? p.color(100, 100, 100) : col);
+        p.text(label, x + dx / 2 + (rightward ? 4 : -4), below ? y + 7 : y - 6);
     }
 
     p.setup = function () {
@@ -237,17 +249,14 @@ const sketch = function (p) {
 
         const Vout = p.constrain(-Vin * gain, -15, 15);
         const Ri = 10000, Rf = gain * Ri;
-        const Ii = Vin / Ri;
-        const Vnode = 0; // virtual ground
+        // Virtual ground holds only while the output can follow. Once Vout hits the
+        // +/-15 V rail, V- is set by the Ri-Rf divider between Vin and Vout.
+        const clipped = Math.abs(Vin * gain) > 15;
+        const Vnode = clipped ? (Vin * Rf + Vout * Ri) / (Ri + Rf) : 0;
+        const Ii = (Vin - Vnode) / Ri;
 
         // ---- Wires ----
         p.stroke(60); p.strokeWeight(2);
-
-        // Vin to Ri start
-        p.line(VIN_X + 20, VIN_Y, VIN_X + 70, VIN_Y);
-
-        // Ri end to V- junction
-        p.line(NODE_X - 50, NODE_Y, NODE_X, NODE_Y);
 
         // V- junction to op-amp V- pin
         p.line(NODE_X, NODE_Y, OA_LX, OA_VM);
@@ -255,7 +264,7 @@ const sketch = function (p) {
         // V+ pin to ground
         p.stroke(60); p.strokeWeight(2);
         p.line(OA_LX, OA_VP, GND_X, OA_VP);
-        p.line(GND_X, OA_VP, GND_X, GND_Y);
+        p.line(GND_X, OA_VP, GND_X, GND_Y - 10);
         drawGround(GND_X, GND_Y);
 
         // Output wire
@@ -263,23 +272,29 @@ const sketch = function (p) {
         p.line(OA_RX, OA_CY, VOUT_X, VOUT_Y);
 
         // Feedback: Vout up → FB_Y → back to node
-        p.line(VOUT_X - 10, VOUT_Y, VOUT_X - 10, FB_Y);
-        p.line(VOUT_X - 10, FB_Y, NODE_X, FB_Y);
+        p.line(FB_X, VOUT_Y, FB_X, FB_Y);
         p.line(NODE_X, FB_Y, NODE_X, NODE_Y);
 
         // ---- Components ----
-        drawResistorH(VIN_X + 70, NODE_X - 50, VIN_Y, 'Ri');
-        drawResistorH(NODE_X + 30, VOUT_X - 70, FB_Y, 'Rf');
+        drawResistorH(VIN_X, 200, VIN_Y, 'Ri');
+        p.stroke(40); p.strokeWeight(2);
+        p.line(200, VIN_Y, NODE_X, VIN_Y);
+        drawResistorH(NODE_X, FB_X, FB_Y, 'Rf');
         drawOpAmp();
 
+        // ---- Terminals ----
+        p.stroke(40); p.strokeWeight(1.5); p.fill(255);
+        p.circle(VIN_X, VIN_Y, 8);
+        p.circle(VOUT_X, VOUT_Y, 8);
+
         // ---- Vin label ----
-        p.noStroke(); p.fill(0);
+        p.noStroke();
         p.textAlign(p.CENTER, p.CENTER);
-        p.textSize(12);
+        p.textSize(13);
         p.fill(40, 100, 200);
-        p.text('Vin', VIN_X, VIN_Y - 16);
+        p.text('Vin', VIN_X, VIN_Y - 18);
         p.textSize(14); p.textStyle(p.BOLD);
-        p.text((Vin >= 0 ? '+' : '') + Vin.toFixed(1) + 'V', VIN_X, VIN_Y + 4);
+        p.text((Vin > 0 ? '+' : Vin < 0 ? '\u2212' : '') + Math.abs(Vin).toFixed(1) + ' V', VIN_X, VIN_Y + 18);
         p.textStyle(p.NORMAL);
 
         // ---- Node voltage labels ----
@@ -287,59 +302,60 @@ const sketch = function (p) {
         const highlightVout = (step >= 4);
 
         // V+ = 0V (always)
-        nodeVoltageLabel(GND_X - 55, OA_VP + 30, 'V+', 0, false);
+        nodeVoltageLabel(GND_X + 56, GND_Y - 8, 'V+', 0, false);
 
         // V- = virtual ground
-        nodeVoltageLabel(NODE_X, NODE_Y + 30, 'V\u207B', Vnode, highlightVm);
+        nodeVoltageLabel(NODE_X - 48, NODE_Y + 26, 'V\u2212', Vnode, highlightVm);
 
         // Vout
-        nodeVoltageLabel(VOUT_X, VOUT_Y - 25, 'Vout', Vout, highlightVout);
+        nodeVoltageLabel(VOUT_X - 13, VOUT_Y - 24, 'Vout', Vout, highlightVout);
 
         // ---- Node dots ----
         p.fill(40); p.noStroke();
         p.circle(NODE_X, NODE_Y, 8);
-        p.circle(VOUT_X - 10, VOUT_Y, 6);
+        p.circle(FB_X, VOUT_Y, 8);
 
         // ---- Current arrows ----
         const showCurrents = (step >= 4);
         // Current through Ri
-        currentArrow(170, VIN_Y - 22, true,
-            showCurrents ? 'Ii=' + (Ii * 1000).toFixed(2) + 'mA' : 'Ii',
+        currentArrow(172, VIN_Y - 12, true,
+            showCurrents ? 'Ii = ' + (Ii * 1000).toFixed(2).replace('-', '\u2212') + ' mA' : 'Ii',
             false);
-        // Zero currents into op-amp inputs
-        currentArrow(OA_LX - 25, OA_VM - 15, true,
-            showCurrents ? 'I\u207B=0' : '', showCurrents);
-        currentArrow(OA_LX - 25, OA_VP + 15, true,
-            showCurrents ? 'I\u207A=0' : '', showCurrents);
+        // Zero currents into op-amp inputs (introduced in step 4)
+        if (showCurrents) {
+            currentArrow(OA_LX - 38, OA_VM - 12, true, 'I\u2212 = 0', true);
+            currentArrow(OA_LX - 38, OA_VP + 12, true, 'I+ = 0', true, true);
+        }
 
         // ---- Virtual ground annotation ----
         if (step >= 3) {
             p.noStroke();
+            p.textSize(12);
+            const vg = clipped ? 'Output clipped: V\u2212 \u2260 V+' : 'Virtual ground (V\u2212 \u2248 0 V)';
+            const vw = p.textWidth(vg) + 14;
             p.fill(255, 220, 100, 200);
-            p.rect(NODE_X - 52, NODE_Y - 48, 104, 20, 4);
+            p.rect(NODE_X - 6 - vw, NODE_Y + 42, vw, 20, 4);
             p.fill(120, 60, 0);
             p.textAlign(p.CENTER, p.CENTER);
-            p.textSize(10);
-            p.text('Virtual Ground (V\u207B \u2248 0V)', NODE_X, NODE_Y - 38);
+            p.text(vg, NODE_X - 6 - vw / 2, NODE_Y + 52);
         }
 
-        // ---- Gain box (top-right) ----
-        p.noStroke();
+        // ---- Gain box (bottom right, clear of the feedback wire) ----
+        const gx = CW - 210, gy = CH - 84;
         p.fill(230, 245, 230);
         p.stroke(80, 160, 80);
         p.strokeWeight(1);
-        p.rect(CW - 160, 12, 148, 70, 6);
+        p.rect(gx, gy, 200, 78, 6);
         p.noStroke(); p.fill(30, 100, 30);
-        p.textAlign(p.LEFT, p.TOP);
-        p.textSize(11);
-        const VoutDisplay = p.constrain(-Vin * gain, -15, 15);
-        const clipped = Math.abs(-Vin * gain) > 15;
-        p.text('Av = \u2212Rf/Ri = \u2212' + gain, CW - 152, 20);
-        p.text('Vin  = ' + (Vin >= 0 ? '+' : '') + Vin.toFixed(2) + ' V', CW - 152, 36);
+        p.textAlign(p.LEFT, p.CENTER);
+        p.textSize(12);
+        const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(2) + ' V';
+        p.text('Av = \u2212Rf/Ri = \u2212' + gain, gx + 10, gy + 13);
+        p.text('Vin = ' + signed(Vin), gx + 10, gy + 31);
         p.fill(clipped ? 180 : 30, clipped ? 0 : 100, clipped ? 0 : 30);
-        p.text('Vout = ' + (VoutDisplay >= 0 ? '+' : '') + VoutDisplay.toFixed(2) + 'V' + (clipped ? ' \u26A0 clipped' : ''), CW - 152, 52);
+        p.text('Vout = ' + signed(Vout) + (clipped ? ' \u26A0 clipped' : ''), gx + 10, gy + 48);
         p.fill(30, 100, 30);
-        p.text('Ri = 10k\u03A9   Rf = ' + (gain * 10) + 'k\u03A9', CW - 152, 68);
+        p.text('Ri = 10 k\u03A9   Rf = ' + (gain * 10) + ' k\u03A9', gx + 10, gy + 65);
 
         // ---- Step highlight box (left) ----
         p.noStroke();
@@ -353,11 +369,11 @@ const sketch = function (p) {
         p.fill(sc[0], sc[1], sc[2], 180);
         p.stroke(150);
         p.strokeWeight(1);
-        p.rect(8, CH - 40, 200, 30, 4);
+        p.rect(8, CH - 34, 212, 26, 4);
         p.noStroke(); p.fill(60);
         p.textAlign(p.CENTER, p.CENTER);
-        p.textSize(10);
-        p.text('Step ' + step + '/4  \u2014  use Next/Prev buttons', 108, CH - 25);
+        p.textSize(12);
+        p.text('Step ' + step + '/4  \u2014  use Next/Prev buttons', 114, CH - 21);
 
         p.noLoop();
     };

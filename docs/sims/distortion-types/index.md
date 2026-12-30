@@ -5,7 +5,7 @@ description: Compare soft, hard and asymmetric clipping of a sine wave, and see 
 
 # Distortion Types Visualizer
 
-<iframe src="main.html" title="Distortion Types Visualizer" height="680px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="Distortion Types Visualizer" height="550px" width="100%" scrolling="no"></iframe>
 
 [Run the Distortion Types Visualizer MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -26,7 +26,7 @@ A sine wave passes through a stage that distorts it. The dashed line is the inpu
 
 ## Limitations
 
-The clipping curves are simple mathematical models, not measurements of a particular amplifier. The IMD view does not contain a whole number of cycles of both tones, so some of its bars are errors from the calculation and appear even when there is almost no distortion. Use the [Intermodulation Distortion Lab](../intermodulation-distortion/index.md) to study intermodulation.
+The clipping curves are simple mathematical models, not measurements of a particular amplifier. The IMD view uses one fixed pair of tones, at \(f\) and \(1.5f\). Use the [Intermodulation Distortion Lab](../intermodulation-distortion/index.md) to study intermodulation.
 
 ## Related Chapters
 

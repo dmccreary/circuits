@@ -167,7 +167,7 @@ One way to summarize harmonic content is to ask how much of the signal's AC powe
 Choose **Square**, press **Step Through** and predict where each new harmonic will flatten or sharpen the waveform before you add it.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/harmonic-explorer/main.html" title="Harmonic explorer: add harmonics and watch the waveform and spectrum change" width="100%" height="740px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/harmonic-explorer/main.html" title="Harmonic explorer: add harmonics and watch the waveform and spectrum change" width="100%" height="578px" scrolling="no"></iframe>
 </div>
 
 ## 14.4 Spectrum Representation
@@ -219,7 +219,7 @@ You can therefore find the average power from either the waveform or the spectru
 Compare the square and triangle spectra. Then choose **Pulse** and predict which lines disappear when the duty cycle is 25 %.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/time-to-frequency/main.html" title="Time domain waveform and matching frequency spectrum" width="100%" height="565px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/time-to-frequency/main.html" title="Time domain waveform and matching frequency spectrum" width="100%" height="460px" scrolling="no"></iframe>
 </div>
 
 #### Diagram: Same Magnitudes, Different Shapes
@@ -389,7 +389,7 @@ The 3rd harmonic falls from one third of the fundamental to about 15 % of it, so
 This is the table above, brought to life. **Shape-shifter challenge:** make the output look nearly square, then nearly triangular, using only the two sliders.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/square-wave-rc-filter/main.html" title="Square Wave Through an RC Low-Pass Filter" width="100%" height="532px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/square-wave-rc-filter/main.html" title="Square Wave Through an RC Low-Pass Filter" width="100%" height="534px" scrolling="no"></iframe>
 </div>
 
 #### Diagram: Signal Distortion Types
@@ -397,7 +397,7 @@ This is the table above, brought to life. **Shape-shifter challenge:** make the 
 Predict whether each kind of clipping produces even harmonics. Then compare soft, hard and asymmetric clipping while you raise the drive level and watch THD.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/distortion-types/main.html" title="Distortion types: clipping, harmonic spectrum and THD" width="100%" height="680px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/distortion-types/main.html" title="Distortion types: clipping, harmonic spectrum and THD" width="100%" height="550px" scrolling="no"></iframe>
 </div>
 
 ### Power Systems — Harmonic Pollution

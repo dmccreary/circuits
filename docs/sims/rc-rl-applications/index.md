@@ -8,7 +8,7 @@ bloom_verb: design
 
 # RC/RL Applications
 
-<iframe src="main.html" width="660" height="515" scrolling="no" frameborder="0"></iframe>
+<iframe src="main.html" width="660" height="500px" scrolling="no" frameborder="0"></iframe>
 
 ## How to Use
 
@@ -21,7 +21,7 @@ bloom_verb: design
 
 | Tab | Circuit | Key Formula |
 |-----|---------|-------------|
-| Camera Flash | RC charging loop | \(t_{98\%} = 5RC\) |
+| Camera Flash | RC charging loop | \(t_{99\%} = 5RC\) |
 | Timer (555) | 555 monostable | \(t = 1.1RC\) |
 | Relay Protect | RL inductive kickback | \(\tau = L/R\) |
 | Audio Coupling | RC high-pass filter | \(f_c = \frac{1}{2\pi RC}\) |

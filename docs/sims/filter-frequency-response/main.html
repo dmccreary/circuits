@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 430 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -11,7 +12,7 @@
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            padding: 10px;
+            padding: 8px;
             background: #fff;
         }
         .sim-container {
@@ -20,7 +21,7 @@
         }
         h3 {
             text-align: center;
-            margin: 0 0 8px;
+            margin: 0 0 6px;
             font-size: 1.1em;
             color: #222;
         }
@@ -29,7 +30,7 @@
             display: flex;
             justify-content: center;
             gap: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 4px;
         }
         .filter-btn {
             padding: 5px 20px;
@@ -49,19 +50,19 @@
         /* Chart wrapper */
         .chart-wrapper {
             position: relative;
-            height: 310px;
-            margin-bottom: 8px;
+            height: 265px;
+            margin-bottom: 4px;
         }
         /* Control panel */
         .controls {
             background: #f0f0f0;
             border-radius: 6px;
-            padding: 10px 14px;
+            padding: 6px 14px 8px;
         }
         .slider-row {
             display: flex;
             align-items: center;
-            margin: 6px 0;
+            margin: 3px 0;
         }
         .slider-label {
             min-width: 170px;
@@ -79,11 +80,10 @@
         /* Info bar: fc display + sweep readout */
         .info-bar {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-top: 8px;
+            margin-top: 5px;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 6px 18px;
         }
         .fc-label {
             font-size: 0.95em;
@@ -94,15 +94,16 @@
             color: #1565C0;
         }
         .sweep-readout {
-            font-size: 0.82em;
-            color: #555;
-            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            color: #444;
+            font-variant-numeric: tabular-nums;
         }
+        /* Subscripts must not make their line taller than its neighbours */
+        sub { line-height: 0; font-size: 0.78em; }
         /* Action buttons */
         .btn-row {
             display: flex;
             gap: 8px;
-            margin-top: 8px;
         }
         .action-btn {
             padding: 5px 14px;
@@ -115,6 +116,10 @@
         .btn-sweep { background: #43A047; color: white; }
         .btn-sweep.running { background: #E53935; }
         .btn-reset { background: #78909C; color: white; }
+        @media (max-width: 500px) {   /* phone: label above its slider */
+            .slider-row { flex-wrap: wrap; }
+            .slider-label { flex: 1 0 100%; min-width: 0; text-align: left; }
+        }
     </style>
 </head>
 <body>
@@ -133,19 +138,19 @@
     <div class="controls">
         <div class="slider-row">
             <span class="slider-label" id="rLabel">R: 1.00 k&#937;</span>
-            <input type="range" id="rSlider" min="0" max="100" value="33" oninput="updateParams()">
+            <input type="range" id="rSlider" min="0" max="100" step="any" value="33.3333" oninput="updateParams()">
         </div>
         <div class="slider-row">
             <span class="slider-label" id="cLabel">C: 100 nF</span>
             <input type="range" id="cSlider" min="0" max="100" value="50" oninput="updateParams()">
         </div>
         <div class="info-bar">
+            <div class="btn-row">
+                <button class="action-btn btn-sweep" id="sweepBtn" onclick="toggleSweep()">&#9654; Start Sweep</button>
+                <button class="action-btn btn-reset" onclick="resetSim()">&#8635; Reset</button>
+            </div>
             <div class="fc-label">f<sub>c</sub> = <span class="fc-value" id="fcDisplay">---</span></div>
             <div class="sweep-readout" id="sweepReadout">Press &#9654; Start Sweep to animate</div>
-        </div>
-        <div class="btn-row">
-            <button class="action-btn btn-sweep" id="sweepBtn" onclick="toggleSweep()">&#9654; Start Sweep</button>
-            <button class="action-btn btn-reset" onclick="resetSim()">&#8635; Reset</button>
         </div>
     </div>
 </div>
@@ -222,7 +227,7 @@ function computeFC(r, c) {
 function formatR(r) {
     if (r >= 1e5) return (r / 1000).toFixed(0) + ' k\u03A9';
     if (r >= 1e4) return (r / 1000).toFixed(1) + ' k\u03A9';
-    if (r >= 1e3) return (r / 1000).toFixed(2) + ' k\u03A9';
+    if (r >= 999.5) return (r / 1000).toFixed(2) + ' k\u03A9';
     return Math.round(r) + ' \u03A9';
 }
 
@@ -236,11 +241,12 @@ function formatC(c) {
     return (c * 1e9).toFixed(2) + ' nF';
 }
 
+/** Three significant figures without trailing zeros: 1 MHz, 1.63 kHz, 10 Hz */
 function formatFreq(f) {
-    if (f >= 1e6) return (f / 1e6).toFixed(f >= 10e6 ? 0 : 2) + ' MHz';
-    if (f >= 1e3) return (f / 1e3).toFixed(f >= 10e3 ? 1 : 2) + ' kHz';
-    if (f >= 10)  return f.toFixed(0) + ' Hz';
-    return f.toFixed(1) + ' Hz';
+    const n = v => String(parseFloat(v.toPrecision(3)));
+    if (f >= 999500) return n(f / 1e6) + ' MHz';
+    if (f >= 999.5)  return n(f / 1e3) + ' kHz';
+    return n(f) + ' Hz';
 }
 
 // =====================================================
@@ -316,13 +322,14 @@ const chart = new Chart(chartCtx, {
                 borderColor: 'rgba(120, 120, 120, 0.65)',
                 borderWidth: 1.5,
                 borderDash: [4, 4],
+                borderDashOffset: 6,   // keeps the legend sample dashed (a 28 px box drawn as a line)
                 pointRadius: 0,
                 fill: false,
                 tension: 0
             },
             {
                 // Dataset 2: fc vertical marker (will be updated in updateChart)
-                label: 'f\u2093',
+                label: 'Cutoff fc',
                 data: [],
                 borderColor: 'rgba(21, 101, 192, 0.5)',
                 borderWidth: 1.5,
@@ -357,13 +364,13 @@ const chart = new Chart(chartCtx, {
                         return '';
                     },
                     maxRotation: 0,
-                    font: { size: 10 }
+                    font: { size: 11 }
                 },
                 grid: { color: 'rgba(0, 0, 0, 0.08)' }
             },
             y: {
-                min: -65,
-                max: 5,
+                min: -60,
+                max: 10,
                 title: {
                     display: true,
                     text: 'Magnitude (dB)',
@@ -372,7 +379,7 @@ const chart = new Chart(chartCtx, {
                 ticks: {
                     stepSize: 10,
                     callback: v => v + ' dB',
-                    font: { size: 10 }
+                    font: { size: 11 }
                 },
                 grid: { color: 'rgba(0, 0, 0, 0.08)' }
             }
@@ -381,7 +388,7 @@ const chart = new Chart(chartCtx, {
             legend: {
                 display: true,
                 position: 'top',
-                labels: { font: { size: 10 }, boxWidth: 18, padding: 12 }
+                labels: { font: { size: 11 }, boxWidth: 28, boxHeight: 0, padding: 10 }
             },
             tooltip: {
                 callbacks: {
@@ -414,11 +421,11 @@ function updateChart() {
 
     // Dataset 2: fc vertical marker
     chart.data.datasets[2].data = [
-        { x: fc, y: -65 },
-        { x: fc, y: 5 }
+        { x: fc, y: -60 },
+        { x: fc, y: 10 }
     ];
     chart.data.datasets[2].borderColor = color + '88';
-    chart.data.datasets[2].label = 'f\u2093 = ' + formatFreq(fc);
+    chart.data.datasets[2].label = 'Cutoff fc = ' + formatFreq(fc);
 
     chart.update('none');
 }
@@ -461,7 +468,7 @@ function animateSweep() {
     const db  = getMagnitudeDB(sweepFreq, fc, filterType);
 
     document.getElementById('sweepReadout').textContent =
-        'f = ' + formatFreq(sweepFreq) + '  |  Gain = ' + db.toFixed(1) + ' dB';
+        'f = ' + formatFreq(sweepFreq) + '  |  Gain = ' + (db > -0.05 ? '0.0' : db.toFixed(1)) + ' dB';
 
     chart.update('none');
     animId = requestAnimationFrame(animateSweep);
@@ -492,7 +499,7 @@ function toggleSweep() {
 function resetSim() {
     if (isAnimating) toggleSweep();   // stop sweep first
 
-    document.getElementById('rSlider').value = 33;
+    document.getElementById('rSlider').value = 33.3333;   // 1 kΩ
     document.getElementById('cSlider').value = 50;
 
     filterType = 'lowpass';

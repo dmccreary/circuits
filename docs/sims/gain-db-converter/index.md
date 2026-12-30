@@ -11,7 +11,7 @@ quality_score: 100
 
 # Gain and Decibel Converter
 
-<iframe src="main.html" height="512px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="514px" width="100%" scrolling="no"></iframe>
 
 [Run the Gain and Decibel Converter MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -60,7 +60,7 @@ You can add this MicroSim to any web page by adding this to your HTML:
 
 ```html
 <iframe src="https://dmccreary.github.io/circuits/sims/gain-db-converter/main.html"
-        height="512px"
+        height="514px"
         width="100%"
         scrolling="no"></iframe>
 ```

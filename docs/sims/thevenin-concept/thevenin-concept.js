@@ -1,4 +1,5 @@
 // thevenin-equivalent.js
+// CANVAS_HEIGHT: 528
 // Thevenin Equivalent Circuit MicroSim
 // Chapter 4: Network Theorems — Thevenin's Theorem
 //
@@ -23,7 +24,7 @@
 let cw;                             // canvas width (responsive)
 const CIRC_H  = 252;                // circuit drawing region
 const PLOT_H  = 198;                // I-V plot region
-const CTRL_H  = 90;                 // controls region
+const CTRL_H  = 78;                 // controls region
 const DRAW_H  = CIRC_H + PLOT_H;   // 450
 let ch;
 
@@ -108,20 +109,20 @@ function drawCircuitRegion() {
     } else {
         fill(150, 150, 175);
         text('Thévenin Equivalent', cw * 0.75, 5);
-        textStyle(NORMAL); textSize(10); fill(130, 130, 160);
+        textStyle(NORMAL); textSize(11); fill(115, 115, 145);
         text('(complete stages 1–3 to derive)', cw * 0.75, 21);
     }
     textStyle(NORMAL);
 
     const on = origNodes();
+    // Highlights go behind the circuit so they never cover symbols or labels
+    if (stage === 2) annotateVth(on);
+    if (stage === 3) annotateRth(on);
     drawOrigCircuit(on);
 
     if (stage >= 4) {
         drawThevCircuit(thevNodes());
     }
-
-    if (stage === 2) annotateVth(on);
-    if (stage === 3) annotateRth(on);
 }
 
 // ── Node geometry ───────────────────────────────────────────
@@ -163,21 +164,19 @@ function drawOrigCircuit(n) {
     const { lx, jx, tx, ty, by, cy } = n;
     const srcShort = (stage === 3);
 
-    // Full wires (drawn first; components drawn on top)
+    // Wires. The resistors draw their own leads, so no wire runs through a symbol
     stroke(...C_WIRE); strokeWeight(2.5);
-    line(lx, ty, jx, ty);    // top: source column → junction
     line(jx, ty, tx, ty);    // top: junction → terminal A
     line(lx, by, jx, by);    // bottom: source column → junction
     line(jx, by, tx, by);    // bottom: junction → terminal B
-    line(jx, ty, jx, by);    // vertical at junction (R2 lives here)
 
     if (srcShort) {
         // Stage 3: short-circuit the voltage source
         stroke(185, 65, 65); strokeWeight(2.5);
         line(lx, ty, lx, by);
         noStroke(); fill(165, 55, 55);
-        textAlign(CENTER, CENTER); textSize(11);
-        text('0V', lx, cy);
+        textAlign(RIGHT, CENTER); textSize(12);
+        text('0V', lx - 8, cy);
     } else {
         stroke(...C_WIRE); strokeWeight(2.5);
         line(lx, ty, lx, cy - 18);   // wire above source circle
@@ -187,11 +186,11 @@ function drawOrigCircuit(n) {
 
     // R1 (horizontal, on top wire between lx and jx)
     const r1col = (stage === 3) ? C_HL : C_R;
-    drawResistorH((lx + jx) * 0.5, ty, (jx - lx) * 0.74, 'R1', R1 + '\u03A9', r1col);
+    drawResistorH(lx, jx, ty, 'R1', R1 + '\u03A9', r1col);
 
     // R2 (vertical, at jx between ty and by)
     const r2col = (stage === 2 || stage === 3) ? C_HL : C_R;
-    drawResistorV(jx, (ty + by) * 0.5, (by - ty) * 0.64, 'R2', R2 + '\u03A9', r2col);
+    drawResistorV(jx, ty, by, 'R2', R2 + '\u03A9', r2col);
 
     // Terminals + optional load
     drawTerminals(tx, ty, by, stage === 5);
@@ -205,7 +204,6 @@ function drawThevCircuit(n) {
     const { lx, tx, ty, by, cy } = n;
 
     stroke(...C_WIRE); strokeWeight(2.5);
-    line(lx, ty, tx, ty);          // top wire
     line(lx, by, tx, by);          // bottom wire
     line(lx, ty, lx, cy - 18);     // wire above Vth source
     line(lx, cy + 18, lx, by);     // wire below Vth source
@@ -213,7 +211,7 @@ function drawThevCircuit(n) {
     drawVSource(lx, cy, 'Vth', Vth.toFixed(1) + 'V', C_THEV);
 
     // Rth on top wire
-    drawResistorH((lx + tx) * 0.5, ty, (tx - lx) * 0.64, 'Rth', Rth.toFixed(2) + '\u03A9', C_THEV);
+    drawResistorH(lx, tx, ty, 'Rth', Rth.toFixed(2) + '\u03A9', C_THEV);
 
     drawTerminals(tx, ty, by, stage === 5);
 
@@ -225,8 +223,8 @@ function showLoadValues(cx, by) {
     const IL = VL / RL;
     noStroke(); fill(25, 125, 50);
     textAlign(CENTER, TOP); textSize(12);
-    text('VL = ' + VL.toFixed(2) + ' V', cx, by + 7);
-    text('IL = ' + (IL * 1000).toFixed(1) + ' mA', cx, by + 23);
+    text('VL = ' + VL.toFixed(2) + ' V', cx, by + 10);
+    text('IL = ' + IL.toFixed(3) + ' A', cx, by + 25);
 }
 
 // ── Component symbol helpers ─────────────────────────────────
@@ -243,76 +241,87 @@ function drawVSource(cx, cy, label, valStr, col) {
     text('+', cx, cy - 7);
     text('\u2212', cx, cy + 7);   // minus sign
 
-    textAlign(RIGHT, CENTER); textSize(11);
-    text(label, cx - r - 4, cy - 8);
-    fill(90); textSize(9);
-    text(valStr, cx - r - 4, cy + 7);
+    textAlign(RIGHT, CENTER); textSize(12);
+    text(label, cx - r - 5, cy - 8);
+    fill(90); textSize(11);
+    text(valStr, cx - r - 5, cy + 7);
 }
 
-// Horizontal zigzag resistor, centered at (cx, cy), visual width totalW
-function drawResistorH(cx, cy, totalW, label, valStr, col) {
-    const bw  = totalW * 0.38;   // half-body width
+// Horizontal zigzag resistor in the wire from (x1, y) to (x2, y), leads included
+function drawResistorH(x1, x2, y, label, valStr, col) {
+    const cx  = (x1 + x2) * 0.5;
+    const bw  = (x2 - x1) * 0.26;   // half-body width
     const amp = 7;
     const seg = 5;
 
+    stroke(...C_WIRE); strokeWeight(2.5);
+    line(x1, y, cx - bw, y);
+    line(cx + bw, y, x2, y);
+
     stroke(...col); strokeWeight(2.5); noFill();
     beginShape();
-    vertex(cx - bw, cy);
+    vertex(cx - bw, y);
     for (let i = 0; i < seg; i++) {
-        vertex(lerp(cx - bw, cx + bw, (i + 0.25) / seg), cy + (i % 2 === 0 ? -amp : amp));
-        vertex(lerp(cx - bw, cx + bw, (i + 0.75) / seg), cy + (i % 2 === 0 ? amp : -amp));
+        vertex(lerp(cx - bw, cx + bw, (i + 0.25) / seg), y + (i % 2 === 0 ? -amp : amp));
+        vertex(lerp(cx - bw, cx + bw, (i + 0.75) / seg), y + (i % 2 === 0 ? amp : -amp));
     }
-    vertex(cx + bw, cy);
+    vertex(cx + bw, y);
     endShape();
 
     noStroke(); fill(...col);
-    textAlign(CENTER, BOTTOM); textSize(11);
-    text(label, cx, cy - amp - 2);
-    fill(90); textSize(9);
-    text(valStr, cx, cy - amp - 14);
+    textAlign(CENTER, BOTTOM); textSize(12);
+    text(label, cx, y - amp - 16);
+    fill(90); textSize(11);
+    text(valStr, cx, y - amp - 3);
 }
 
-// Vertical zigzag resistor, centered at (cx, cy), visual height totalH
-function drawResistorV(cx, cy, totalH, label, valStr, col) {
-    const bh  = totalH * 0.38;
+// Vertical zigzag resistor in the wire from (x, y1) to (x, y2), leads included
+function drawResistorV(x, y1, y2, label, valStr, col) {
+    const cy  = (y1 + y2) * 0.5;
+    const bh  = (y2 - y1) * 0.25;
     const amp = 7;
     const seg = 5;
 
+    stroke(...C_WIRE); strokeWeight(2.5);
+    line(x, y1, x, cy - bh);
+    line(x, cy + bh, x, y2);
+
     stroke(...col); strokeWeight(2.5); noFill();
     beginShape();
-    vertex(cx, cy - bh);
+    vertex(x, cy - bh);
     for (let i = 0; i < seg; i++) {
-        vertex(cx + (i % 2 === 0 ? -amp : amp), lerp(cy - bh, cy + bh, (i + 0.25) / seg));
-        vertex(cx + (i % 2 === 0 ? amp : -amp), lerp(cy - bh, cy + bh, (i + 0.75) / seg));
+        vertex(x + (i % 2 === 0 ? -amp : amp), lerp(cy - bh, cy + bh, (i + 0.25) / seg));
+        vertex(x + (i % 2 === 0 ? amp : -amp), lerp(cy - bh, cy + bh, (i + 0.75) / seg));
     }
-    vertex(cx, cy + bh);
+    vertex(x, cy + bh);
     endShape();
 
     noStroke(); fill(...col);
-    textAlign(LEFT, CENTER); textSize(11);
-    text(label, cx + amp + 5, cy - 8);
-    fill(90); textSize(9);
-    text(valStr, cx + amp + 5, cy + 7);
+    textAlign(LEFT, CENTER); textSize(12);
+    text(label, x + amp + 5, cy - 8);
+    fill(90); textSize(11);
+    text(valStr, x + amp + 5, cy + 7);
 }
 
 // Terminal dots at (tx, ty) and (tx, by) with optional load resistor
 function drawTerminals(tx, ty, by, showLoad) {
+    if (showLoad) {
+        const lx = tx + 30;
+        stroke(...C_WIRE); strokeWeight(2.5);
+        line(tx, ty, lx, ty);
+        line(tx, by, lx, by);
+        drawResistorV(lx, ty, by, 'RL', RL.toFixed(0) + '\u03A9', C_LOAD);
+    }
+
     fill(...C_TERM); stroke(...C_TERM); strokeWeight(1.5);
     circle(tx, ty, 10);
     circle(tx, by, 10);
 
+    // Labels above the dots, clear of the load wires
     noStroke(); fill(...C_TERM);
-    textAlign(LEFT, CENTER); textSize(13);
-    text('A', tx + 7, ty);
-    text('B', tx + 7, by);
-
-    if (!showLoad) return;
-
-    const lx = tx + 32;
-    stroke(...C_LOAD); strokeWeight(2);
-    line(tx, ty, lx, ty);
-    line(tx, by, lx, by);
-    drawResistorV(lx, (ty + by) * 0.5, (by - ty) * 0.64, 'RL', RL.toFixed(0) + '\u03A9', C_LOAD);
+    textAlign(CENTER, CENTER); textSize(13);
+    text('A', tx, ty - 14);
+    text('B', tx, by - 14);
 }
 
 // ── Stage annotations ────────────────────────────────────────
@@ -321,7 +330,7 @@ function annotateVth(n) {
     const { jx, ty, by } = n;
     // Yellow highlight behind R2
     fill(255, 240, 100, 90); noStroke();
-    rect(jx - 20, ty, 40, by - ty, 4);
+    rect(jx - 16, ty, 56, by - ty, 4);
 
     // Formula label below circuit
     noStroke(); fill(125, 90, 0);
@@ -332,14 +341,14 @@ function annotateVth(n) {
 
 function annotateRth(n) {
     const { lx, jx, ty, by } = n;
-    // Purple highlight box around the R1 + source region
+    // Purple highlight box around the shorted source, R1 and R2
     fill(215, 200, 255, 80); stroke(120, 70, 210); strokeWeight(1);
-    rect(lx - 28, ty - 8, jx - lx + 36, by - ty + 16, 4);
+    rect(lx - 32, ty - 38, jx - lx + 72, by - ty + 48, 4);
 
     // Formula label below circuit
     noStroke(); fill(85, 35, 165);
     textAlign(CENTER, BOTTOM); textStyle(BOLD); textSize(13);
-    text('Rth = R1\u2225R2 = (4\xD78)/(4+8) = 2.67 \u03A9', cw * 0.25, CIRC_H - 3);
+    text('Rth = R1||R2 = (4\xD78)/(4+8) = 2.67 \u03A9', cw * 0.25, CIRC_H - 3);
     textStyle(NORMAL);
 }
 
@@ -352,7 +361,7 @@ function drawPlotRegion() {
     const pL = 60, pR = 25;
     const pT = y0 + 24;
     const pW = cw - pL - pR;
-    const pH = PLOT_H - 44;
+    const pH = PLOT_H - 58;
 
     fill(252, 252, 244); stroke(185); strokeWeight(1);
     rect(0, y0, cw, PLOT_H);
@@ -384,26 +393,26 @@ function drawPlotRegion() {
     const nV = 4, nI = 4;
     stroke(218); strokeWeight(0.5);
     for (let k = 0; k <= nV; k++) {
-        const gx = pL + (k / nV) * pW;
+        const gx = toX(k * Vth / nV);
         line(gx, pT, gx, pT + pH);
         noStroke(); fill(110);
-        textAlign(CENTER, TOP); textSize(10);
-        text((k * Vth / nV).toFixed(1) + 'V', gx, pT + pH + 2);
+        textAlign(CENTER, TOP); textSize(11);
+        text((k * Vth / nV).toFixed(1) + 'V', gx, pT + pH + 4);
         stroke(218); strokeWeight(0.5);
     }
     for (let k = 0; k <= nI; k++) {
-        const gy = pT + pH - (k / nI) * pH;
+        const gy = toY(k * Isc / nI);
         line(pL, gy, pL + pW, gy);
         noStroke(); fill(110);
-        textAlign(RIGHT, CENTER); textSize(10);
-        text((k * Isc / nI).toFixed(1), pL - 3, gy);
+        textAlign(RIGHT, CENTER); textSize(11);
+        text((k * Isc / nI).toFixed(2), pL - 5, gy);
         stroke(218); strokeWeight(0.5);
     }
 
     // Axis labels
     noStroke(); fill(70);
     textAlign(CENTER, TOP); textSize(11);
-    text('Voltage (V)', pL + pW / 2, pT + pH + 15);
+    text('Voltage (V)', pL + pW / 2, pT + pH + 18);
     push();
     translate(pL - 44, pT + pH / 2);
     rotate(-HALF_PI);
@@ -419,11 +428,10 @@ function drawPlotRegion() {
     noStroke(); fill(130, 125, 200);
     circle(toX(0),   toY(Isc), 6);
     circle(toX(Vth), toY(0),   6);
-    textSize(9);
+    fill(105, 98, 185); textSize(11);
     textAlign(LEFT, CENTER);
-    text('Isc = ' + Isc.toFixed(1) + ' A', toX(0) + 4, toY(Isc));
-    textAlign(CENTER, BOTTOM);
-    text('Voc = ' + Vth.toFixed(1) + ' V', toX(Vth), toY(0) - 4);
+    text('Isc = ' + Isc.toFixed(1) + ' A', toX(0) + 10, toY(Isc) - 8);
+    text('Voc = ' + Vth.toFixed(1) + ' V', toX(Vth) + 8, toY(0) - 9);
 
     // Stage 5: swept operating points + highlighted current RL
     if (stage === 5) {
@@ -438,15 +446,16 @@ function drawPlotRegion() {
         stroke(210, 75, 42); strokeWeight(2.5); fill(255);
         circle(toX(VL), toY(IL), 14);
         noStroke(); fill(155, 40, 10);
-        textAlign(LEFT, CENTER); textSize(11);
-        text('RL = ' + RL.toFixed(0) + ' \u03A9', toX(VL) + 10, toY(IL));
+        textAlign(CENTER, CENTER); textSize(12);
+        text('RL = ' + RL.toFixed(0) + ' \u03A9', toX(VL), toY(IL) - 21);
 
-        // Legend
+        // Legend, top right where the line never goes
+        const lg = 'Original circuit \u2261 Th\u00E9venin equivalent (both trace the same line!)';
+        textSize(11); textAlign(RIGHT, CENTER);
+        fill(45);
+        text(lg, pL + pW - 10, pT + 13);
         fill(210, 75, 42);
-        circle(pL + 7, pT + 11, 7);
-        fill(45); textAlign(LEFT, CENTER); textSize(11);
-        text('Original circuit \u2261 Th\u00E9venin equivalent (both trace the same line!)',
-             pL + 16, pT + 11);
+        circle(pL + pW - 10 - textWidth(lg) - 10, pT + 13, 7);
     }
 }
 
@@ -457,7 +466,7 @@ function drawPlotRegion() {
 const STAGE_INFO = [
     'Stage 1 \u2013 Original circuit: Vs=12V, R1=4\u03A9, R2=8\u03A9.  Click \u201CFind Vth \u2192\u201D to measure the open-circuit voltage.',
     'Stage 2 \u2013 Open circuit (no load): Vth = Vs\xD7R2/(R1+R2) = 12\xD78/12 = 8.0 V.  Click \u201CFind Rth \u2192\u201D next.',
-    'Stage 3 \u2013 Short Vs, look into terminals: Rth = R1\u2225R2 = (4\xD78)/(4+8) = 2.67 \u03A9.  Click \u201CShow Equiv \u2192\u201D.',
+    'Stage 3 \u2013 Short Vs, look into terminals: Rth = R1||R2 = (4\xD78)/(4+8) = 2.67 \u03A9.  Click \u201CShow Equiv \u2192\u201D.',
     'Stage 4 \u2013 Th\u00E9venin equivalent: 8V source + 2.67\u03A9 in series.  Identical to original at terminals A-B!',
     'Stage 5 \u2013 Load connected to both circuits.  Drag the slider \u2014 VL and IL are identical on both sides.',
 ];
@@ -478,7 +487,7 @@ function drawControlRegion() {
 
 function buildBtns(y0) {
     btns = [];
-    const by = y0 + 52, bh = 28;
+    const by = y0 + 40, bh = 28;
     let bx = 12;
     const add = (id, lbl, w) => {
         btns.push({ id, lbl, x: bx, y: by, w, h: bh });
@@ -503,7 +512,7 @@ function drawBtn(b) {
 }
 
 function drawSlider(y0) {
-    const sy = y0 + 66;
+    const sy = y0 + 54;
     const sx = 240;
     const sw = cw - sx - 24;
     const sv = map(RL, 1, 100, 0, sw);
@@ -511,7 +520,7 @@ function drawSlider(y0) {
 
     noStroke(); fill(45);
     textAlign(RIGHT, CENTER); textSize(13);
-    text('Load RL: ' + RL.toFixed(0) + ' \u03A9', sx - 8, sy);
+    text('Load RL: ' + RL.toFixed(0) + ' \u03A9', sx - 17, sy);
 
     stroke(188); strokeWeight(6); strokeCap(ROUND);
     line(sx, sy, sx + sw, sy);

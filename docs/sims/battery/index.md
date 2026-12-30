@@ -8,12 +8,12 @@ og:image: sims/battery/battery.png
 
 # Battery Drawing MicroSim
 
-<iframe src="main.html" width="100%" height="485px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="484px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/battery/main.html" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/battery/main.html" width="100%" height="484px" scrolling="no"></iframe>
 ```
 
 [Run the Battery MicroSim in fullscreen](main.html){ .md-button .md-button--primary }

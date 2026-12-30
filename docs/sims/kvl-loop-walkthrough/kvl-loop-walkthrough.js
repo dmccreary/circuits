@@ -1,4 +1,5 @@
 // KVL Loop Walkthrough MicroSim
+// CANVAS_HEIGHT: 500
 // Steps through a simple series circuit (battery + 3 resistors)
 // demonstrating Kirchhoff's Voltage Law: sum of voltages around a loop = 0.
 
@@ -6,7 +7,7 @@
 
 // ── Canvas ───────────────────────────────────────────────────────────────────
 let canvasWidth;
-const canvasHeight = 520;
+const canvasHeight = 500;
 
 // ── Colors ───────────────────────────────────────────────────────────────────
 const BG_COLOR       = '#f8f9fa';
@@ -35,7 +36,7 @@ const LOOP_H = 200;
 
 // ── Circuit elements ─────────────────────────────────────────────────────────
 // Elements placed along the loop, each with position and info
-// Convention: walking clockwise from top-left
+// Convention: walking clockwise from bottom-left
 // Battery on left side (bottom to top), R1 on top, R2 on right, R3 on bottom
 const V_SOURCE = 12;   // Volts
 const R1 = 2;          // Ohms
@@ -89,7 +90,7 @@ function buildSteps() {
     let vR3 = -(I_LOOP * R3);
 
     steps = [
-        { name: 'Start',       element: 'start',   voltage: 0,        sumAfter: 0,            desc: 'Begin walking clockwise from top-left corner' },
+        { name: 'Start',       element: 'start',   voltage: 0,        sumAfter: 0,            desc: 'Begin walking clockwise from the bottom-left corner' },
         { name: 'Battery (V)', element: 'battery',  voltage: V_SOURCE, sumAfter: V_SOURCE,     desc: 'Voltage source adds +' + V_SOURCE + 'V (rise)' },
         { name: 'R\u2081 (' + R1 + '\u03A9)',  element: 'r1', voltage: vR1, sumAfter: V_SOURCE + vR1, desc: 'Voltage drop: I\u00B7R\u2081 = ' + nf(I_LOOP, 1, 0) + '\u00B7' + R1 + ' = ' + nf(abs(vR1), 1, 0) + 'V' },
         { name: 'R\u2082 (' + R2 + '\u03A9)',  element: 'r2', voltage: vR2, sumAfter: V_SOURCE + vR1 + vR2, desc: 'Voltage drop: I\u00B7R\u2082 = ' + nf(I_LOOP, 1, 0) + '\u00B7' + R2 + ' = ' + nf(abs(vR2), 1, 0) + 'V' },
@@ -151,8 +152,8 @@ function drawCircuit() {
     stroke(activeElement === 'battery' ? WIRE_HL_COLOR : WIRE_COLOR);
     if (activeElement === 'battery') strokeWeight(4);
     else strokeWeight(3);
-    line(loopLeft, loopBot, loopLeft, loopBot - 40);
-    line(loopLeft, loopTop + 40, loopLeft, loopTop);
+    line(loopLeft, loopBot, loopLeft, (loopTop + loopBot) / 2 + 10);   // up to the - plate
+    line(loopLeft, (loopTop + loopBot) / 2 - 8, loopLeft, loopTop);    // from the + plate
 
     // Top side (R1) - top-left to top-right
     stroke(activeElement === 'r1' ? WIRE_HL_COLOR : WIRE_COLOR);
@@ -186,13 +187,13 @@ function drawCircuit() {
         ellipse(c[0], c[1], 8, 8);
     }
 
-    // Start marker (top-left)
+    // Start marker (bottom-left, just before the battery)
     if (currentStep === 0 || activeElement === 'start') {
         let pulse = map(sin(millis() * 0.004), -1, 1, 8, 16);
         noFill();
         stroke(HL_GLOW);
         strokeWeight(2);
-        ellipse(loopLeft, loopTop, pulse * 2, pulse * 2);
+        ellipse(loopLeft, loopBot, pulse * 2, pulse * 2);
     }
 
     // ── Components ───────────────────────────────────────────────────────────
@@ -308,9 +309,10 @@ function drawResistor(x1, y1, x2, y2, label, ohms, highlight) {
     textSize(13);
     textStyle(BOLD);
     if (isHorizontal) {
-        text(label + '=' + ohms + '\u03A9', mx, my - 22);
+        text(label + '=' + ohms + '\u03A9', mx, my + (label === 'R\u2081' ? 24 : -24));   // inside the loop
     } else {
-        text(label + '=' + ohms + '\u03A9', mx + 30, my);
+        textAlign(RIGHT, CENTER);
+        text(label + '=' + ohms + '\u03A9', mx - 20, my);   // inside the loop; the voltage pill goes outside
     }
     textStyle(NORMAL);
 }
@@ -324,12 +326,12 @@ function drawVoltageAnnotation(step) {
     let ax, ay;
     switch (step.element) {
         case 'battery':
-            ax = loopLeft - 48;
+            ax = loopLeft - 62;
             ay = (loopTop + loopBot) / 2;
             break;
         case 'r1':
             ax = (loopLeft + loopRight) / 2;
-            ay = loopTop - 28;
+            ay = loopTop - 26;
             break;
         case 'r2':
             ax = loopRight + 40;
@@ -362,24 +364,24 @@ function drawVoltageAnnotation(step) {
 }
 
 function drawCurrentArrows() {
-    // Small arrows showing clockwise current direction
+    // Small arrows on the wires showing clockwise current direction
     let offset = (arrowPhase % 1);
     stroke(WIRE_COLOR);
     fill(WIRE_COLOR);
 
     // Top side: left to right
-    let topMid = loopLeft + (loopRight - loopLeft) * 0.2;
-    drawSmallArrow(topMid, loopTop - 12, 0);
+    let topMid = loopLeft + 48;
+    drawSmallArrow(topMid, loopTop, 0);
 
     // Right side: top to bottom
-    drawSmallArrow(loopRight + 12, loopTop + LOOP_H * 0.3, HALF_PI);
+    drawSmallArrow(loopRight, loopTop + 28, HALF_PI);
 
     // Bottom side: right to left
-    let botMid = loopRight - (loopRight - loopLeft) * 0.2;
-    drawSmallArrow(botMid, loopBot + 12, PI);
+    let botMid = loopRight - 48;
+    drawSmallArrow(botMid, loopBot, PI);
 
     // Left side: bottom to top
-    drawSmallArrow(loopLeft - 12, loopBot - LOOP_H * 0.3, -HALF_PI);
+    drawSmallArrow(loopLeft, loopBot - 40, -HALF_PI);
 }
 
 function drawSmallArrow(x, y, angle) {
@@ -388,7 +390,7 @@ function drawSmallArrow(x, y, angle) {
     rotate(angle);
     noStroke();
     fill(WIRE_COLOR);
-    triangle(6, 0, -4, -4, -4, 4);
+    triangle(8, 0, -6, -6, -6, 6);
     pop();
 }
 
@@ -436,24 +438,28 @@ function drawInfoPanel() {
     // Step voltage boxes at the right
     let boxX = canvasWidth - 200;
     textAlign(LEFT, TOP);
-    textSize(11);
-    fill('#888');
+    textSize(12);
+    fill('#777');
     text('Voltage walk:', boxX, panelY + 8);
 
-    let walkY = panelY + 24;
+    let walkY = panelY + 26;
+    let walkX = boxX;
     for (let i = 0; i <= currentStep && i < steps.length; i++) {
         let v = steps[i].voltage;
         if (i === 0) continue;
         let sign = v >= 0 ? '+' : '';
         let col = v >= 0 ? POS_COLOR : NEG_COLOR;
         fill(col);
-        textSize(11);
+        textSize(12);
         textStyle(BOLD);
-        text(sign + nf(v, 1, 0) + 'V', boxX + (i - 1) * 40, walkY);
+        let term = sign + nf(v, 1, 0) + 'V';
+        text(term, walkX, walkY);
+        walkX += textWidth(term) + 6;       // measured, so terms and arrows never touch
         if (i < currentStep) {
             fill('#888');
             textStyle(NORMAL);
-            text('\u2192', boxX + (i - 1) * 40 + 30, walkY);
+            text('\u2192', walkX, walkY);
+            walkX += textWidth('\u2192') + 6;
         }
     }
     textStyle(NORMAL);

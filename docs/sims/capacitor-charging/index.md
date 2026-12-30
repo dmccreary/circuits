@@ -5,7 +5,7 @@ description: Animate charge flow and observe V, I, and E graphs during RC circui
 
 # Capacitor Charging
 
-<iframe src="main.html" width="100%" height="450px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="454px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

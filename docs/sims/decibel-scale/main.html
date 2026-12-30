@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 480 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,17 +7,22 @@
     <title>Decibel Scale</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* the canvas and the sliders share this box, so slider positions are canvas coordinates */
+        main { display: block; position: relative; width: fit-content; margin: 0 auto; }
+        main input[type=range] { margin: 0; height: 16px; }
         canvas { display: block; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Decibel Scale MicroSim
 // Chapter 5: Passive Components
 // Left: ratio↔dB calculator  |  Right: vertical audio SPL reference scale
 
-const CANVAS_WIDTH   = 670;
+const MIN_WIDTH = 600, MAX_WIDTH = 720;   // the canvas follows the frame width between these limits
+let canvasWidth = 670;
 const DRAW_HEIGHT    = 400;
 const CONTROL_HEIGHT = 80;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
@@ -24,7 +30,11 @@ const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 // Panel split
 const CALC_W  = 280;
 const SCALE_X = CALC_W + 8;
-const SCALE_W = CANVAS_WIDTH - SCALE_X - 6;
+let   SCALE_W = 376;     // set from the canvas width in updateCanvasSize()
+
+// Control rows (y of each slider track)
+const ROW1 = DRAW_HEIGHT + 24, ROW2 = DRAW_HEIGHT + 56;
+const SLIDER_X = 122;
 
 // Audio SPL reference levels [dB, short label]
 const AUDIO_REFS = [
@@ -46,26 +56,47 @@ const AUDIO_REFS = [
 
 let ratioSlider, dbSlider;
 let mode = "voltage";
-let voltBtn  = { x: 10,  y: 38, w: 90, h: 22 };
-let powerBtn = { x: 108, y: 38, w: 90, h: 22 };
+let voltBtn  = { x: 46,  y: 34, w: 90, h: 24 };
+let powerBtn = { x: 144, y: 34, w: 90, h: 24 };
+
+// Fit the canvas to the frame and recompute everything that depends on the width
+function updateCanvasSize() {
+    canvasWidth = constrain(document.documentElement.clientWidth, MIN_WIDTH, MAX_WIDTH);
+    SCALE_W = canvasWidth - SCALE_X - 4;
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    positionControls();
+}
+
+// Place a slider so that its track is centred on yc
+function placeSlider(s, x, yc, w) {
+    s.position(x, yc - 8);
+    s.size(w);
+}
+
+function positionControls() {
+    let w = canvasWidth - SLIDER_X - 185;    // the mode text sits to the right
+    placeSlider(ratioSlider, SLIDER_X, ROW1, w);
+    placeSlider(dbSlider,    SLIDER_X, ROW2, w);
+}
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
     textFont('monospace');
 
     // Sliders go in the control strip below the draw area
-    let sy = DRAW_HEIGHT + 14;
-
     ratioSlider = createSlider(0, 100, 50, 1);
-    ratioSlider.position(140, sy);
-    ratioSlider.size(180);
-    ratioSlider.style('cursor', 'pointer');
-
     dbSlider = createSlider(-60, 60, 6, 1);
-    dbSlider.position(140, sy + 36);
-    dbSlider.size(180);
-    dbSlider.style('cursor', 'pointer');
+    for (let s of [ratioSlider, dbSlider]) {
+        s.parent(document.querySelector('main'));
+        s.style('cursor', 'pointer');
+    }
+    positionControls();
 }
 
 function draw() {
@@ -88,8 +119,8 @@ function drawCalculator(ratio, dbFromRatio, dbVal, ratioFromDb) {
     rect(4, 4, CALC_W - 6, DRAW_HEIGHT - 8, 6);
 
     // Title
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("dB Calculator", CALC_W / 2, 22);
+    noStroke(); fill(40); textSize(16); textAlign(CENTER, BASELINE);
+    text("dB Calculator", CALC_W / 2, 24);
 
     // Mode buttons
     for (let [btn, label, active] of [
@@ -100,58 +131,58 @@ function drawCalculator(ratio, dbFromRatio, dbVal, ratioFromDb) {
         stroke(active ? color(40,90,170) : color(160)); strokeWeight(1);
         rect(btn.x, btn.y, btn.w, btn.h, 4);
         noStroke(); fill(active ? 255 : 40);
-        textSize(10); textAlign(CENTER, CENTER);
+        textSize(11); textAlign(CENTER, CENTER);
         text(label, btn.x + btn.w / 2, btn.y + btn.h / 2);
     }
 
     // Formula
-    noStroke(); fill(80); textSize(10); textAlign(CENTER);
+    noStroke(); fill(60); textSize(12); textAlign(CENTER, BASELINE);
     text(mode === "voltage" ? "dB = 20 · log₁₀(ratio)"
                             : "dB = 10 · log₁₀(ratio)", CALC_W / 2, 76);
 
     // ---- Forward box: ratio → dB ----
     fill(255, 252, 235); stroke(200, 180, 100); strokeWeight(1);
-    rect(10, 88, CALC_W - 18, 104, 4);
+    rect(10, 86, CALC_W - 18, 106, 4);
 
-    noStroke(); fill(100, 80, 0); textSize(11); textAlign(LEFT);
-    text("Ratio  →  dB", 18, 106);
+    noStroke(); fill(100, 80, 0); textSize(12); textAlign(LEFT);
+    text("Ratio  →  dB", 18, 102);
 
-    fill(60); textSize(10);
-    text("Ratio input: " + formatRatio(ratio), 18, 124);
-    text("Result:      " + dbFromRatio.toFixed(2) + " dB", 18, 142);
+    fill(60); textSize(11);
+    text("Ratio input: " + formatRatio(ratio), 18, 119);
+    text("Result:      " + dbFromRatio.toFixed(2) + " dB", 18, 135);
 
     let dbColor = dbFromRatio >= 0 ? color(0, 140, 0) : color(160, 0, 0);
     fill(dbColor); textSize(20); textAlign(CENTER);
     let sign = dbFromRatio >= 0 ? "+" : "";
-    text(sign + dbFromRatio.toFixed(1) + " dB", CALC_W / 2, 174);
+    text(sign + dbFromRatio.toFixed(1) + " dB", CALC_W / 2, 163);
 
     // Hint
-    noStroke(); fill(120); textSize(9); textAlign(LEFT);
-    text("← use Ratio slider below", 18, 188);
+    noStroke(); fill(110); textSize(11); textAlign(LEFT);
+    text("↓ use Ratio slider below", 18, 184);
 
     // ---- Reverse box: dB → ratio ----
     fill(235, 248, 255); stroke(100, 160, 200); strokeWeight(1);
-    rect(10, 202, CALC_W - 18, 90, 4);
+    rect(10, 200, CALC_W - 18, 102, 4);
 
-    noStroke(); fill(0, 60, 130); textSize(11); textAlign(LEFT);
-    text("dB  →  Ratio", 18, 220);
+    noStroke(); fill(0, 60, 130); textSize(12); textAlign(LEFT);
+    text("dB  →  Ratio", 18, 216);
 
-    fill(60); textSize(10);
-    text("dB input:  " + dbVal + " dB", 18, 238);
-    text("Result:    × " + ratioFromDb.toFixed(4), 18, 256);
+    fill(60); textSize(11);
+    text("dB input:  " + dbVal + " dB", 18, 233);
+    text("Result:    × " + formatRatio(ratioFromDb), 18, 249);
 
-    fill(0, 80, 160); textSize(16); textAlign(CENTER);
-    text("× " + ratioFromDb.toFixed(3), CALC_W / 2, 280);
+    fill(0, 80, 160); textSize(18); textAlign(CENTER);
+    text("× " + formatRatio(ratioFromDb), CALC_W / 2, 274);
 
-    noStroke(); fill(120); textSize(9); textAlign(LEFT);
-    text("← use dB slider below", 18, 290);
+    noStroke(); fill(110); textSize(11); textAlign(LEFT);
+    text("↓ use dB slider below", 18, 294);
 
     // ---- Quick reference table ----
     fill(248); stroke(200); strokeWeight(1);
-    rect(10, 304, CALC_W - 18, 82, 4);
+    rect(10, 310, CALC_W - 18, 80, 4);
 
-    noStroke(); fill(60); textSize(10); textAlign(LEFT);
-    text("Quick reference:", 18, 320);
+    noStroke(); fill(60); textSize(11); textAlign(LEFT);
+    text("Quick reference:", 18, 325);
 
     let refs = mode === "voltage"
         ? [["+6 dB", "× 2 voltage"], ["+20 dB", "× 10 voltage"],
@@ -161,9 +192,9 @@ function drawCalculator(ratio, dbFromRatio, dbVal, ratioFromDb) {
 
     for (let i = 0; i < refs.length; i++) {
         let col = i < 2 ? color(0,120,0) : i === 3 ? color(80,80,80) : color(160,0,0);
-        let rx = 18, ry = 336 + i * 14;
-        fill(col); textSize(9.5);
-        text(refs[i][0] + "  =  " + refs[i][1], rx, ry);
+        let rx = 18, ry = 341 + i * 14;
+        fill(col); textSize(11);
+        text(refs[i][0].padEnd(6) + " =  " + refs[i][1], rx, ry);
     }
 }
 
@@ -173,12 +204,14 @@ function drawScale(dbVal) {
     fill(255); stroke(180); strokeWeight(1);
     rect(px, py, pw, ph, 6);
 
-    noStroke(); fill(40); textSize(11); textAlign(CENTER);
-    text("Audio SPL Reference", px + pw / 2, py + 16);
+    noStroke(); fill(40); textSize(16); textAlign(CENTER, BASELINE);
+    text("Audio SPL Reference", px + pw / 2, 24);
+    fill(90); textSize(11);
+    text("Pointer = dB slider added to 70 dB talk", px + pw / 2, 42);
 
-    let barX  = px + 16;
-    let barY  = py + 28;
-    let barH  = ph - 44;
+    let barX  = px + 52;
+    let barY  = py + 54;
+    let barH  = ph - 68;
     let barW  = 16;
 
     // Gradient bar
@@ -191,28 +224,29 @@ function drawScale(dbVal) {
     noFill(); stroke(120); strokeWeight(1);
     rect(barX, barY, barW, barH);
 
-    // Reference labels
+    // Reference labels: tick | right-aligned dB column | name column
     for (let [db, label] of AUDIO_REFS) {
         let y   = map(db, 130, 0, barY, barY + barH);
         let col = getDbColor(db);
         // Tick
-        stroke(col); strokeWeight(1.5);
-        line(barX + barW, y, barX + barW + 6, y);
-        // dB number
-        noStroke(); fill(col); textSize(9); textAlign(LEFT);
-        text(db + " —", barX + barW + 8, y + 3);
-        // Label (slightly indented)
-        fill(80); textSize(8.5);
-        text(label, barX + barW + 36, y + 3);
+        stroke(col); strokeWeight(2);
+        line(barX + barW + 2, y, barX + barW + 10, y);
+        noStroke(); fill(60); textSize(11); textAlign(RIGHT, CENTER);
+        text(db, barX + barW + 36, y);
+        textAlign(LEFT, CENTER);
+        text(label, barX + barW + 48, y);
     }
 
     // Cursor line at current dB slider value (mapped to SPL)
     let splEquiv = constrain(dbVal + 70, 0, 130);
     let cy = map(splEquiv, 130, 0, barY, barY + barH);
     stroke(30); strokeWeight(2);
-    line(barX - 6, cy, barX + barW + 6, cy);
-    noStroke(); fill(30); textSize(9); textAlign(RIGHT);
-    text("▶", barX - 8, cy + 3);
+    line(barX - 6, cy, barX + barW, cy);
+    noStroke(); fill(30);
+    triangle(barX - 5, cy, barX - 13, cy - 5, barX - 13, cy + 5);
+    textSize(12); textAlign(RIGHT, CENTER);
+    text(splEquiv, barX - 17, cy);
+    textAlign(LEFT, BASELINE);
 }
 
 function getDbColor(db) {
@@ -228,21 +262,24 @@ function getDbColor(db) {
 // ---- Controls ----
 function drawControls(ratio, dbVal) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth, CONTROL_HEIGHT);
 
-    noStroke(); fill(50); textSize(11); textAlign(RIGHT);
-    text("Ratio: " + formatRatio(ratio), 135, DRAW_HEIGHT + 26);
-    text("dB:    " + dbVal,              135, DRAW_HEIGHT + 62);
+    noStroke(); fill(50); textSize(11); textAlign(RIGHT, CENTER);
+    text("Ratio: " + formatRatio(ratio), SLIDER_X - 12, ROW1);
+    text("dB: " + dbVal,                  SLIDER_X - 12, ROW2);
 
-    noStroke(); fill(100); textSize(10); textAlign(LEFT);
-    text("Mode: " + (mode === "voltage" ? "Voltage  (20·log)" : "Power  (10·log)"), 340, DRAW_HEIGHT + 44);
+    noStroke(); fill(90); textSize(11); textAlign(LEFT, CENTER);
+    text("Mode: " + (mode === "voltage" ? "Voltage (20·log)" : "Power (10·log)"),
+         canvasWidth - 168, (ROW1 + ROW2) / 2);
+    textAlign(LEFT, BASELINE);
 }
 
 function formatRatio(r) {
     if (r >= 100)  return r.toFixed(1);
     if (r >= 10)   return r.toFixed(2);
     if (r >= 1)    return r.toFixed(3);
-    return r.toFixed(4);
+    if (r >= 0.001) return r.toFixed(4);
+    return r.toExponential(2);    // e.g. 1.00e-6 at -60 dB in Power mode
 }
 
 function mousePressed() {

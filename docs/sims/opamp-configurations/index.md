@@ -5,7 +5,7 @@ description: Interactive comparison of inverting amplifier, non-inverting amplif
 
 # Basic Op-Amp Configurations
 
-<iframe src="main.html" width="100%" height="560px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="479px" scrolling="no"></iframe>
 
 [Run fullscreen](main.html){ .md-button .md-button--primary }
 

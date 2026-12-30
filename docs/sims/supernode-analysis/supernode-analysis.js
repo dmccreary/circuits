@@ -1,8 +1,9 @@
 // Supernode Analysis MicroSim
+// CANVAS_HEIGHT: 485
 // Circuit with voltage source between two non-reference nodes creating a supernode
 
 let canvasWidth;
-const canvasHeight = 480;
+const canvasHeight = 485;
 const margin = 20;
 
 // Circuit parameters
@@ -37,7 +38,7 @@ const colResistor = [107, 114, 128];
 const colSupernode = [147, 51, 234];    // purple
 const colSupernodeFill = [147, 51, 234, 25];
 const colAccent = [59, 130, 246];
-const colGreen = [34, 197, 94];
+const colGreen = [22, 140, 65];
 const colHover = [241, 245, 249];
 const colSliderTrack = [203, 213, 225];
 const colSliderThumb = [59, 130, 246];
@@ -123,13 +124,12 @@ function buildLayout() {
     //   Main source is fixed at 10V.
 
     let cx = canvasWidth / 2;
-    let circTop = 70;
-    let circBot = 260;
-    let circLeft = max(60, cx - 220);
-    let circRight = min(canvasWidth - 60, cx + 220);
-    let midX = (circLeft + circRight) / 2;
-    let n1x = midX - 60;
-    let n2x = midX + 80;
+    let circTop = 112;
+    let circBot = 282;
+    let circLeft = max(80, cx - 230);
+    let circRight = min(canvasWidth - 90, cx + 170);
+    let n1x = circLeft + (circRight - circLeft) * 0.5;
+    let n2x = circRight;
 
     nodePos = {
         src_top: { x: circLeft, y: circTop },
@@ -143,10 +143,11 @@ function buildLayout() {
     };
 
     // Sliders
-    let sliderX = margin + 10;
-    let sliderW = min(canvasWidth - 2 * margin - 20, 200);
-    let sliderY = 300;
-    let sliderGap = 38;
+    // One row per slider: right-aligned "R1: 1.0 kΩ", then the track
+    let sliderX = margin + 98;
+    let sliderW = min(canvasWidth * 0.32, 210);
+    let sliderY = 338;
+    let sliderGap = 29;
 
     sliders = [
         { x: sliderX, y: sliderY, w: sliderW, label: 'Vs', unit: 'V', min: 1, max: 20, val: vs, fmt: (v) => v.toFixed(1), setter: (v) => { vs = v; } },
@@ -156,14 +157,14 @@ function buildLayout() {
     ];
 
     // Supernode checkbox position
-    supernodeCbX = sliderX;
-    supernodeCbY = sliderY + sliderGap * 4 + 5;
+    supernodeCbX = margin + 10;
+    supernodeCbY = sliderY + sliderGap * 4 + 4;
 
-    // Solve button
-    solveBtn.x = sliderX + sliderW + 40;
-    solveBtn.y = sliderY + sliderGap * 2 - 5;
+    // Solve button, on the same row as the checkbox
     solveBtn.w = 90;
-    solveBtn.h = 34;
+    solveBtn.h = 30;
+    solveBtn.x = sliderX + sliderW - solveBtn.w;
+    solveBtn.y = supernodeCbY + 8 - solveBtn.h / 2;
 
     solved = false;
 }
@@ -189,7 +190,7 @@ function drawTitle() {
     textStyle(BOLD);
     text('Supernode Analysis', margin + 5, 10);
     textStyle(NORMAL);
-    textSize(11);
+    textSize(12);
     fill(colTextLight);
     text('Voltage source Vs between Node 1 and Node 2 (non-reference nodes)', margin + 5, 30);
 }
@@ -205,21 +206,16 @@ function drawCircuit() {
     // Left vertical wire (main source side)
     line(p.src_top.x, p.src_top.y, p.src_bot.x, p.src_bot.y);
 
-    // Top wire from source to Node1
-    line(p.src_top.x, p.src_top.y, p.n1.x, p.n1.y);
-
-    // R1: between source top and Node1 (on top wire)
+    // R1: between source top and Node1 (drawResistor adds its own leads)
     drawResistor(p.src_top.x, p.src_top.y, p.n1.x, p.n1.y, 'R1');
 
     // Vs: between Node1 and Node2 (floating voltage source - the supernode creator)
     drawVoltageSource(p.n1.x, p.n1.y, p.n2.x, p.n2.y, 'Vs');
 
     // R2: Node1 to GND (vertical)
-    line(p.n1.x, p.n1.y, p.n1_bot.x, p.n1_bot.y);
     drawResistor(p.n1.x, p.n1.y, p.n1_bot.x, p.n1_bot.y, 'R2');
 
     // R3: Node2 to GND (vertical)
-    line(p.n2.x, p.n2.y, p.n2_bot.x, p.n2_bot.y);
     drawResistor(p.n2.x, p.n2.y, p.n2_bot.x, p.n2_bot.y, 'R3');
 
     // Main source: 10V on the left side
@@ -270,8 +266,8 @@ function drawResistor(x1, y1, x2, y2, label) {
     vertex(ex, ey);
     endShape();
 
-    let lx = (sx + ex) / 2 + px * 16;
-    let ly = (sy + ey) / 2 + py * 16;
+    let lx = (sx + ex) / 2 + px * 20;
+    let ly = (sy + ey) / 2 + py * 18;
     noStroke();
     fill(colResistor);
     textSize(12);
@@ -311,7 +307,7 @@ function drawVoltageSource(x1, y1, x2, y2, label) {
 
     textSize(12);
     textStyle(BOLD);
-    text(label + ' = ' + vs.toFixed(1) + 'V', cx2, cy2 - r - 12);
+    text(label + ' = ' + vs.toFixed(1) + 'V', cx2, cy2 + r + 10);   // below the symbol, inside the boundary
     textStyle(NORMAL);
 }
 
@@ -321,10 +317,10 @@ function drawMainSource(x1, y1, x2, y2) {
     let r = 16;
 
     // Source is drawn on the wire (already drawn)
-    // Just draw the circle symbol
+    // The fill hides the wire inside the circle
     stroke(colSource);
     strokeWeight(2);
-    noFill();
+    fill(colBg);
     ellipse(cx2, cy2, r * 2, r * 2);
 
     fill(colSource);
@@ -337,7 +333,7 @@ function drawMainSource(x1, y1, x2, y2) {
 
     textSize(12);
     textStyle(BOLD);
-    text('10V', cx2 - r - 20, cy2);
+    text('10V', cx2 - r - 18, cy2);
     textStyle(NORMAL);
 }
 
@@ -366,7 +362,7 @@ function drawSupernodeBoundary() {
     let cx2 = (n1.x + n2.x) / 2;
     let cy2 = n1.y;
     let ew = (n2.x - n1.x) + 70;
-    let eh = 55;
+    let eh = 80;
 
     stroke(colSupernode);
     strokeWeight(2);
@@ -386,7 +382,7 @@ function drawSupernodeBoundary() {
     textSize(12);
     textAlign(CENTER, CENTER);
     textStyle(BOLD);
-    text('Supernode', cx2, cy2 - eh / 2 - 10);
+    text('Supernode', cx2, cy2 - eh / 2 - 9);
     textStyle(NORMAL);
     drawingContext.setLineDash([]);
 }
@@ -433,8 +429,8 @@ function drawSolvedValues() {
     // V1 box
     let v1Str = 'V1 = ' + v1.toFixed(2) + 'V';
     let v1w = textWidth(v1Str) + 14;
-    let v1x = p.n1.x;
-    let v1y = p.n1.y + 14;
+    let v1x = p.n1.x - 12 - v1w / 2;      // left of the wire, below the boundary
+    let v1y = p.n1.y + 40;
     fill(255);
     stroke(colGreen);
     strokeWeight(1.5);
@@ -447,8 +443,8 @@ function drawSolvedValues() {
     // V2 box
     let v2Str = 'V2 = ' + v2.toFixed(2) + 'V';
     let v2w = textWidth(v2Str) + 14;
-    let v2x = p.n2.x;
-    let v2y = p.n2.y + 14;
+    let v2x = p.n2.x + 12 + v2w / 2;      // right of the wire
+    let v2y = p.n2.y + 40;
     fill(255);
     stroke(colGreen);
     strokeWeight(1.5);
@@ -467,22 +463,14 @@ function drawSliders() {
 
 function drawSlider(s) {
     let thumbR = 8;
-    let trackY = s.y + 10;
+    let trackY = s.y;
 
-    // Label
+    // Label and value, right-aligned before the track
     fill(colText);
     noStroke();
     textSize(12);
-    textAlign(LEFT, CENTER);
-    textStyle(BOLD);
-    text(s.label + ':', s.x, s.y);
-    textStyle(NORMAL);
-
-    // Value display
     textAlign(RIGHT, CENTER);
-    fill(colAccent);
-    textSize(12);
-    text(s.fmt(s.val) + ' ' + s.unit, s.x + s.w, s.y);
+    text(s.label + ': ' + s.fmt(s.val) + ' ' + s.unit, s.x - 14, trackY);
 
     // Track
     stroke(colSliderTrack);
@@ -541,21 +529,21 @@ function drawSolveButton() {
 }
 
 function drawEquations() {
-    let eqX = solveBtn.x - 20;
-    let eqY = solveBtn.y + solveBtn.h + 20;
+    let eqX = sliders[0].x + sliders[0].w + 40;
+    let eqY = sliders[0].y - 8;
 
     fill(colText);
     noStroke();
-    textSize(12);
+    textSize(13);
     textAlign(LEFT, TOP);
     textStyle(BOLD);
     text('Equations:', eqX, eqY);
     textStyle(NORMAL);
 
-    let lineH = 18;
+    let lineH = 21;
     eqY += lineH + 4;
 
-    textSize(11);
+    textSize(12);
     fill(colTextLight);
 
     // Constraint equation: V1 - V2 = Vs
@@ -578,6 +566,7 @@ function drawEquations() {
 
     if (solved) {
         fill(colGreen);
+        textSize(13);
         textStyle(BOLD);
         text('V1 = ' + v1.toFixed(3) + 'V,  V2 = ' + v2.toFixed(3) + 'V', eqX, eqY);
         textStyle(NORMAL);
@@ -615,7 +604,7 @@ function mousePressed() {
         let s = sliders[i];
         let frac = (s.val - s.min) / (s.max - s.min);
         let thumbX = s.x + frac * s.w;
-        let trackY = s.y + 10;
+        let trackY = s.y;
         if (dist(mouseX, mouseY, thumbX, trackY) < 14) {
             activeSlider = i;
             return;

@@ -8,12 +8,12 @@ og:image: sims/inductor/inductor.png
 
 # Inductor Drawing MicroSim
 
-<iframe src="main.html" width="100%" height="520px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="514px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/inductor/main.html" width="100%" height="520px" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/inductor/main.html" width="100%" height="514px" scrolling="no"></iframe>
 ```
 
 [Run the Inductor MicroSim in fullscreen](main.html){ .md-button .md-button--primary }

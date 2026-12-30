@@ -34,9 +34,9 @@ function setup() {
   // Create reset button
   resetButton = createButton('Reset');
   resetButton.position(160, drawHeight + 10);
-  // resetButton.mousePressed(resetBatteries);
+  resetButton.mousePressed(resetOrientation);
 
-  describe('Battery drawing test showing batteries in different orientations that can be toggled between horizontal and vertical layouts.', LABEL);
+  describe('Circuit library drawing test showing a battery, switch, resistor, capacitor and inductor that can be toggled between horizontal and vertical layouts.', LABEL);
 }
 
 function draw() {
@@ -63,19 +63,47 @@ function draw() {
   textSize(defaultTextSize);
   textAlign(LEFT, CENTER);
   
-  if (currentOrientation === HORIZONTAL) {
-     drawBattery(margin, margin * 2, 100, 50, currentOrientation);
-  } else {
-     drawBattery(margin, margin * 2, 50, 100, currentOrientation);
-  }     
+  // Five components side by side, one per column.  Each symbol is LONG along the
+  // wire direction and SHORT across it, so width and height swap with orientation.
+  const LONG = 100;
+  const SHORT = 50;
+  const isHorizontal = currentOrientation === HORIZONTAL;
+  const w = isHorizontal ? LONG : SHORT;
+  const h = isHorizontal ? SHORT : LONG;
+  const columnWidth = containerWidth / 5;
+  const centerY = drawHeight / 2;
+  const names = ['Battery', 'Switch', 'Resistor', 'Capacitor', 'Inductor'];
 
-  drawSwitch(margin+ 200, margin * 2, 50, 100, currentOrientation);
+  // left edge of a component centered in column i
+  // (vertical symbols shift left to leave room for the value on their right)
+  const colX = i => columnWidth * (i + 0.5) - w / 2 - (!isHorizontal && i > 1 ? 24 : 0);
+  const top = centerY - h / 2;
 
-  drawResistor(margin + 300, margin * 2, 100, 50, currentOrientation, "1k");
+  drawBattery(colX(0), top, w, h, currentOrientation);
 
-  drawCapacitor(margin + 400, margin * 2, 50, 100, currentOrientation, "100uF");
+  // the switch is drawn from its first contact, not from a bounding box
+  if (isHorizontal) drawSwitch(columnWidth * 1.5 - 25, centerY, 50, true, HORIZONTAL);
+  else drawSwitch(columnWidth * 1.5, centerY - 25, 50, true, VERTICAL);
 
-  drawInductor(margin + 500, margin * 2, 100, 50, currentOrientation, "200");
+  drawResistor(colX(2), top, w, h, lineWidth, currentOrientation, "1k", isHorizontal ? BOTTOM : RIGHT);
+  drawCapacitor(colX(3), top, w, h, lineWidth, currentOrientation, "100uF");
+  drawInductor(colX(4), top, w, h, lineWidth, currentOrientation, "200mH");
+
+  // Component names in a row above the symbols
+  fill('black');
+  noStroke();
+  textSize(defaultTextSize);
+  textAlign(CENTER, CENTER);
+  for (let i = 0; i < names.length; i++) {
+    text(names[i], columnWidth * (i + 0.5), centerY - LONG / 2 - 30);
+  }
+
+  textAlign(LEFT, CENTER);
+  text('Orientation: ' + currentOrientation.toUpperCase(), 10, drawHeight + 55);
+}
+
+function resetOrientation() {
+  if (currentOrientation === HORIZONTAL) toggleOrientation();
 }
 
 function toggleOrientation() {

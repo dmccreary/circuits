@@ -5,7 +5,7 @@ description: Side-by-side AC and DC circuits demonstrating that Vrms delivers th
 
 # RMS Calculation
 
-<iframe src="main.html" width="100%" height="450px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="504px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

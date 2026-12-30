@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 574 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -8,15 +9,15 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; margin: 0; padding: 10px; background: #fff; }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 8px; background: #fff; }
         .sim-container { max-width: 720px; margin: 0 auto; }
-        h3 { text-align: center; margin: 0 0 8px; font-size: 1.1em; color: #222; }
+        h3 { text-align: center; margin: 0 0 6px; font-size: 1.1em; color: #222; }
 
         .preset-row {
             display: flex;
             justify-content: center;
-            gap: 6px;
-            margin-bottom: 8px;
+            gap: 8px;
+            margin-bottom: 6px;
             flex-wrap: wrap;
         }
         .preset-btn {
@@ -36,8 +37,8 @@
         .step-bar {
             background: #E3F2FD;
             border-radius: 6px;
-            padding: 6px 12px;
-            margin-bottom: 8px;
+            padding: 4px 12px;
+            margin-bottom: 4px;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -62,18 +63,19 @@
             color: #1565C0;
         }
 
-        .chart-wrapper { position: relative; margin-bottom: 6px; }
-        .chart-wrapper.tall  { height: 210px; }
-        .chart-wrapper.short { height: 130px; }
+        .chart-wrapper { position: relative; margin-bottom: 0; }
+        .chart-wrapper.tall  { height: 180px; }
+        .chart-wrapper.short { height: 115px; }
 
         /* Formula box */
         .formula-box {
             background: #FFF8E1;
             border-left: 3px solid #F9A825;
             border-radius: 0 4px 4px 0;
-            padding: 6px 10px;
-            margin-bottom: 6px;
-            font-family: 'Courier New', monospace;
+            padding: 4px 10px;
+            margin-bottom: 4px;
+            min-height: 38px;   /* two lines, so the height does not change with the terms */
+            line-height: 15px;
             font-size: 0.80em;
             color: #333;
             word-break: break-word;
@@ -82,7 +84,7 @@
         .controls {
             background: #f0f0f0;
             border-radius: 6px;
-            padding: 8px 14px;
+            padding: 6px 14px 8px;
         }
         .controls-title {
             font-size: 0.82em;
@@ -90,14 +92,28 @@
             color: #555;
             margin-bottom: 4px;
         }
+        /* Two columns: H1-H4, then H5-H7 and Reset */
+        #slidersContainer {
+            display: grid;
+            grid-template-rows: repeat(4, 25px);
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 0 18px;
+            align-items: center;
+        }
+        @media (max-width: 500px) {
+            #slidersContainer { grid-template-rows: none; grid-auto-flow: row; }
+        }
+        /* Subscripts must not make their line taller than its neighbours */
+        sub { line-height: 0; font-size: 0.78em; }
         .slider-row {
             display: flex;
             align-items: center;
-            margin: 3px 0;
+            min-width: 0;
             transition: opacity 0.2s;
         }
         .slider-label {
-            min-width: 180px;
+            min-width: 140px;
             text-align: right;
             padding-right: 10px;
             font-size: 0.82em;
@@ -106,11 +122,11 @@
         }
         .slider-row input[type=range] {
             flex: 1;
+            min-width: 0;
             cursor: pointer;
         }
-        .btn-row { display: flex; gap: 8px; margin-top: 6px; }
         .action-btn {
-            padding: 5px 14px;
+            padding: 3px 14px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
@@ -158,9 +174,6 @@
     <div class="controls">
         <div class="controls-title">Harmonic Amplitudes — drag to build a custom waveform</div>
         <div id="slidersContainer"></div>
-        <div class="btn-row">
-            <button class="action-btn" onclick="setPreset('square')">&#8635; Reset to Square</button>
-        </div>
     </div>
 </div>
 
@@ -282,6 +295,11 @@ function createSliders() {
         div.appendChild(input);
         container.appendChild(div);
     }
+
+    // Reset fills the last cell of the grid
+    const cell = document.createElement('div');
+    cell.innerHTML = '<button class="action-btn" onclick="setPreset(\'square\')">&#8635; Reset to Square</button>';
+    container.appendChild(cell);
 }
 
 function readSliders() {
@@ -299,9 +317,9 @@ function writeSliders() {
 
 function updateLabels() {
     for (let n = 1; n <= N_HARMONICS; n++) {
-        const sym = n === 1 ? 'f\u2080' : n + 'f\u2080';
-        document.getElementById('hLabel' + n).textContent =
-            'H' + n + ' (' + sym + '): ' + amplitudes[n-1].toFixed(3);
+        const sym = (n === 1 ? '' : n) + 'f<sub>0</sub>';
+        document.getElementById('hLabel' + n).innerHTML =
+            'H' + n + ' (' + sym + '): ' + amplitudes[n-1].toFixed(3).replace('-', '\u2212');
     }
 }
 
@@ -382,11 +400,9 @@ function exitStepThrough() {
 // Formula builder
 // =====================================================
 function buildFormula(activeAmps) {
-    const omegaTerms = ['', '', '2\u03C9\u2080t', '3\u03C9\u2080t', '4\u03C9\u2080t', '5\u03C9\u2080t', '6\u03C9\u2080t'];
     // n=1 -> omega_0 t, n=2 -> 2*omega_0*t, etc.
     function omegaStr(n) {
-        if (n === 1) return '\u03C9\u2080t';
-        return n + '\u03C9\u2080t';
+        return (n === 1 ? '' : n) + '\u03C9<sub>0</sub>t';
     }
 
     let terms = [];
@@ -461,17 +477,17 @@ const waveChart = new Chart(waveCtx, {
             x: {
                 type: 'linear',
                 min: 0, max: 2,
-                title: { display: true, text: 'Time (periods)', font: { size: 10 } },
+                title: { display: true, text: 'Time (periods)', font: { size: 11 } },
                 ticks: {
                     stepSize: 0.5,
                     callback: v => v + 'T',
-                    font: { size: 9 }
+                    font: { size: 10 }
                 },
                 grid: { color: 'rgba(0,0,0,0.07)' }
             },
             y: {
-                title: { display: true, text: 'Amplitude', font: { size: 10 } },
-                ticks: { font: { size: 9 } },
+                title: { display: true, text: 'Amplitude', font: { size: 11 } },
+                ticks: { font: { size: 11 } },
                 grid: { color: 'rgba(0,0,0,0.07)' }
             }
         },
@@ -505,14 +521,14 @@ const specChart = new Chart(specCtx, {
         animation: { duration: 0 },
         scales: {
             x: {
-                title: { display: true, text: 'Harmonic Frequency', font: { size: 10 } },
-                ticks: { font: { size: 9 } },
+                title: { display: true, text: 'Harmonic Frequency', font: { size: 11 } },
+                ticks: { font: { size: 11 } },
                 grid: { display: false }
             },
             y: {
-                min: 0, max: 1.05,
-                title: { display: true, text: '|Amplitude|', font: { size: 10 } },
-                ticks: { font: { size: 9 } }
+                min: 0, max: 1,
+                title: { display: true, text: '|Amplitude|', font: { size: 11 } },
+                ticks: { font: { size: 10 } }
             }
         },
         plugins: {
@@ -542,7 +558,8 @@ function refreshAll() {
     for (let n = 1; n <= N_HARMONICS; n++) {
         const single = new Array(N_HARMONICS).fill(0);
         single[n-1] = amplitudes[n-1];
-        waveChart.data.datasets[n].data = computeWaveform(single);
+        // A zero-amplitude harmonic would only draw a coloured line along the axis
+        waveChart.data.datasets[n].data = Math.abs(amplitudes[n-1]) < 0.001 ? [] : computeWaveform(single);
 
         if (stepMode) {
             if (n === stepCount) {
@@ -577,7 +594,7 @@ function refreshAll() {
     specChart.update('none');
 
     // Formula
-    document.getElementById('formulaBox').textContent = buildFormula(activeAmps);
+    document.getElementById('formulaBox').innerHTML = buildFormula(activeAmps);
 }
 
 // =====================================================

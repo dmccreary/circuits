@@ -5,7 +5,7 @@ description: Change R and C and see that the charging curve keeps its shape whil
 
 # Time Constant Explorer
 
-<iframe src="main.html" title="Time Constant Explorer" height="530px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="Time Constant Explorer" height="506px" width="100%" scrolling="no"></iframe>
 
 [Run the Time Constant Explorer MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 

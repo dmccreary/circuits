@@ -5,11 +5,11 @@ description: Explore how inductive and capacitive reactance vary with frequency 
 
 # Reactance vs Frequency
 
-<iframe src="main.html" width="100%" height="450px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="464px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 
-- **Inductance L slider** — set the inductor value (0.1 µH to 100 mH, log scale).
+- **Inductance L slider** — set the inductor value (0.1 mH to 100 mH, log scale).
 - **Capacitance C slider** — set the capacitor value (1 nF to 100 µF, log scale).
 - **Frequency f slider** — move the cursor line to read XL and XC at any frequency.
 - The **Log Scale button** toggles between logarithmic and linear axis display.

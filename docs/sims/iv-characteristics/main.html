@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 395 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -11,29 +12,28 @@
     body {
       background: #f0f4f8;
       font-family: Arial, sans-serif;
-      width: 620px;
     }
     #chart-container {
       position: relative;
-      height: 390px;
+      height: 330px;
       background: #fff;
-      padding: 6px 8px 4px 8px;
+      padding: 4px 8px 4px 8px;
       border-bottom: 2px solid #ccd3dc;
     }
     #controls {
       background: #e4e9f0;
-      padding: 10px 18px 8px 18px;
+      padding: 8px 18px 8px 18px;
     }
     .ctrl-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 9px;
+      margin-bottom: 7px;
     }
     .ctrl-label {
-      font-size: 12px;
+      font-size: 13px;
       color: #333;
-      min-width: 170px;
+      min-width: 90px;
       text-align: right;
     }
     input[type=range] {
@@ -41,7 +41,7 @@
       accent-color: #0064b4;
     }
     .ctrl-val {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: bold;
       color: #0064b4;
       min-width: 58px;
@@ -52,11 +52,11 @@
       align-items: center;
     }
     button {
-      padding: 5px 14px;
+      padding: 6px 14px;
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: bold;
       color: #fff;
     }
@@ -67,10 +67,14 @@
     #btnResistor { background: #0064b4; }
     #btnResistor.off { background: #999; }
     .note {
-      font-size: 10px;
-      color: #666;
-      margin-left: 6px;
+      font-size: 12px;
+      color: #555;
+      margin-left: 0;
       font-style: italic;
+    }
+    @media (max-width: 500px) {   /* phone */
+      .btn-row { flex-wrap: wrap; }
+      .note { display: none; }
     }
   </style>
 </head>
@@ -87,8 +91,8 @@
     <span class="ctrl-val" id="rVal">100 Ω</span>
     <span class="note">slope = 1/R</span>
   </div>
-  <div class="ctrl-row">
-    <span class="ctrl-label" style="min-width:auto;font-size:12px;color:#555;">Show / Hide:</span>
+  <div class="ctrl-row" style="margin-bottom: 0;">
+    <span class="ctrl-label">Show / Hide:</span>
     <div class="btn-row">
       <button id="btnResistor">Hide Resistor</button>
       <button id="btnDiode">Hide Diode</button>
@@ -101,10 +105,10 @@
 // ── Physical constants ────────────────────────────────────────────────────
 const IS = 1e-12;          // diode saturation current (A)
 const VT = 0.02585;        // thermal voltage at 25°C (V)
-const V_STEP = 0.02;       // voltage resolution (V)
+const V_STEP = 0.01;       // voltage resolution (V)
 const V_MIN = -2.0;
 const V_MAX =  2.0;
-const I_MAX_MA = 20;       // display clamp (mA)
+const I_MAX_MA = 20;       // chart limit (mA)
 
 // ── State ─────────────────────────────────────────────────────────────────
 let showResistor = true;
@@ -123,15 +127,20 @@ function buildVoltages() {
 function resistorPoints(R, voltages) {
   return voltages.map(v => ({
     x: v,
-    y: Math.max(-I_MAX_MA, Math.min(I_MAX_MA, (v / R) * 1000))
+    y: (v / R) * 1000
   }));
 }
 
+// The curves run off the top of the chart (Chart.js clips them there). Holding them at
+// I_MAX_MA instead would draw a flat top, as if the current stopped rising.
 function diodePoints(voltages) {
-  return voltages.map(v => {
-    const iA = IS * (Math.exp(v / VT) - 1);
-    return { x: v, y: Math.max(-I_MAX_MA, Math.min(I_MAX_MA, iA * 1000)) };
-  });
+  const pts = [];
+  for (const v of voltages) {
+    const mA = IS * (Math.exp(v / VT) - 1) * 1000;
+    pts.push({ x: v, y: mA });
+    if (mA > I_MAX_MA) break;
+  }
+  return pts;
 }
 
 const voltages = buildVoltages();
@@ -166,35 +175,46 @@ const annotationPlugin = {
 
       // Knee label
       ctx.fillStyle = '#b05000';
-      ctx.font      = 'bold 10px Arial';
-      ctx.fillText('Knee ≈ 0.6V', kx + 4, topY + 14);
+      ctx.font      = 'bold 12px Arial';
+      ctx.textAlign = 'right';   // left of the line: the curves are on the right
+      ctx.fillText('Knee ≈ 0.6 V', kx - 6, topY + 16);
       ctx.restore();
     }
 
     // ── Resistor label ───────────────────────────────────────────────────
     if (showResistor) {
-      // Place label at V=1.3, just above the line
-      const labelV = 1.3;
-      const labelI = Math.min(I_MAX_MA - 1, (labelV / R) * 1000);
+      // Run the label along the line, below it, in the negative-voltage half
+      // where no other label or curve comes close for any R
+      const vEnd = Math.max(V_MIN, -I_MAX_MA * R / 1000);   // where the line leaves the chart
+      const labelV = vEnd / 2;
       const lx = toX(labelV);
-      const ly = toY(labelI);
+      const ly = toY((labelV / R) * 1000);
+      const angle = Math.atan2(toY(0) - ly, toX(0) - lx);
 
       ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(angle);
       ctx.fillStyle = '#0050a0';
-      ctx.font      = 'bold 11px Arial';
-      ctx.fillText('Linear: I = V/R', lx + 4, ly - 6);
+      ctx.font      = 'bold 12px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('Linear: I = V/R', 0, 17);
       ctx.restore();
     }
 
     // ── Diode label ───────────────────────────────────────────────────────
     if (showDiode) {
-      // Place in upper-right area of diode curve
-      const dlx = toX(0.72);
-      const dly = toY(I_MAX_MA - 2);
+      // Left of the curve, above the resistor line at its steepest (R = 50 ohms)
+      const dlx = toX(0.5);
+      const dly = toY(13.5);
       ctx.save();
+      ctx.font      = 'bold 12px Arial';
+      ctx.textAlign = 'right';
+      const text = 'Nonlinear: exponential';
+      const w = ctx.measureText(text).width;
+      ctx.fillStyle = '#fff';   // keep the grid lines out of the text
+      ctx.fillRect(dlx - w - 3, dly - 12, w + 6, 16);
       ctx.fillStyle = '#a04000';
-      ctx.font      = 'bold 11px Arial';
-      ctx.fillText('Nonlinear: exponential', dlx + 2, dly + 4);
+      ctx.fillText(text, dlx, dly);
       ctx.restore();
     }
 
@@ -218,7 +238,7 @@ const chart = new Chart(ctx, {
   data: {
     datasets: [
       {
-        label: 'Resistor (R = 100Ω)',
+        label: 'Resistor (R = 100 Ω)',
         data: resistorPoints(R, voltages),
         borderColor: '#0064b4',
         backgroundColor: 'transparent',
@@ -243,7 +263,7 @@ const chart = new Chart(ctx, {
   },
   options: {
     responsive: true,
-    maintainAspectRatio: true,
+    maintainAspectRatio: false,
     animation: false,
     interaction: {
       mode: 'nearest',
@@ -254,14 +274,16 @@ const chart = new Chart(ctx, {
       title: {
         display: true,
         text: 'I-V Characteristics: Resistor vs Diode',
-        font: { size: 14, weight: 'bold' },
+        font: { size: 16, weight: 'bold' },
         color: '#222',
-        padding: { top: 4, bottom: 6 }
+        padding: { top: 2, bottom: 2 }
       },
       legend: {
         position: 'top',
         labels: {
-          font: { size: 11 },
+          font: { size: 12 },
+          boxWidth: 28,
+          boxHeight: 1,
           usePointStyle: false,
           padding: 14
         }
@@ -297,7 +319,7 @@ const chart = new Chart(ctx, {
         ticks: {
           stepSize: 0.5,
           font: { size: 11 },
-          callback: v => v.toFixed(1) + 'V'
+          callback: v => v.toFixed(1) + ' V'
         }
       },
       y: {
@@ -329,7 +351,7 @@ const rValEl  = document.getElementById('rVal');
 rSlider.addEventListener('input', () => {
   R = parseInt(rSlider.value);
   rValEl.textContent = R + ' Ω';
-  chart.data.datasets[0].label = 'Resistor (R = ' + R + 'Ω)';
+  chart.data.datasets[0].label = 'Resistor (R = ' + R + ' Ω)';
   chart.data.datasets[0].data  = resistorPoints(R, voltages);
   chart.update('none');
 });

@@ -11,7 +11,7 @@ quality_score: 100
 
 # DC and AC Component Separator
 
-<iframe src="main.html" height="622px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="624px" width="100%" scrolling="no"></iframe>
 
 [Run the DC and AC Component Separator MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -60,7 +60,7 @@ You can add this MicroSim to any web page by adding this to your HTML:
 
 ```html
 <iframe src="https://dmccreary.github.io/circuits/sims/dc-ac-separator/main.html"
-        height="622px"
+        height="624px"
         width="100%"
         scrolling="no"></iframe>
 ```

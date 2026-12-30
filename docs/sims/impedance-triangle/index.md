@@ -5,7 +5,7 @@ description: Visualize the relationship between resistance R, reactance X, and i
 
 # Impedance Triangle Explorer
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="504px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

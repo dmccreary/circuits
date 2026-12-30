@@ -5,12 +5,12 @@ description: Interactive simulation of an RL circuit showing inductor energizing
 
 # RL Energizing / De-energizing Circuit MicroSim
 
-<iframe src="main.html" width="100%" height="650px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="644px" scrolling="no"></iframe>
 
 **Copy this iframe to your website:**
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/rl-charging/main.html" width="100%" height="650px" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/rl-charging/main.html" width="100%" height="644px" scrolling="no"></iframe>
 ```
 
 [Run the RL Charging MicroSim in fullscreen](main.html){ .md-button .md-button--primary }

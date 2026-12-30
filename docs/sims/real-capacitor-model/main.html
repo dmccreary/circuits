@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 440 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,45 +7,82 @@
     <title>Real Capacitor Model</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* The canvas and the sliders share this box, so they stay lined up */
+        main { display: block; position: relative; margin: 0 auto; max-width: 710px; }
         canvas { display: block; }
+        input[type=range] { margin: 0; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Real Capacitor Model MicroSim
 // Chapter 5: Passive Components
 // Impedance vs frequency for ideal and real (ESR + ESL) capacitor
 
-const CANVAS_WIDTH  = 670;
-const DRAW_HEIGHT   = 310;
-const CONTROL_HEIGHT = 90;
+const DRAW_HEIGHT    = 340;
+const CONTROL_HEIGHT = 100;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 
-const CIRC_W  = 220;
-const PLOT_X  = CIRC_W + 10;
-const PLOT_W  = CANVAS_WIDTH - PLOT_X - 10;
-const PLOT_H  = DRAW_HEIGHT - 20;
+// The canvas follows the frame width between these limits
+const MIN_WIDTH = 600, MAX_WIDTH = 710;
+let canvasWidth = 670;
+
+const CIRC_W  = 214;
+const PLOT_X  = CIRC_W + 4;
+const PLOT_H  = DRAW_HEIGHT - 8;
+let plotPanelW;
+
+// Control rows (centre lines) and the space kept for slider labels
+const ROW1 = DRAW_HEIGHT + 22, ROW2 = DRAW_HEIGHT + 50, ROW3 = DRAW_HEIGHT + 78;
+const LABEL_W = 150;
+const NOTE_W = 254;   // explanation text to the right of the sliders
 
 let capSlider, esrSlider, eslSlider;
-let freqCursor = -1;  // log10 frequency under mouse
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
-    textFont('monospace');
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
+    textFont('Menlo, Consolas, monospace');
 
-    let sy = DRAW_HEIGHT + 10;
-    capSlider = createSlider(1, 100, 10, 1);
-    capSlider.position(155, sy); capSlider.size(140); capSlider.style('cursor','pointer');
-
-    esrSlider = createSlider(1, 1000, 50, 1);   // mΩ
-    esrSlider.position(155, sy + 26); esrSlider.size(140); esrSlider.style('cursor','pointer');
-
-    eslSlider = createSlider(1, 100, 10, 1);    // nH
-    eslSlider.position(155, sy + 52); eslSlider.size(140); eslSlider.style('cursor','pointer');
+    capSlider = makeSlider(1, 100, 10, 1);
+    esrSlider = makeSlider(1, 1000, 50, 1);   // mΩ
+    eslSlider = makeSlider(1, 100, 10, 1);    // nH
+    layoutControls();
 }
 
+function updateCanvasSize() {
+    canvasWidth = constrain(document.querySelector('main').clientWidth, MIN_WIDTH, MAX_WIDTH);
+    plotPanelW = canvasWidth - PLOT_X - 4;
+}
+
+function layoutControls() {
+    let w = canvasWidth - NOTE_W - 24 - LABEL_W;
+    placeSlider(capSlider, LABEL_W, ROW1, w);
+    placeSlider(esrSlider, LABEL_W, ROW2, w);
+    placeSlider(eslSlider, LABEL_W, ROW3, w);
+}
+
+function makeSlider(lo, hi, val, step) {
+    let s = createSlider(lo, hi, val, step);
+    s.parent(document.querySelector('main'));
+    s.style('cursor', 'pointer');
+    return s;
+}
+
+// Centre the slider track on height cy
+function placeSlider(s, x, cy, w) {
+    s.size(w);
+    s.position(x, cy - s.elt.offsetHeight / 2);
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    layoutControls();
+}
 function draw() {
     let C   = capSlider.value() * 1e-6;    // F
     let ESR = esrSlider.value() * 1e-3;    // Ω
@@ -54,9 +92,10 @@ function draw() {
     let SRF = 1 / (TWO_PI * sqrt(ESL * C));
 
     background(240);
-    drawCircuits(C, ESR, ESL, SRF);
+    textAlign(LEFT, BASELINE);
+    drawCircuits(SRF);
     drawPlot(C, ESR, ESL, SRF);
-    drawControls(C, ESR, ESL, SRF);
+    drawControls(ESR);
 }
 
 function impedance(f, C, ESR, ESL, ideal) {
@@ -70,75 +109,85 @@ function impedance(f, C, ESR, ESL, ideal) {
     return sqrt(re * re + im * im);
 }
 
-function drawCircuits(C, ESR, ESL, SRF) {
+function drawCircuits(SRF) {
     fill(255); stroke(180); strokeWeight(1);
-    rect(4, 4, CIRC_W - 8, DRAW_HEIGHT - 8, 6);
+    rect(4, 4, CIRC_W - 4, DRAW_HEIGHT - 8, 6);
 
-    noStroke(); fill(40); textSize(11); textAlign(CENTER);
-    text("Capacitor Models", CIRC_W / 2, 20);
+    noStroke(); fill(40); textSize(13); textAlign(CENTER);
+    text("Capacitor Models", CIRC_W / 2 + 2, 23);
+
+    let ix = 88;             // both symbols hang on this vertical wire
+    let tx = ix + 24;        // component labels
 
     // ---- Ideal capacitor ----
-    let ix = CIRC_W / 2, iy = 80;
-    noStroke(); fill(80); textSize(10); textAlign(CENTER);
-    text("Ideal", ix, iy - 25);
-    // Capacitor plates
-    stroke(80,80,200); strokeWeight(2.5);
-    line(ix - 16, iy - 8, ix + 16, iy - 8);
-    line(ix - 16, iy + 8, ix + 16, iy + 8);
-    stroke(100); strokeWeight(1.5);
-    line(ix, iy - 8, ix, iy - 28);
-    line(ix, iy + 8, ix, iy + 28);
-    noStroke(); fill(80,80,200); textSize(9); textAlign(LEFT);
-    text("C=" + capSlider.value() + "µF", ix + 20, iy + 4);
+    noStroke(); fill(80); textSize(12); textAlign(LEFT);
+    text("Ideal", 16, 79);
+    drawLead(ix, 48, 70);
+    drawPlates(ix, 70, 80);
+    drawLead(ix, 80, 102);
+    drawTerminal(ix, 48); drawTerminal(ix, 102);
+    noStroke(); fill(80,80,200); textSize(11); textAlign(LEFT);
+    text("C=" + capSlider.value() + "µF", tx, 79);
 
     // ---- Real capacitor ----
-    let ry2 = 210;
-    noStroke(); fill(80); textSize(10); textAlign(CENTER);
-    text("Real", ix, ry2 - 65);
-
-    // Wire
-    stroke(100); strokeWeight(1.5);
-    line(ix, ry2 - 60, ix, ry2 + 50);
+    noStroke(); fill(80); textSize(12); textAlign(LEFT);
+    text("Real", 16, 207);
 
     // ESL (inductor coil)
-    let coilY = ry2 - 40;
-    stroke(80,160,80); strokeWeight(2);
-    noFill();
-    for (let i = 0; i < 3; i++) {
-        arc(ix, coilY + i * 10, 16, 10, PI, TWO_PI);
+    drawLead(ix, 130, 144);
+    stroke(80,160,80); strokeWeight(2); noFill();
+    for (let i = 0; i < 4; i++) {
+        arc(ix, 149 + i * 10, 14, 10, -HALF_PI, HALF_PI);
     }
-    noStroke(); fill(80,160,80); textSize(9); textAlign(LEFT);
-    text("ESL=" + eslSlider.value() + "nH", ix + 12, coilY + 14);
+    noStroke(); fill(40,120,40); textSize(11); textAlign(LEFT);
+    text("ESL=" + eslSlider.value() + "nH", tx, 168);
 
     // ESR (resistor)
-    let resY = ry2;
+    drawLead(ix, 184, 194);
     stroke(180,100,0); strokeWeight(2); noFill();
     beginShape();
+    vertex(ix, 194);
     for (let i = 0; i < 6; i++) {
-        vertex(ix - 10 + (20 * i / 6), resY - 5 + (i % 2 === 0 ? -6 : 6));
+        vertex(ix + (i % 2 === 0 ? 8 : -8), 197 + i * 6);
     }
-    vertex(ix + 10, resY - 5);
+    vertex(ix, 230);
     endShape();
-    noStroke(); fill(180,100,0); textSize(9); textAlign(LEFT);
-    text("ESR=" + esrSlider.value() + "mΩ", ix + 12, resY + 4);
+    noStroke(); fill(160,85,0); textSize(11); textAlign(LEFT);
+    text("ESR=" + esrSlider.value() + "mΩ", tx, 216);
 
     // C (capacitor plates)
-    let capY = ry2 + 28;
-    stroke(80,80,200); strokeWeight(2.5);
-    line(ix - 14, capY - 6, ix + 14, capY - 6);
-    line(ix - 14, capY + 6, ix + 14, capY + 6);
-    noStroke(); fill(80,80,200); textSize(9); textAlign(LEFT);
-    text("C=" + capSlider.value() + "µF", ix + 12, capY + 4);
+    drawLead(ix, 230, 244);
+    drawPlates(ix, 244, 254);
+    drawLead(ix, 254, 272);
+    drawTerminal(ix, 130); drawTerminal(ix, 272);
+    noStroke(); fill(80,80,200); textSize(11); textAlign(LEFT);
+    text("C=" + capSlider.value() + "µF", tx, 253);
 
     // SRF label
-    noStroke(); fill(200,60,60); textSize(9); textAlign(CENTER);
-    text("SRF = " + formatFreq(SRF), CIRC_W / 2, DRAW_HEIGHT - 20);
-    fill(100); textSize(8);
-    text("f = 1/(2π√LC)", CIRC_W / 2, DRAW_HEIGHT - 8);
+    noStroke(); fill(200,60,60); textSize(12); textAlign(CENTER);
+    text("SRF = " + formatFreq(SRF), CIRC_W / 2 + 2, DRAW_HEIGHT - 32);
+    fill(90); textSize(11);
+    text("SRF = 1/(2π√(ESL·C))", CIRC_W / 2 + 2, DRAW_HEIGHT - 15);
+}
+
+function drawLead(x, y1, y2) {
+    stroke(100); strokeWeight(1.5);
+    line(x, y1, x, y2);
+}
+
+function drawPlates(x, y1, y2) {
+    stroke(80,80,200); strokeWeight(2.5);
+    line(x - 16, y1, x + 16, y1);
+    line(x - 16, y2, x + 16, y2);
+}
+
+function drawTerminal(x, y) {
+    stroke(100); strokeWeight(1.5); fill(255);
+    ellipse(x, y, 6, 6);
 }
 
 function drawPlot(C, ESR, ESL, SRF) {
-    let px = PLOT_X, py = 8, pw = PLOT_W, ph = PLOT_H;
+    let px = PLOT_X, py = 4, pw = plotPanelW, ph = PLOT_H;
     fill(255); stroke(180); strokeWeight(1);
     rect(px, py, pw, ph, 6);
 
@@ -146,8 +195,8 @@ function drawPlot(C, ESR, ESL, SRF) {
     let logFmin = 1, logFmax = 9;   // 10^1 to 10^9
     let logZmin = -3, logZmax = 4;  // 1mΩ to 10kΩ
 
-    let plotX = px + 48, plotY = py + 14;
-    let plotW = pw - 58, plotH = ph - 28;
+    let plotX = px + 46, plotY = py + 60;
+    let plotW = pw - 62, plotH = ph - 100;
 
     // Grid
     stroke(230); strokeWeight(0.5);
@@ -161,24 +210,30 @@ function drawPlot(C, ESR, ESL, SRF) {
     }
 
     // Axis labels
-    noStroke(); fill(100); textSize(8); textAlign(CENTER);
-    let freqLabels = ["10Hz","100Hz","1kHz","10kHz","100kHz","1MHz","10MHz","100MHz","1GHz"];
+    noStroke(); fill(90); textSize(11); textAlign(CENTER);
+    let freqLabels = ["10","100","1k","10k","100k","1M","10M","100M","1G"];
     for (let i = 0; i < freqLabels.length; i++) {
         let x = map(logFmin + i, logFmin, logFmax, plotX, plotX + plotW);
-        text(freqLabels[i], x, plotY + plotH + 10);
+        text(freqLabels[i], x, plotY + plotH + 15);
     }
+    text("Frequency (Hz)", plotX + plotW / 2, plotY + plotH + 32);
     textAlign(RIGHT);
     let zLabels = ["1mΩ","10mΩ","0.1Ω","1Ω","10Ω","100Ω","1kΩ","10kΩ"];
     for (let i = 0; i < zLabels.length; i++) {
         let y = map(logZmin + i, logZmin, logZmax, plotY + plotH, plotY);
-        text(zLabels[i], plotX - 2, y + 3);
+        text(zLabels[i], plotX - 5, y + 4);
     }
 
     // Title
-    noStroke(); fill(40); textSize(10); textAlign(CENTER);
-    text("Impedance vs Frequency", plotX + plotW / 2, plotY - 3);
+    noStroke(); fill(40); textSize(13); textAlign(CENTER);
+    text("Impedance vs Frequency", px + pw / 2, py + 19);
 
-    // Clip to plot area
+    // Legend, under the title
+    noStroke(); fill(80,80,200); textSize(11); textAlign(LEFT);
+    text("── Ideal", plotX + 40, py + 37);
+    fill(200,60,60);
+    text("── Real (ESR+ESL)", plotX + 130, py + 37);
+
     let steps = 300;
 
     // Ideal curve (blue)
@@ -204,8 +259,7 @@ function drawPlot(C, ESR, ESL, SRF) {
         let f  = pow(10, lf);
         let Z  = impedance(f, C, ESR, ESL, false);
         let lz = log(Z) / log(10);
-        if (lz < logZmin - 0.5 || lz > logZmax + 0.5) { endShape(); beginShape(); continue; }
-        lz = constrain(lz, logZmin, logZmax);
+        if (lz < logZmin || lz > logZmax) { endShape(); beginShape(); continue; }
         let x = map(lf, logFmin, logFmax, plotX, plotX + plotW);
         let y = map(lz, logZmin, logZmax, plotY + plotH, plotY);
         vertex(x, y);
@@ -219,32 +273,26 @@ function drawPlot(C, ESR, ESL, SRF) {
         stroke(200, 60, 60, 160); strokeWeight(1); drawingContext.setLineDash([4, 4]);
         line(srfX, plotY, srfX, plotY + plotH);
         drawingContext.setLineDash([]);
-        noStroke(); fill(200, 60, 60); textSize(8); textAlign(CENTER);
-        text("SRF", srfX, plotY + 10);
+        noStroke(); fill(200, 60, 60); textSize(11); textAlign(CENTER);
+        text("SRF", srfX, plotY - 5);
     }
 
-    // Region labels
-    noStroke(); textSize(8); textAlign(CENTER);
+    // Region labels, along the top where neither curve reaches
+    noStroke(); textSize(11); textAlign(CENTER);
     let cap_x = map((logFmin + srfLog) / 2, logFmin, logFmax, plotX, plotX + plotW);
     let ind_x = map((srfLog + logFmax) / 2, logFmin, logFmax, plotX, plotX + plotW);
-    fill(80,80,200,160); text("Capacitive", constrain(cap_x, plotX+20, plotX+plotW-20), plotY+plotH-8);
-    fill(80,160,80,160); text("Inductive", constrain(ind_x, plotX+20, plotX+plotW-20), plotY+plotH-8);
-
-    // Legend
-    noStroke(); fill(80,80,200); textSize(9); textAlign(LEFT);
-    text("── Ideal", plotX + 4, plotY + 18);
-    fill(200,60,60);
-    text("── Real (ESR+ESL)", plotX + 4, plotY + 30);
+    fill(80,80,200); text("Capacitive", cap_x, plotY + 15);
+    fill(40,120,40); text("Inductive", ind_x, plotY + 15);
 
     // ESR floor line
     let esrLog = log(ESR) / log(10);
-    if (esrLog >= logZmin && esrLog <= logZmax) {
+    if (esrLog >= logZmin - 1e-6 && esrLog <= logZmax) {
         let esrY = map(esrLog, logZmin, logZmax, plotY + plotH, plotY);
         stroke(180,100,0,140); strokeWeight(1); drawingContext.setLineDash([3,3]);
         line(plotX, esrY, plotX + plotW, esrY);
         drawingContext.setLineDash([]);
-        noStroke(); fill(180,100,0); textSize(8); textAlign(RIGHT);
-        text("ESR floor", plotX + plotW - 2, esrY - 2);
+        noStroke(); fill(160,85,0); textSize(11); textAlign(LEFT);
+        text("ESR floor", plotX + 4, esrY - 4);
     }
 
     // Mouse cursor readout
@@ -255,31 +303,38 @@ function drawPlot(C, ESR, ESL, SRF) {
         let Zi = impedance(f, C, ESR, ESL, true);
         let Zr = impedance(f, C, ESR, ESL, false);
         stroke(120,120,120,160); strokeWeight(1);
-        line(mouseX, plotY, mouseX, plotY + plotH);
-        noStroke(); fill(40);
-        textSize(9); textAlign(LEFT);
-        let tx = mouseX + 5 < plotX + plotW - 80 ? mouseX + 5 : mouseX - 90;
-        text("f=" + formatFreq(f), tx, plotY + 20);
-        fill(80,80,200); text("Ideal: " + formatZ(Zi), tx, plotY + 32);
-        fill(200,60,60); text("Real:  " + formatZ(Zr), tx, plotY + 44);
+        line(mouseX, plotY + 20, mouseX, plotY + plotH);
+        // Tooltip on the side of the cursor with more room, below the region labels
+        let bw = 122, bh = 52;
+        let bx = mouseX < plotX + plotW / 2 ? mouseX + 8 : mouseX - bw - 8;
+        let by = plotY + 22;
+        fill(255, 255, 245); stroke(170); strokeWeight(1);
+        rect(bx, by, bw, bh, 4);
+        noStroke(); fill(40); textSize(11); textAlign(LEFT);
+        text("f = " + formatFreq(f), bx + 6, by + 15);
+        fill(80,80,200); text("Ideal: " + formatZ(Zi), bx + 6, by + 30);
+        fill(200,60,60); text("Real:  " + formatZ(Zr), bx + 6, by + 45);
     }
 }
 
-function drawControls(C, ESR, ESL, SRF) {
+function drawControls(ESR) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth - 1, CONTROL_HEIGHT - 1);
 
-    noStroke(); fill(50); textSize(11); textAlign(RIGHT);
-    text("Cap: " + capSlider.value() + " µF",     150, DRAW_HEIGHT + 22);
-    text("ESR: " + esrSlider.value() + " mΩ",     150, DRAW_HEIGHT + 48);
-    text("ESL: " + eslSlider.value() + " nH",     150, DRAW_HEIGHT + 74);
+    // Slider labels: name and value to the left of each track
+    noStroke(); fill(50); textSize(11); textAlign(RIGHT, CENTER);
+    text("Capacitance: " + capSlider.value() + " µF", LABEL_W - 12, ROW1);
+    text("ESR: " + esrSlider.value() + " mΩ",         LABEL_W - 12, ROW2);
+    text("ESL: " + eslSlider.value() + " nH",         LABEL_W - 12, ROW3);
 
-    noStroke(); fill(80); textSize(10); textAlign(LEFT);
-    text("SRF = " + formatFreq(SRF) + "  |  At SRF: Z_min = ESR = " + formatZ(ESR * 1e-3 / 1e-3 * 1e-3),
-        310, DRAW_HEIGHT + 30);
-    fill(120); textSize(9);
-    text("Below SRF: capacitive (Z↓ with f)   Above SRF: inductive (Z↑ with f)", 310, DRAW_HEIGHT + 50);
-    text("Hover over plot to read impedance values", 310, DRAW_HEIGHT + 65);
+    let nx = canvasWidth - NOTE_W;
+    noStroke(); fill(60); textSize(11); textAlign(LEFT, CENTER);
+    text("At SRF: Z_min = ESR = " + formatZ(ESR), nx, DRAW_HEIGHT + 20);
+    fill(90);
+    text("Below SRF: capacitive (Z↓ with f)", nx, DRAW_HEIGHT + 40);
+    text("Above SRF: inductive (Z↑ with f)", nx, DRAW_HEIGHT + 60);
+    text("Hover over the plot to read values", nx, DRAW_HEIGHT + 80);
+    textAlign(LEFT, BASELINE);
 }
 
 function formatFreq(f) {
@@ -290,7 +345,7 @@ function formatFreq(f) {
 }
 function formatZ(Z) {
     if (Z >= 1e3) return (Z/1e3).toFixed(2) + " kΩ";
-    if (Z >= 1)   return Z.toFixed(3) + " Ω";
+    if (Z >= 1)   return Z.toFixed(2) + " Ω";
     if (Z >= 1e-3) return (Z*1e3).toFixed(2) + " mΩ";
     return (Z*1e6).toFixed(2) + " µΩ";
 }

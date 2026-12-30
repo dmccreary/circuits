@@ -1,4 +1,5 @@
 // KCL Node Visualization MicroSim
+// CANVAS_HEIGHT: 500
 // Interactive demonstration of Kirchhoff's Current Law
 // Four branches meet at a central node with animated current flow
 
@@ -22,15 +23,18 @@ let dots = [];
 const DOTS_PER = 8;
 
 // Layout
-const BRANCH_LEN = 100;
-const DRAW_TOP = 60;
+const BRANCH_LEN = 90;
+const DRAW_TOP = 62;      // centre of the top branch label
+const LABEL_GAP = 22;     // branch end to the centre of its label
+const PANEL_TOP = 352;
+const SLIDER_TOP = PANEL_TOP + 38, SLIDER_GAP = 28;
 let nodeY;
 
 function setup() {
     canvasW = max(400, min(floor(document.querySelector('main').getBoundingClientRect().width), 680));
     createCanvas(canvasW, canvasH).parent(document.querySelector('main'));
     textFont('Arial');
-    nodeY = DRAW_TOP + 120;
+    nodeY = DRAW_TOP + LABEL_GAP + BRANCH_LEN;
     cx = canvasW / 2;
     cy = nodeY;
     buildSliders();
@@ -40,9 +44,8 @@ function setup() {
 function buildSliders() {
     sliders = [];
     let left = cx - SL_W / 2 + 30;
-    let top = 365;
     for (let i = 0; i < 4; i++) {
-        sliders.push({ x: left, y: top + i * 30, val: currents[i], drag: false });
+        sliders.push({ x: left, y: SLIDER_TOP + i * SLIDER_GAP, val: currents[i], drag: false });
     }
 }
 
@@ -117,12 +120,13 @@ function drawBranches() {
         }
 
         // Label
-        let ld = BRANCH_LEN + 26;
-        let lx = cx + cos(a) * ld;
-        let ly = cy + sin(a) * ld;
+        // Side labels start 14 px outside the branch end so they never cover the dot
+        let isSide = (i === 1 || i === 3);
+        let lx = isSide ? ex + (i === 1 ? 14 : -14) : ex;
+        let ly = isSide ? ey : ey + (i === 0 ? -LABEL_GAP : LABEL_GAP);
         noStroke();
         fill(40);
-        textAlign(CENTER, CENTER);
+        textAlign(i === 1 ? LEFT : (i === 3 ? RIGHT : CENTER), CENTER);
         textSize(13);
         textStyle(BOLD);
         let sign = v >= 0 ? '+' : '';
@@ -180,7 +184,7 @@ function drawStatus() {
     let sum = currents.reduce((a, b) => a + b, 0);
     let ok = abs(sum) < 0.05;
 
-    let sy = cy + BRANCH_LEN + 48;
+    let sy = cy + BRANCH_LEN + LABEL_GAP + 34;   // below the bottom branch label
 
     // Background pill
     let pw = 260, ph = 44;
@@ -218,7 +222,7 @@ function drawStatus() {
 // ── Control panel ───────────────────────────────────────────────────────
 
 function drawPanel() {
-    let py = 345;
+    let py = PANEL_TOP;
     let ph = canvasH - py - 6;
 
     // Panel bg
@@ -229,9 +233,9 @@ function drawPanel() {
     // Title
     fill(60);
     textAlign(CENTER, TOP);
-    textSize(11);
+    textSize(12);
     textStyle(BOLD);
-    text('Adjust Currents  (+ entering  |  − leaving)', cx, py + 5);
+    text('Adjust Currents  (+ entering  |  − leaving)', cx, py + 8);
     textStyle(NORMAL);
 
     for (let i = 0; i < 4; i++) {
@@ -247,7 +251,7 @@ function drawPanel() {
         textAlign(RIGHT, CENTER);
         textSize(12);
         textStyle(BOLD);
-        text(LABELS[i] + ':', s.x - 10, s.y);
+        text(LABELS[i] + ':', s.x - 16, s.y);
         textStyle(NORMAL);
 
         // Track
@@ -276,10 +280,10 @@ function drawPanel() {
         // Value text
         fill(col);
         textAlign(LEFT, CENTER);
-        textSize(11);
+        textSize(12);
         textStyle(BOLD);
         let sg = v >= 0 ? '+' : '';
-        text(sg + nf(v, 1, 1) + ' A', s.x + SL_W + 8, s.y);
+        text(sg + nf(v, 1, 1) + ' A', s.x + SL_W + 18, s.y);
         textStyle(NORMAL);
     }
 }

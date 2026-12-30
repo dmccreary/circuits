@@ -7,11 +7,11 @@ bloom_level: Apply (L3)
 
 # Initial and Final Conditions
 
-<iframe src="main.html" width="660" height="560" scrolling="no" frameborder="0"></iframe>
+<iframe src="main.html" width="660" height="529px" scrolling="no" frameborder="0"></iframe>
 
 ## How to Use
 
-1. **Select a preset** (RC Charging, RC with Initial Charge, RL Energizing, or Thevenin-RC) using the buttons in the lower right.
+1. **Select a preset** (RC Charging, RC with Initial Charge, RL Energizing, or Thevenin-RC) using the buttons in the bottom row.
 2. **Click "Step Through Analysis"** to advance through the five analysis stages:
    - **Step 1** — Original circuit with switch position shown
    - **Step 2** — t < 0 steady-state: capacitor → open circuit, inductor → short circuit

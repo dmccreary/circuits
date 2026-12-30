@@ -5,7 +5,7 @@ description: Interactive chart comparing the linear I-V characteristic of a resi
 
 # I-V Characteristics: Resistor vs Diode
 
-<iframe src="main.html" width="620" height="508" scrolling="no" style="border:none;"></iframe>
+<iframe src="main.html" width="100%" height="399px" scrolling="no" style="border:none;"></iframe>
 
 [Open in full screen](main.html){ .md-button }
 

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 500 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,55 +7,83 @@
     <title>Phasor Addition Visualizer</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* The canvas and the sliders share this box, so they stay lined up */
+        main { display: block; position: relative; margin: 0 auto; max-width: 710px; }
         canvas { display: block; }
+        input[type=range] { margin: 0; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Phasor Addition Visualizer
 // Chapter 9: Phasors and Complex Impedance
 // Left: phasor diagram (V1, V2, Vtotal)  |  Right: time-domain waveforms
 
-const CANVAS_WIDTH   = 670;
-const DRAW_HEIGHT    = 420;
-const CONTROL_HEIGHT = 80;
+const DRAW_HEIGHT    = 400;
+const CONTROL_HEIGHT = 100;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 
-const LEFT_W  = 310;
-const RIGHT_X = LEFT_W + 8;
-const RIGHT_W = CANVAS_WIDTH - RIGHT_X - 4;
+// The canvas follows the frame width between these limits
+const MIN_WIDTH = 600, MAX_WIDTH = 710;
+let canvasWidth = 670;
+let leftW, rightX, rightW;
+
+// Control rows (centre lines) and the space kept for slider labels
+const ROW1 = DRAW_HEIGHT + 20, ROW2 = DRAW_HEIGHT + 46, ROW3 = DRAW_HEIGHT + 77;
+const LABEL_W = 156;
 
 let v1MagSlider, v1PhaseSlider, v2MagSlider, v2PhaseSlider;
 let showConstruction = true;
-let constrBtn = { x: 10, y: 42, w: 130, h: 22 };
+let constrBtn = { x: 12, y: ROW3 - 13, w: 150, h: 26 };
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
-    textFont('monospace');
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
+    textFont('Menlo, Consolas, monospace');
 
-    let sy = DRAW_HEIGHT + 8;
+    v1MagSlider   = makeSlider(0.5, 10, 10, 0.1);
+    v1PhaseSlider = makeSlider(-180, 180, 0, 1);
+    v2MagSlider   = makeSlider(0.5, 10, 10, 0.1);
+    v2PhaseSlider = makeSlider(-180, 180, 90, 1);
+    layoutControls();
+}
 
-    v1MagSlider = createSlider(0.5, 10, 10, 0.1);
-    v1MagSlider.position(85, sy);
-    v1MagSlider.size(110);
-    v1MagSlider.style('cursor', 'pointer');
+function makeSlider(lo, hi, val, step) {
+    let s = createSlider(lo, hi, val, step);
+    s.parent(document.querySelector('main'));
+    s.style('cursor', 'pointer');
+    return s;
+}
 
-    v1PhaseSlider = createSlider(-180, 180, 0, 1);
-    v1PhaseSlider.position(85, sy + 32);
-    v1PhaseSlider.size(110);
-    v1PhaseSlider.style('cursor', 'pointer');
+function updateCanvasSize() {
+    canvasWidth = constrain(document.querySelector('main').clientWidth, MIN_WIDTH, MAX_WIDTH);
+    leftW  = round(canvasWidth * 0.475);
+    rightX = leftW + 4;
+    rightW = canvasWidth - rightX - 4;
+}
 
-    v2MagSlider = createSlider(0.5, 10, 10, 0.1);
-    v2MagSlider.position(350, sy);
-    v2MagSlider.size(110);
-    v2MagSlider.style('cursor', 'pointer');
+function layoutControls() {
+    let half = canvasWidth / 2;
+    let w = half - LABEL_W - 16;
+    placeSlider(v1MagSlider,   LABEL_W, ROW1, w);
+    placeSlider(v1PhaseSlider, LABEL_W, ROW2, w);
+    placeSlider(v2MagSlider,   half + LABEL_W, ROW1, w);
+    placeSlider(v2PhaseSlider, half + LABEL_W, ROW2, w);
+}
 
-    v2PhaseSlider = createSlider(-180, 180, 90, 1);
-    v2PhaseSlider.position(350, sy + 32);
-    v2PhaseSlider.size(110);
-    v2PhaseSlider.style('cursor', 'pointer');
+// Centre the slider track on height cy
+function placeSlider(s, x, cy, w) {
+    s.size(w);
+    s.position(x, cy - s.elt.offsetHeight / 2);
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    layoutControls();
 }
 
 function draw() {
@@ -66,37 +95,44 @@ function draw() {
     // Phasor components
     let re1 = Vm1 * cos(ph1), im1 = Vm1 * sin(ph1);
     let re2 = Vm2 * cos(ph2), im2 = Vm2 * sin(ph2);
-    let reT = re1 + re2,     imT = im1 + im2;
+    let reT = clean(re1 + re2), imT = clean(im1 + im2);
     let VmT = sqrt(reT * reT + imT * imT);
     let phT = atan2(imT, reT);
 
     background(240);
+    textAlign(LEFT, BASELINE);
     drawPhasorDiagram(Vm1, ph1, Vm2, ph2, reT, imT, VmT, phT, re1, im1, re2, im2);
     drawTimeDomain(Vm1, ph1, Vm2, ph2, VmT, phT);
-    drawControls(Vm1, ph1, Vm2, ph2, VmT, phT, reT, imT);
+    drawControls(Vm1, Vm2, VmT, phT);
+}
+
+// Rounding noise near zero would give a cancelled total a meaningless angle
+function clean(v) {
+    return abs(v) < 1e-9 ? 0 : v;
 }
 
 // ─── Left: phasor diagram ────────────────────────────────────────────────────
 function drawPhasorDiagram(Vm1, ph1, Vm2, ph2, reT, imT, VmT, phT, re1, im1, re2, im2) {
     fill(255); stroke(180); strokeWeight(1);
-    rect(4, 4, LEFT_W - 6, DRAW_HEIGHT - 8, 6);
+    rect(4, 4, leftW - 4, DRAW_HEIGHT - 8, 6);
 
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("Phasor Diagram", LEFT_W / 2, 22);
+    noStroke(); fill(40); textSize(14); textAlign(CENTER);
+    text("Phasor Diagram", leftW / 2 + 2, 23);
 
-    let cx = LEFT_W / 2;
-    let cy = DRAW_HEIGHT / 2 + 10;
+    let boxY = DRAW_HEIGHT - 82;          // result box at the bottom
+    let cx = leftW / 2 + 2;
+    let cy = (34 + boxY) / 2;
     let maxMag = max(Vm1, Vm2, VmT, 1);
-    let r = min(LEFT_W, DRAW_HEIGHT) * 0.36;
+    let r = 104;
     let scale = r / maxMag;
 
     // Axes
     stroke(180); strokeWeight(1);
-    line(14, cy, LEFT_W - 10, cy);
-    line(cx, 32, cx, DRAW_HEIGHT - 14);
-    noStroke(); fill(120); textSize(9); textAlign(LEFT);
-    text("Re →", LEFT_W - 28, cy - 4);
-    textAlign(CENTER); text("Im ↑", cx + 12, 38);
+    line(12, cy, leftW - 8, cy);
+    line(cx, 34, cx, boxY - 6);
+    noStroke(); fill(100); textSize(11); textAlign(RIGHT);
+    text("Re →", leftW - 8, cy - 5);
+    textAlign(LEFT); text("Im ↑", cx + 5, 43);
 
     // Unit circle guide
     noFill(); stroke(220); strokeWeight(1);
@@ -104,87 +140,125 @@ function drawPhasorDiagram(Vm1, ph1, Vm2, ph2, reT, imT, VmT, phT, re1, im1, re2
     ellipse(cx, cy, r * 2, r * 2);
     drawingContext.setLineDash([]);
 
+    let e1x = cx + re1 * scale, e1y = cy - im1 * scale;
+    let e2x = cx + re2 * scale, e2y = cy - im2 * scale;
+    let etx = cx + reT * scale, ety = cy - imT * scale;
+
     // Head-to-tail construction lines (V2 placed at tip of V1)
     if (showConstruction) {
-        let tip1x = cx + re1 * scale;
-        let tip1y = cy - im1 * scale;
-        let tip2x = tip1x + re2 * scale;
-        let tip2y = tip1y - im2 * scale;
-
         stroke(220, 60, 180, 160); strokeWeight(1.5);
         drawingContext.setLineDash([5, 5]);
-        line(tip1x, tip1y, tip2x, tip2y);
+        line(e1x, e1y, etx, ety);
         drawingContext.setLineDash([]);
-        drawArrowHead(tip1x, tip1y, tip2x, tip2y, color(220, 60, 180));
-
-        noStroke(); fill(220, 60, 180); textSize(9); textAlign(LEFT);
-        text("V₂ (translated)", tip1x + 4, tip1y - 6);
+        drawArrowHead(e1x, e1y, etx, ety, color(220, 60, 180));
     }
 
-    // V1 (blue)
-    let e1x = cx + re1 * scale, e1y = cy - im1 * scale;
-    stroke(30, 100, 200); strokeWeight(2.5);
-    line(cx, cy, e1x, e1y);
-    drawArrowHead(cx, cy, e1x, e1y, color(30, 100, 200));
-    noStroke(); fill(30, 100, 200); textSize(10); textAlign(LEFT);
-    let lab1 = "V₁=" + v1MagSlider.value().toFixed(1) + "∠" + v1PhaseSlider.value() + "°";
-    text(lab1, e1x + 5, e1y - 4);
+    // V1 (blue), V2 (red), Vtotal (green)
+    drawPhasor(cx, cy, e1x, e1y, color(30, 100, 200), 2.5);
+    drawPhasor(cx, cy, e2x, e2y, color(200, 40, 40), 2.5);
+    if (VmT > 0) drawPhasor(cx, cy, etx, ety, color(30, 160, 60), 3);
 
-    // V2 (red)
-    let e2x = cx + re2 * scale, e2y = cy - im2 * scale;
-    stroke(200, 40, 40); strokeWeight(2.5);
-    line(cx, cy, e2x, e2y);
-    drawArrowHead(cx, cy, e2x, e2y, color(200, 40, 40));
-    noStroke(); fill(200, 40, 40); textSize(10); textAlign(LEFT);
-    let lab2 = "V₂=" + v2MagSlider.value().toFixed(1) + "∠" + v2PhaseSlider.value() + "°";
-    text(lab2, e2x + 5, e2y + 12);
-
-    // Vtotal (green)
-    let etx = cx + reT * scale, ety = cy - imT * scale;
-    stroke(30, 160, 60); strokeWeight(3);
-    line(cx, cy, etx, ety);
-    drawArrowHead(cx, cy, etx, ety, color(30, 160, 60));
-    noStroke(); fill(30, 160, 60); textSize(10); textAlign(LEFT);
-    let labT = "V_T=" + VmT.toFixed(2) + "∠" + degrees(phT).toFixed(1) + "°";
-    let labX = etx + 5 > LEFT_W - 60 ? etx - 80 : etx + 5;
-    text(labT, labX, ety - 4);
+    // Labels, kept clear of the arrows, the axis names and each other
+    let labels = [
+        { s: "V₁=" + Vm1.toFixed(1) + "∠" + v1PhaseSlider.value() + "°", x: e1x, y: e1y, a: ph1, col: color(30, 100, 200) },
+        { s: "V₂=" + Vm2.toFixed(1) + "∠" + v2PhaseSlider.value() + "°", x: e2x, y: e2y, a: ph2, col: color(200, 40, 40) },
+        { s: "V_T=" + VmT.toFixed(2) + "∠" + degrees(phT).toFixed(1) + "°", x: etx, y: ety, a: phT, col: color(20, 130, 50) }
+    ];
+    if (showConstruction) {
+        // Beside the middle of the pink arrow, on the side away from the origin
+        let mx = (e1x + etx) / 2, my = (e1y + ety) / 2;
+        labels.push({ s: "V₂ (translated)", x: mx, y: my, a: atan2(cy - my, mx - cx), col: color(200, 40, 160) });
+    }
+    let segs = [[cx, cy, e1x, e1y], [cx, cy, e2x, e2y], [cx, cy, etx, ety]];
+    if (showConstruction) segs.push([e1x, e1y, etx, ety]);
+    let taken = [
+        { x0: leftW - 40, x1: leftW - 6, y0: cy - 17, y1: cy },
+        { x0: cx, x1: cx + 34, y0: 32, y1: 46 }
+    ];
+    let axes = [[12, cy, leftW - 8, cy], [cx, 34, cx, boxY - 6]];
+    placeLabels(labels, segs, axes, taken, { x0: 8, x1: leftW - 4, y0: 32, y1: boxY - 4 });
 
     // Result box at bottom
-    let bx = 10, by = DRAW_HEIGHT - 78;
+    let bx = 10;
     fill(240, 255, 240); stroke(130, 200, 130); strokeWeight(1);
-    rect(bx, by, LEFT_W - 18, 68, 4);
+    rect(bx, boxY, leftW - 16, 72, 4);
 
-    noStroke(); fill(30, 130, 50); textSize(10); textAlign(LEFT);
-    text("V_total (rectangular):", bx + 6, by + 16);
+    noStroke(); fill(30, 130, 50); textSize(11); textAlign(LEFT);
+    text("V_total (rectangular):", bx + 8, boxY + 16);
     let imSign = imT >= 0 ? "+" : "";
-    text(reT.toFixed(3) + " " + imSign + imT.toFixed(3) + "j", bx + 6, by + 30);
-    text("V_total (polar):", bx + 6, by + 46);
-    text(VmT.toFixed(3) + " ∠ " + degrees(phT).toFixed(2) + "°", bx + 6, by + 60);
+    text(reT.toFixed(3) + " " + imSign + imT.toFixed(3) + "j", bx + 8, boxY + 31);
+    text("V_total (polar):", bx + 8, boxY + 49);
+    text(VmT.toFixed(3) + " ∠ " + degrees(phT).toFixed(2) + "°", bx + 8, boxY + 64);
+}
+
+function drawPhasor(x1, y1, x2, y2, col, weight) {
+    stroke(col); strokeWeight(weight);
+    line(x1, y1, x2, y2);
+    drawArrowHead(x1, y1, x2, y2, col);
+}
+
+// Write each label near its anchor (x, y), starting in direction a. Positions
+// around the anchor are scored; overlaps with text cost most, then arrows, then axis lines, then distance.
+function placeLabels(labels, segs, axes, taken, b) {
+    noStroke(); textSize(11); textAlign(CENTER, CENTER);
+    for (let L of labels) {
+        let hw = textWidth(L.s) / 2 + 3, hh = 8;
+        let best = null, bestCost = Infinity;
+        for (let gap = 6; gap <= 66; gap += 12) {
+            for (let k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
+                let a = L.a + k * PI / 6;
+                let x = constrain(L.x + cos(a) * (gap + hw), b.x0 + hw, b.x1 - hw);
+                let y = constrain(L.y - sin(a) * (gap + hh), b.y0 + hh, b.y1 - hh);
+                let box = { x0: x - hw, x1: x + hw, y0: y - hh, y1: y + hh };
+                let cost = gap * 0.1 + abs(k) * 0.3;
+                for (let t of taken) {
+                    if (box.x0 < t.x1 && box.x1 > t.x0 && box.y0 < t.y1 && box.y1 > t.y0) cost += 100;
+                }
+                for (let s of segs) if (segmentHitsBox(s, box)) cost += 20;
+                for (let s of axes) if (segmentHitsBox(s, box)) cost += 3;
+                if (cost < bestCost) { bestCost = cost; best = { x: x, y: y, box: box }; }
+            }
+        }
+        taken.push(best.box);
+        fill(L.col);
+        text(L.s, best.x, best.y);
+    }
+    textAlign(LEFT, BASELINE);
+}
+
+function segmentHitsBox(s, box) {
+    for (let i = 0; i <= 40; i++) {
+        let x = lerp(s[0], s[2], i / 40), y = lerp(s[1], s[3], i / 40);
+        if (x > box.x0 && x < box.x1 && y > box.y0 && y < box.y1) return true;
+    }
+    return false;
 }
 
 // ─── Right: time-domain waveforms ────────────────────────────────────────────
 function drawTimeDomain(Vm1, ph1, Vm2, ph2, VmT, phT) {
-    let px = RIGHT_X, py = 4, pw = RIGHT_W - 4, ph = DRAW_HEIGHT - 8;
+    let px = rightX, py = 4, pw = rightW, ph = DRAW_HEIGHT - 8;
     fill(255); stroke(180); strokeWeight(1);
     rect(px, py, pw, ph, 6);
 
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("Time Domain Verification", px + pw / 2, py + 16);
+    noStroke(); fill(40); textSize(14); textAlign(CENTER);
+    text("Time Domain Verification", px + pw / 2, py + 19);
 
     let maxMag = max(Vm1, Vm2, VmT, 1);
-    let plotH = 240;
-    let plotTop = py + 36;
+    let plotH = 226;
+    let plotTop = py + 46;
     let cy = plotTop + plotH / 2;
-    let lx = px + 18;
-    let pw2 = pw - 24;
+    let lx = px + 14;
+    let axisW = pw - 24;
+    let pw2 = axisW - 32;                 // room for "t →" after the curves
 
     // Axes
     stroke(180); strokeWeight(1);
     line(lx, plotTop, lx, plotTop + plotH);
-    line(lx, cy, lx + pw2, cy);
-    noStroke(); fill(120); textSize(9); textAlign(LEFT);
-    text("v(t)", lx + 2, plotTop + 10);
-    text("t →", lx + pw2 - 18, cy - 4);
+    line(lx, cy, lx + axisW, cy);
+    noStroke(); fill(100); textSize(11); textAlign(LEFT);
+    text("v(t)", lx - 2, plotTop - 6);
+    textAlign(RIGHT);
+    text("t →", lx + axisW, cy - 5);
 
     // Draw waveforms
     let waveData = [
@@ -204,70 +278,67 @@ function drawTimeDomain(Vm1, ph1, Vm2, ph2, VmT, phT) {
     }
 
     // Legend
-    let ly = plotTop + plotH + 16;
+    let ly = plotTop + plotH + 18;
     for (let i = 0; i < waveData.length; i++) {
         stroke(waveData[i].col); strokeWeight(2);
-        line(px + 14 + i * 96, ly, px + 34 + i * 96, ly);
-        noStroke(); fill(waveData[i].col); textSize(10); textAlign(LEFT);
-        text(waveData[i].lbl, px + 37 + i * 96, ly + 4);
+        line(lx + i * 96, ly, lx + 20 + i * 96, ly);
+        noStroke(); fill(waveData[i].col); textSize(11); textAlign(LEFT);
+        text(waveData[i].lbl, lx + 26 + i * 96, ly + 4);
     }
 
     // Expressions
-    noStroke(); fill(60); textSize(10); textAlign(LEFT);
+    noStroke(); textSize(11); textAlign(LEFT);
     let ph1d = degrees(ph1), ph2d = degrees(ph2), phTd = degrees(phT);
-    let ld = ly + 24;
+    let ld = ly + 28;
     fill(30, 100, 200);
-    text("v₁(t) = " + Vm1.toFixed(1) + " cos(ωt " + fmtPh(ph1d) + ")", lx, ld);
+    text("v₁(t) = " + Vm1.toFixed(1) + " cos(ωt" + fmtPh(ph1d) + ")", lx, ld);
     fill(200, 40, 40);
-    text("v₂(t) = " + Vm2.toFixed(1) + " cos(ωt " + fmtPh(ph2d) + ")", lx, ld + 16);
-    fill(30, 160, 60);
-    text("v_T(t) = " + VmT.toFixed(2) + " cos(ωt " + fmtPh(phTd) + ")", lx, ld + 32);
+    text("v₂(t) = " + Vm2.toFixed(1) + " cos(ωt" + fmtPh(ph2d) + ")", lx, ld + 17);
+    fill(20, 130, 50);
+    text("v_T(t) = " + VmT.toFixed(2) + " cos(ωt" + fmtPh(phTd) + ")", lx, ld + 34);
 
     // Note about verification
-    noStroke(); fill(100); textSize(9); textAlign(LEFT);
-    text("v_T(t) = v₁(t) + v₂(t)  ✓  (verified by overlap)", lx, ld + 52);
+    noStroke(); fill(90); textSize(11); textAlign(LEFT);
+    text("v_T(t) = v₁(t) + v₂(t) ✓ at every instant", lx, ld + 55);
 }
 
 function fmtPh(deg) {
-    if (abs(deg) < 0.1) return "";
-    return deg >= 0 ? " +" + deg.toFixed(1) + "°" : " " + deg.toFixed(1) + "°";
+    if (abs(deg) < 0.05) return "";
+    return (deg >= 0 ? " + " : " − ") + abs(deg).toFixed(1) + "°";
 }
 
 // ─── Controls ────────────────────────────────────────────────────────────────
-function drawControls(Vm1, ph1, Vm2, ph2, VmT, phT, reT, imT) {
+function drawControls(Vm1, Vm2, VmT, phT) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth - 1, CONTROL_HEIGHT - 1);
 
     // Construction toggle
     let cb = constrBtn;
-    fill(showConstruction ? color(60, 120, 200) : color(180));
+    fill(showConstruction ? color(60, 120, 200) : color(200));
     stroke(showConstruction ? color(40, 90, 160) : color(130));
     strokeWeight(1);
     rect(cb.x, cb.y, cb.w, cb.h, 4);
-    noStroke(); fill(showConstruction ? 255 : 50); textSize(10); textAlign(CENTER, CENTER);
+    noStroke(); fill(showConstruction ? 255 : 50); textSize(11); textAlign(CENTER, CENTER);
     text("Construction Lines", cb.x + cb.w / 2, cb.y + cb.h / 2);
 
-    noStroke(); fill(30, 100, 200); textSize(10); textAlign(RIGHT);
-    text("V₁ magnitude:", 80, DRAW_HEIGHT + 18);
-    text("V₁ phase:", 80, DRAW_HEIGHT + 50);
-    fill(30, 100, 200); textSize(10); textAlign(LEFT);
-    text(Vm1.toFixed(1) + " V", 200, DRAW_HEIGHT + 18);
-    text(v1PhaseSlider.value() + "°", 200, DRAW_HEIGHT + 50);
+    // Slider labels: name and value to the left of each track
+    let lx1 = LABEL_W - 12, lx2 = canvasWidth / 2 + LABEL_W - 12;
+    textAlign(RIGHT, CENTER);
+    fill(30, 100, 200);
+    text("V₁ magnitude: " + Vm1.toFixed(1) + " V", lx1, ROW1);
+    text("V₁ phase: " + v1PhaseSlider.value() + "°", lx1, ROW2);
+    fill(200, 40, 40);
+    text("V₂ magnitude: " + Vm2.toFixed(1) + " V", lx2, ROW1);
+    text("V₂ phase: " + v2PhaseSlider.value() + "°", lx2, ROW2);
 
-    fill(200, 40, 40); textSize(10); textAlign(RIGHT);
-    text("V₂ magnitude:", 345, DRAW_HEIGHT + 18);
-    text("V₂ phase:", 345, DRAW_HEIGHT + 50);
-    fill(200, 40, 40); textSize(10); textAlign(LEFT);
-    text(Vm2.toFixed(1) + " V", 465, DRAW_HEIGHT + 18);
-    text(v2PhaseSlider.value() + "°", 465, DRAW_HEIGHT + 50);
-
-    fill(30, 160, 60); textSize(10); textAlign(LEFT);
-    text("V_total = " + VmT.toFixed(2) + " ∠ " + degrees(phT).toFixed(1) + "°", 530, DRAW_HEIGHT + 34);
+    fill(20, 130, 50); textSize(13); textAlign(LEFT, CENTER);
+    text("V_total = " + VmT.toFixed(2) + " ∠ " + degrees(phT).toFixed(1) + "°", cb.x + cb.w + 24, ROW3);
+    textAlign(LEFT, BASELINE);
 }
 
 function drawArrowHead(x1, y1, x2, y2, col) {
     let ang = atan2(y2 - y1, x2 - x1);
-    let sz = 8;
+    let sz = min(8, dist(x1, y1, x2, y2));
     fill(col); noStroke();
     push();
     translate(x2, y2);

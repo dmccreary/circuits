@@ -11,7 +11,7 @@ quality_score: 100
 
 # Euler's Formula on the Unit Circle
 
-<iframe src="main.html" height="532px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="534px" width="100%" scrolling="no"></iframe>
 
 [Run the Euler's Formula on the Unit Circle MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -61,7 +61,7 @@ You can add this MicroSim to any web page by adding this to your HTML:
 
 ```html
 <iframe src="https://dmccreary.github.io/circuits/sims/euler-circle/main.html"
-        height="532px"
+        height="534px"
         width="100%"
         scrolling="no"></iframe>
 ```

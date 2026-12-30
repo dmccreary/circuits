@@ -7,7 +7,7 @@ og:image: sims/rc-charging/rc-charging.png
 
 # RC Charging Circuit MicroSim
 
-<iframe src="main.html" width="100%" height="650px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="644px" scrolling="no"></iframe>
 
 [Run the RC Charging MicroSim in fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -15,7 +15,7 @@ og:image: sims/rc-charging/rc-charging.png
 <summary>Embed this simulation on your website</summary>
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/rc-charging/main.html" width="100%" height="650px" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/rc-charging/main.html" width="100%" height="644px" scrolling="no"></iframe>
 ```
 
 </details>

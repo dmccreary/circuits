@@ -342,7 +342,7 @@ With a finite gain of 100,000 the node is not exactly at zero. It sits at \(-V_{
 Predict \(V_{out}\) for \(V_{in} = 1\text{ V}\) and \(R_f/R_i = 10\), then step through the four stages with **Next**. Raise \(V_{in}\) to 2 V and watch the output stop at the simulator’s ±15 V limit. In a real clipped circuit the (−) node would also leave 0 V, although the drawing keeps showing zero.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/opamp-golden-rules/main.html" width="100%" height="440px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/opamp-golden-rules/main.html" width="100%" height="441px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 13.6 Inverting Amplifier
@@ -502,7 +502,7 @@ Typical uses are:
 Keep \(R_i = 10\text{ k}\Omega\), \(R_f = 100\text{ k}\Omega\) and a 1 V amplitude. Predict the output peak and phase, then press **Start**. Compare **Inverting**, **Non-Inverting** and **Voltage Follower**, then raise the amplitude to 2 V and look for clipping.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/opamp-configurations/main.html" width="100%" height="560px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
+<iframe src="/circuits/sims/opamp-configurations/main.html" width="100%" height="479px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ## 13.9 Arithmetic Circuits

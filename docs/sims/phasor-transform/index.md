@@ -5,7 +5,7 @@ description: Animate a rotating phasor on the complex plane and observe how its 
 
 # Phasor Transformation Visualizer
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="476px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

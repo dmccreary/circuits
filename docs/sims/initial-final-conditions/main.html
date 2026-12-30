@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 525 -->
+<!-- design width 640 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -8,6 +10,9 @@
 <style>
   body { margin: 0; padding: 0; background: #e8eaf0; }
   canvas { display: block; }
+  /* Centre the fixed-size canvas and shrink it to a narrow frame. p5 corrects the mouse for CSS scaling. */
+  body > main { max-width: 640px; margin: 0 auto; }
+  canvas { max-width: 100% !important; height: auto !important; }
 </style>
 </head>
 <body>
@@ -25,8 +30,8 @@
 const CW       = 640;
 const circH    = 260;   // circuit diagram area
 const graphH   = 175;   // response curve area
-const ctrlH    = 100;   // button / preset area
-const CH       = circH + graphH + ctrlH;  // 535
+const ctrlH    = 90;    // button / preset area
+const CH       = circH + graphH + ctrlH;  // 525
 
 const LEFT_W   = 380;   // circuit panel width
 const RIGHT_X  = LEFT_W + 10;
@@ -45,8 +50,8 @@ const NUM_STEPS = 5;
 // Each preset defines component values and how to draw each stage.
 const PRESETS = [
   {
-    name: "RC Charging\n(zero initial)",
-    // Vs --R-- node --C-- GND, switch opens at t=0 connecting Vs
+    name: "RC Charging",
+    // Vs --R-- node --C-- GND, switch closes at t=0 connecting Vs
     Vs: 12, R: 10000, C: 100e-6, L: null,
     v0: 0,      // initial capacitor voltage (V(0-))
     vInf: 12,   // final capacitor voltage (V(∞))
@@ -59,10 +64,10 @@ const PRESETS = [
       "t → ∞  (Steady State)\nCapacitor → OPEN CIRCUIT\nNo current flows.\nV_C(∞) = V_S = 12 V",
       "Complete Solution\nV_C(t) = V_∞ + (V_0 − V_∞)e^(−t/τ)\nV_C(t) = 12(1 − e^(−t/τ))\nτ = RC = 1.0 s"
     ],
-    formula: "V_C(t) = 12(1 − e^{−t/τ})"
+    formula: "V_C(t) = 12(1 − e^(−t/τ))"
   },
   {
-    name: "RC with\nInitial Charge",
+    name: "RC, Initial Charge",
     Vs: 12, R: 10000, C: 100e-6, L: null,
     v0: 8,
     vInf: 12,
@@ -74,7 +79,7 @@ const PRESETS = [
       "t → ∞  (Steady State)\nCapacitor → OPEN CIRCUIT\nV_C(∞) = V_S = 12 V",
       "Complete Solution\nV_C(t) = V_∞ + (V_0 − V_∞)e^(−t/τ)\nV_C(t) = 12 − 4e^(−t/τ)\nτ = RC = 1.0 s"
     ],
-    formula: "V_C(t) = 12 − 4e^{−t/τ}"
+    formula: "V_C(t) = 12 − 4e^(−t/τ)"
   },
   {
     name: "RL Energizing",
@@ -89,22 +94,25 @@ const PRESETS = [
       "t → ∞  (Steady State)\nInductor → SHORT CIRCUIT\nI_L(∞) = V_S / R = 2 A",
       "Complete Solution\nI_L(t) = I_∞ + (I_0 − I_∞)e^(−t/τ)\nI_L(t) = 2(1 − e^(−t/τ))\nτ = L/R = 0.1 s"
     ],
-    formula: "I_L(t) = 2(1 − e^{−t/τ})"
+    formula: "I_L(t) = 2(1 − e^(−t/τ))"
   },
   {
-    name: "Thevenin\nRC Circuit",
+    name: "Thevenin RC",
+    // Original: Vs with divider R1/R2 feeding C through R3 and the switch.
+    // V_th = Vs·R2/(R1+R2) = 12 V,  R_th = R1‖R2 + R3 = 2.4k + 5.6k = 8 kΩ
     Vs: 20, R: 8000, C: 50e-6, L: null,
+    divider: { R1: 4000, R2: 6000, R3: 5600 }, Vth: 12,
     v0: 0,
     vInf: 12,  // Vth across C at steady state
     tau() { return this.R * this.C; },
     stage: [
-      "Original Circuit\nVoltage divider + RC load.\nSwitch closes at t = 0.",
-      "t < 0  (Switch Open)\nCapacitor → OPEN CIRCUIT\nFind Thevenin: V_th = 12 V\nR_th = 8 kΩ",
+      "Original Circuit\nVoltage divider + RC load.\nSwitch closes at t = 0.\nCapacitor initially uncharged.",
+      "t < 0  (Switch Open)\nCapacitor → OPEN CIRCUIT\nThevenin equivalent seen by C:\nV_th = 20·6/(4+6) = 12 V\nR_th = 4k‖6k + 5.6k = 8 kΩ\nV_C(0⁻) = 0 V",
       "t = 0⁺  (Continuity)\nCapacitor voltage cannot\njump instantaneously.\nV_C(0⁺) = V_C(0⁻) = 0 V",
       "t → ∞  (Steady State)\nCapacitor → OPEN CIRCUIT\nV_C(∞) = V_th = 12 V",
       "Complete Solution\nV_C(t) = V_∞(1 − e^(−t/τ))\nV_C(t) = 12(1 − e^(−t/τ))\nτ = R_th·C = 0.4 s"
     ],
-    formula: "V_C(t) = 12(1 − e^{−t/τ})"
+    formula: "V_C(t) = 12(1 − e^(−t/τ))"
   }
 ];
 
@@ -127,27 +135,25 @@ let isAnimating = false;
 // ─────────────────────────────────────────────────────────
 function setup() {
   createCanvas(CW, CH).parent(select('main').elt);
-  textFont('monospace');
+  textFont('Arial');
 
-  const bY = circH + graphH + 18;
-  btnStep  = makeBtn(10, bY, 170, 32, "Step Through Analysis ▶", () => {
+  // Row 1: step + reset buttons and the step indicator.  Row 2: presets.
+  const bY = circH + graphH + 11;
+  btnStep  = makeBtn(10, bY, 180, 30, "Step Through Analysis ▶", () => {
     step = (step + 1) % NUM_STEPS;
     if (step === 4) { isAnimating = true; animTime = 0; }
     else             { isAnimating = false; }
   });
-  btnReset = makeBtn(190, bY, 100, 32, "Reset", () => {
+  btnReset = makeBtn(200, bY, 80, 30, "Reset", () => {
     step = 0; isAnimating = false; animTime = 0;
   });
 
-  // Preset buttons arranged as 2×2 grid in bottom-right corner
-  const pw = 100, ph = 28, pgap = 8;
-  const pStartX = CW - 2*(pw+pgap) + pgap;
-  const pStartY = bY - 2;
+  // Preset buttons in one row beside the "Presets:" label
+  const pw = 134, ph = 28, pgap = 8;
   for (let i = 0; i < PRESETS.length; i++) {
-    const col = i % 2, row = Math.floor(i / 2);
     presetBtns.push(makeBtn(
-      pStartX + col*(pw+pgap), pStartY + row*(ph+6),
-      pw, ph, PRESETS[i].name.split('\n')[0],
+      72 + i*(pw+pgap), bY + 40,
+      pw, ph, PRESETS[i].name,
       () => { preset = i; step = 0; isAnimating = false; animTime = 0; }
     ));
   }
@@ -161,17 +167,17 @@ function draw() {
   if (isAnimating && step === 4) animTime += deltaTime / 1000;
 
   // ── circuit panel ─────────────────────────────────────
-  fill(255); stroke(180);
+  fill(255); stroke(180); strokeWeight(1);
   rect(5, 5, LEFT_W - 10, circH - 10, 6);
   drawCircuit(p);
 
   // ── solution panel ────────────────────────────────────
-  fill(245, 248, 255); stroke(180);
+  fill(245, 248, 255); stroke(180); strokeWeight(1);
   rect(RIGHT_X, 5, RIGHT_W - 5, circH - 10, 6);
   drawSolutionPanel(p);
 
   // ── graph panel ───────────────────────────────────────
-  fill(255); stroke(180);
+  fill(255); stroke(180); strokeWeight(1);
   rect(5, circH, CW - 10, graphH - 4, 6);
   drawGraph(p);
 
@@ -188,106 +194,107 @@ function drawCircuit(p) {
   const isRL = (p.L !== null);
 
   // Layout constants for the circuit loop
-  const cx  = LEFT_W / 2 - 10;
-  const top = 35, bot = circH - 35;
-  const lx  = 60, rx  = LEFT_W - 80;
+  const top = 58, bot = circH - 48;
+  const lx  = 84, rx  = LEFT_W - 90;
   const mid = (top + bot) / 2;
+
+  // The Thevenin preset shows its divider first, then the equivalent circuit
+  const showDivider = !!p.divider && step === 0;
+  const nodeX = 162;   // R1–R2 junction of the divider
 
   // Colors based on step highlights
   const hiColor   = color(220, 60, 60);
-  const dimColor  = color(180);
   const normColor = color(40);
 
-  strokeWeight(2.5);
-
   // ── Step label ───────────────────────────────────────
-  fill(60); noStroke(); textSize(11); textAlign(LEFT, TOP);
-  text("Step " + (step + 1) + " / " + NUM_STEPS, 18, 14);
+  fill(60); noStroke(); textSize(13); textAlign(LEFT, TOP);
+  text("Step " + (step + 1) + " / " + NUM_STEPS +
+       (p.divider && step > 0 ? "   Thevenin equivalent circuit" : ""), 18, 14);
 
-  // ── Draw the circuit for the current step ─────────────
-  // Switch position: step 0 → open (t<0 implied); step 1+ show state
-
-  // Top wire: lx→rx
-  stroke(normColor); line(lx, top, rx, top);
-
-  // Bottom wire: lx→rx
-  stroke(normColor); line(lx, bot, rx, bot);
+  // ── Top wire: source → switch → right corner ─────────
+  const swX1 = rx - 90, swX2 = rx - 50;
+  stroke(normColor); strokeWeight(2.5);
+  if (showDivider) {
+    line(lx, top, lx + 12, top);
+    line(lx + 62, top, swX1, top);
+    drawResistorSym(lx + 37, top, 25, false, "R1=" + fmtR(p.divider.R1));
+    stroke(normColor); strokeWeight(2.5);
+    line(nodeX, top, nodeX, mid - 28);
+    line(nodeX, mid + 28, nodeX, bot);
+    drawResistorSym(nodeX, mid, 28, true, "R2=" + fmtR(p.divider.R2));
+    fill(40); noStroke(); circle(nodeX, top, 7); circle(nodeX, bot, 7);
+  } else {
+    line(lx, top, swX1, top);
+  }
+  stroke(normColor); strokeWeight(2.5);
+  line(swX2, top, rx, top);
 
   // ── Left arm: voltage source ──────────────────────────
-  strokeWeight(2.5);
-  stroke(step === 3 || step === 4 ? normColor : normColor);
-  // vertical wires
   line(lx, top, lx, mid - 30);
   line(lx, mid + 30, lx, bot);
-  // battery symbol
-  drawBatterySymbol(lx, mid, 30, p.Vs);
+  drawBatterySymbol(lx, mid, 30,
+    p.divider && !showDivider ? "V_th=" + p.Vth + " V" : "V_S=" + p.Vs + " V");
 
-  // ── Switch (top-right corner) ─────────────────────────
-  drawSwitch(rx, top, step);
+  // ── Switch: open before t = 0 (steps 1–2), closed after ─
+  drawSwitch(swX1, swX2, top, step);
 
   // ── Right arm: R ──────────────────────────────────────
-  const rhiR = (step >= 1);
-  stroke(rhiR ? normColor : normColor); strokeWeight(2.5);
-  // vertical wire above and below resistor
-  line(rx, top + 20, rx, mid - 30);
-  line(rx, mid + 30, rx, bot);
-  drawResistorSym(rx, mid, 28, true, "R=" + fmtR(p.R));
+  stroke(normColor); strokeWeight(2.5);
+  line(rx, top, rx, mid - 28);
+  line(rx, mid + 28, rx, bot);
+  drawResistorSym(rx, mid, 28, true,
+    showDivider ? "R3=" + fmtR(p.divider.R3) :
+    p.divider   ? "R_th=" + fmtR(p.R) : "R=" + fmtR(p.R));
 
   // ── Bottom arm: capacitor or inductor ─────────────────
-  const capBot = bot;
-  const storeX = (lx + rx) / 2;
+  const storeX  = showDivider ? (nodeX + rx) / 2 : (lx + rx) / 2;
   const hiStore = (step === 1 || step === 2 || step === 3);
+  const halfW   = isRL ? 34 : 20;
 
   stroke(hiStore ? hiColor : normColor); strokeWeight(hiStore ? 3 : 2.5);
-  line(lx, bot, storeX - 28, bot);
-  line(storeX + 28, bot, rx, bot);
+  line(lx, bot, storeX - halfW, bot);
+  line(storeX + halfW, bot, rx, bot);
 
-  if (isRL) {
-    drawInductorSym(storeX, bot, 50, false,
-      step === 1 ? "L (→ short)" :
-      step === 3 ? "L (→ short)" :
-      "L=" + p.L + "H",
-      hiStore ? hiColor : normColor);
-    if (step === 1 || step === 3) {
-      // draw short circuit line over inductor
-      stroke(color(0, 150, 60)); strokeWeight(3);
-      line(storeX - 28, bot, storeX + 28, bot);
-      fill(0, 150, 60); noStroke(); textSize(9); textAlign(CENTER, BOTTOM);
-      text("SHORT", storeX, bot - 4);
+  if (step === 1 || step === 3) {
+    // steady state: the element is replaced by what it behaves like
+    textSize(12); textAlign(CENTER, BOTTOM);
+    if (isRL) {
+      stroke(0, 150, 60); strokeWeight(3);
+      line(storeX - halfW, bot, storeX + halfW, bot);
+      fill(0, 130, 50); noStroke();
+      text("L → SHORT circuit", storeX, bot - 10);
+    } else {
+      stroke(200, 100, 0); strokeWeight(2); fill(255);
+      circle(storeX - halfW, bot, 7);
+      circle(storeX + halfW, bot, 7);
+      fill(190, 90, 0); noStroke();
+      text("C → OPEN circuit", storeX, bot - 10);
     }
+  } else if (isRL) {
+    drawInductorSym(storeX, bot, halfW, false, "L=" + p.L + " H",
+      hiStore ? hiColor : normColor);
   } else {
-    drawCapacitorSym(storeX, bot, 40, false,
-      step === 1 ? "C (→ open)" :
-      step === 3 ? "C (→ open)" :
-      "C=" + fmtC(p.C),
+    drawCapacitorSym(storeX, bot, halfW, false, "C=" + fmtC(p.C),
       hiStore ? hiColor : normColor);
-    if (step === 1 || step === 3) {
-      // draw break (open circuit) over cap
-      stroke(color(200, 100, 0)); strokeWeight(2.5);
-      line(storeX - 28, bot, storeX - 8, bot);
-      line(storeX + 8, bot, storeX + 28, bot);
-      fill(200, 100, 0); noStroke(); textSize(9); textAlign(CENTER, BOTTOM);
-      text("OPEN", storeX, bot - 4);
-    }
   }
 
   // ── Stored energy annotation ──────────────────────────
   if (step === 2) {
     fill(220, 60, 60); noStroke();
-    textSize(11); textAlign(CENTER, TOP);
+    textSize(13); textAlign(CENTER, TOP);
     const label = isRL
       ? "I_L(0⁺) = " + p.v0.toFixed(1) + " A"
       : "V_C(0⁺) = " + p.v0.toFixed(1) + " V";
-    text(label, storeX, bot + 8);
+    text(label, storeX, bot + 20);
   }
   if (step === 3) {
     const isRL2 = (p.L !== null);
     fill(0, 120, 60); noStroke();
-    textSize(11); textAlign(CENTER, TOP);
+    textSize(13); textAlign(CENTER, TOP);
     const label2 = isRL2
       ? "I_L(∞) = " + p.vInf.toFixed(1) + " A"
       : "V_C(∞) = " + p.vInf.toFixed(1) + " V";
-    text(label2, storeX, bot + 8);
+    text(label2, storeX, bot + 20);
   }
 
   // ── Step description text ─────────────────────────────
@@ -300,14 +307,14 @@ function drawCircuit(p) {
 function drawSolutionPanel(p) {
   const px = RIGHT_X + 10;
   const py = 16;
-  const lh = 16;
+  const lh = 18;
 
   fill(40); noStroke(); textAlign(LEFT, TOP);
 
   // Title
-  textSize(12); fill(60, 60, 180);
+  textSize(14); fill(60, 60, 180);
   text("Analysis", px, py);
-  fill(40); textSize(10);
+  fill(40); textSize(12);
 
   const lines = p.stage[step].split('\n');
   for (let i = 0; i < lines.length; i++) {
@@ -320,23 +327,23 @@ function drawSolutionPanel(p) {
     } else {
       fill(40);
     }
-    text(ln, px, py + 22 + i * lh);
+    text(ln, px, py + 24 + i * lh);
   }
 
   // Summary table after step 0
   if (step >= 2) {
-    const ty = py + 22 + lines.length * lh + 10;
-    fill(100); textSize(9);
-    text("─────────────────", px, ty);
-    fill(60, 60, 180); textSize(10);
-    text("Summary so far:", px, ty + 12);
-    fill(40); textSize(10);
+    const ty = py + 24 + lines.length * lh + 6;
+    stroke(190); strokeWeight(1);
+    line(px, ty, RIGHT_X + RIGHT_W - 15, ty);
+    noStroke(); fill(60, 60, 180); textSize(12);
+    text("Summary so far:", px, ty + 9);
+    fill(40);
     const isRL = (p.L !== null);
     const var_ = isRL ? "I_L" : "V_C";
-    if (step >= 2) text(var_ + "(0⁺) = " + p.v0.toFixed(1) + (isRL ? " A" : " V"), px, ty + 26);
-    if (step >= 3) text(var_ + "(∞)  = " + p.vInf.toFixed(1) + (isRL ? " A" : " V"), px, ty + 40);
-    if (step >= 3) text("τ      = " + fmtTau(p.tau()), px, ty + 54);
-    if (step >= 4) { fill(180, 40, 40); text(p.formula, px, ty + 68); }
+    if (step >= 2) text(var_ + "(0⁺) = " + p.v0.toFixed(1) + (isRL ? " A" : " V"), px, ty + 28);
+    if (step >= 3) text(var_ + "(∞) = " + p.vInf.toFixed(1) + (isRL ? " A" : " V"), px, ty + 46);
+    if (step >= 3) text("τ = " + fmtTau(p.tau()), px, ty + 64);
+    if (step >= 4) { fill(180, 40, 40); text(p.formula, px, ty + 82); }
   }
 }
 
@@ -344,7 +351,7 @@ function drawSolutionPanel(p) {
 // GRAPH
 // ─────────────────────────────────────────────────────────
 function drawGraph(p) {
-  const ML = 55, MR = 20, MT = 22, MB = 30;
+  const ML = 55, MR = 20, MT = 14, MB = 38;
   const gx = 5 + ML, gy = circH + MT;
   const gw = CW - 10 - ML - MR, gh = graphH - 4 - MT - MB;
 
@@ -354,9 +361,9 @@ function drawGraph(p) {
   line(gx, gy + gh, gx + gw, gy + gh); // x-axis
 
   // Labels
-  fill(80); noStroke(); textSize(10); textAlign(CENTER, TOP);
-  text("Time (multiples of τ)", gx + gw/2, gy + gh + 16);
-  textAlign(RIGHT, CENTER); textSize(10);
+  fill(80); noStroke(); textSize(12); textAlign(CENTER, TOP);
+  text("Time (multiples of τ)", gx + gw/2, gy + gh + 20);
+  textAlign(CENTER, CENTER); textSize(12);
   const isRL = (p.L !== null);
   push(); translate(gx - 40, gy + gh/2); rotate(-HALF_PI);
   text(isRL ? "I_L(t)  [A]" : "V_C(t)  [V]", 0, 0);
@@ -367,23 +374,23 @@ function drawGraph(p) {
   for (let i = 0; i <= 5; i++) {
     const tx = gx + (i / 5) * gw;
     line(tx, gy + gh, tx, gy + gh + 4);
-    fill(80); noStroke(); textAlign(CENTER, TOP); textSize(9);
+    fill(80); noStroke(); textAlign(CENTER, TOP); textSize(11);
     text(i + "τ", tx, gy + gh + 6);
   }
 
   // y tick marks
-  const yMax = Math.max(p.vInf, p.v0) * 1.15 || 1;
-  for (let i = 0; i <= 4; i++) {
-    const val = (i / 4) * yMax;
+  const yMax = Math.max(p.vInf, p.v0) * 1.25 || 1;   // 5 even steps, headroom above V(∞)
+  for (let i = 0; i <= 5; i++) {
+    const val = (i / 5) * yMax;
     const ty  = gy + gh - (val / yMax) * gh;
-    stroke(200); line(gx - 4, ty, gx + gw, ty);
-    fill(80); noStroke(); textAlign(RIGHT, CENTER); textSize(9);
-    text(val.toFixed(1), gx - 6, ty);
+    stroke(215); strokeWeight(1); line(gx - 4, ty, gx + gw, ty);
+    fill(80); noStroke(); textAlign(RIGHT, CENTER); textSize(11);
+    text(isRL ? val.toFixed(1) : val.toFixed(0), gx - 7, ty);
   }
 
   // Only draw curve from step 1 onward
   if (step === 0) {
-    fill(120); noStroke(); textAlign(CENTER, CENTER); textSize(11);
+    fill(120); noStroke(); textAlign(CENTER, CENTER); textSize(12);
     text("(Press 'Step Through Analysis' to see the response curve)", gx + gw/2, gy + gh/2);
     return;
   }
@@ -405,7 +412,7 @@ function drawGraph(p) {
 
   // Animate a dot on the curve (step 4)
   if (step === 4 && isAnimating) {
-    const tCurrent = (animTime % (5.5 * tau));
+    const tCurrent = (animTime % 5.5) * tau;   // one sweep takes 5.5 s for every preset
     const frac     = min(tCurrent / tMax, 1);
     const v        = vInf + (v0 - vInf) * exp(-tCurrent / tau);
     const dotX     = gx + frac * gw;
@@ -422,16 +429,17 @@ function drawGraph(p) {
   if (step >= 3) line(gx, yVInf, gx + gw, yVInf);
   setLineDash([]);
 
-  // Labels for reference lines
+  // Labels for reference lines: V(0⁺) at the right end and V(∞) at the left end,
+  // where the curve is far from the line
   if (step >= 2) {
-    fill(200, 100, 0); noStroke(); textAlign(LEFT, BOTTOM); textSize(9);
+    fill(200, 100, 0); noStroke(); textAlign(RIGHT, BOTTOM); textSize(12);
     const lab0 = isRL ? "I(0⁺)=" + v0.toFixed(1) : "V(0⁺)=" + v0.toFixed(1);
-    text(lab0, gx + 2, yV0 - 2);
+    text(lab0, gx + gw - 4, yV0 - 3);
   }
   if (step >= 3) {
-    fill(0, 140, 60); noStroke(); textAlign(LEFT, TOP); textSize(9);
+    fill(0, 140, 60); noStroke(); textAlign(LEFT, BOTTOM); textSize(12);
     const labInf = isRL ? "I(∞)=" + vInf.toFixed(1) : "V(∞)=" + vInf.toFixed(1);
-    text(labInf, gx + 2, yVInf + 2);
+    text(labInf, gx + 6, yVInf - 3);
   }
 
   strokeWeight(1);
@@ -445,28 +453,26 @@ function drawControls(p) {
   drawBtn(btnStep);
   drawBtn(btnReset);
 
-  // Preset buttons label
-  fill(80); noStroke(); textSize(10); textAlign(RIGHT, TOP);
-  text("Presets:", CW - 2*(108+8) + 2, circH + graphH + 10);
-  for (const b of presetBtns) drawBtn(b, b.action === (() => {}) || preset === PRESETS.findIndex(pr => pr.name.split('\n')[0] === b.label));
+  // Preset buttons with their label
+  const pb = presetBtns[0];
+  fill(80); noStroke(); textSize(12); textAlign(LEFT, CENTER);
+  text("Presets:", 14, pb.y + pb.h/2);
+  for (const b of presetBtns) drawBtn(b, true);
 
-  // Step indicator dots
-  const dotY = circH + graphH + ctrlH - 18;
+  // Step indicator dots, right of the Reset button
+  const dotY = btnStep.y + btnStep.h/2;
   for (let i = 0; i < NUM_STEPS; i++) {
-    const dx = 310 + i * 24;
-    if (i === step) { fill(60, 110, 200); } else { fill(180); }
-    noStroke(); circle(dx, dotY, 12);
-    fill(255); textSize(8); textAlign(CENTER, CENTER);
+    const dx = 370 + i * 28;
+    if (i === step) { fill(60, 110, 200); } else { fill(140); }
+    noStroke(); circle(dx, dotY, 18);
+    fill(255); textSize(11); textAlign(CENTER, CENTER);
     text(i + 1, dx, dotY);
   }
-  fill(80); textSize(9); textAlign(LEFT, CENTER);
-  text("Steps:", 275, dotY);
+  fill(80); textSize(12); textAlign(LEFT, CENTER);
+  text("Steps:", 312, dotY);
 }
 
 function drawBtn(b, active) {
-  const isActive = (active === undefined)
-    ? false
-    : active;
   const isPreset = (active !== undefined);
 
   if (b.hover) { fill(200, 215, 255); }
@@ -474,14 +480,14 @@ function drawBtn(b, active) {
   else { fill(230); }
 
   stroke(160); strokeWeight(1); rect(b.x, b.y, b.w, b.h, 5);
-  fill(40); noStroke(); textAlign(CENTER, CENTER); textSize(10);
+  fill(40); noStroke(); textAlign(CENTER, CENTER); textSize(12);
   text(b.label, b.x + b.w/2, b.y + b.h/2);
 }
 
 // ─────────────────────────────────────────────────────────
 // CIRCUIT COMPONENT SYMBOLS
 // ─────────────────────────────────────────────────────────
-function drawBatterySymbol(x, cy, halfH, volts) {
+function drawBatterySymbol(x, cy, halfH, label) {
   strokeWeight(2.5); stroke(40);
   line(x, cy - halfH, x, cy - 6);
   line(x, cy + 6,     x, cy + halfH);
@@ -491,59 +497,44 @@ function drawBatterySymbol(x, cy, halfH, volts) {
   // - plate (shorter)
   line(x - 6,  cy + 6, x + 6,  cy + 6);
   // +/- labels
-  fill(60, 60, 180); noStroke(); textSize(9); textAlign(LEFT, CENTER);
+  fill(60, 60, 180); noStroke(); textSize(13); textAlign(LEFT, CENTER);
   text("+", x + 12, cy - 8);
   textAlign(LEFT, CENTER);
   text("−", x + 12, cy + 8);
   // voltage label
-  fill(80); textSize(10); textAlign(RIGHT, CENTER);
-  text("V_S=" + volts + "V", x - 14, cy);
+  fill(60); textSize(12); textAlign(RIGHT, CENTER);
+  text(label, x - 14, cy);
 }
 
-function drawSwitch(x, y, step) {
-  // switch is on the top wire at corner rx,top
-  const sx = x - 50, ex = x;
+function drawSwitch(x1, x2, y, step) {
+  // pivot at x1, contact at x2, both on the top wire
+  const closed = step >= 2;   // steps 1 and 2 show the circuit before t = 0
   stroke(40); strokeWeight(2.5);
-  // pivot point
-  const pivX = sx + 10;
-  // draw short circle at pivot
-  fill(255); circle(pivX, y, 5);
-  fill(255); circle(ex - 5, y, 5);
+  if (closed) line(x1, y, x2, y);
+  else        line(x1, y, x2 - 5, y - 18);
+  fill(255); strokeWeight(2);
+  circle(x1, y, 7); circle(x2, y, 7);
 
-  if (step === 0) {
-    // open switch: angled line
-    stroke(40);
-    line(pivX, y, ex - 10, y - 16);
-    // label
-    fill(80); noStroke(); textSize(9); textAlign(CENTER, TOP);
-    text("SW (opens t=0)", (sx + ex)/2, y + 5);
-  } else {
-    // closed switch: straight line
-    stroke(40);
-    line(pivX, y, ex - 5, y);
-    fill(0, 150, 60); noStroke(); textSize(9); textAlign(CENTER, TOP);
-    text("SW closed (t≥0)", (sx + ex)/2, y + 5);
-  }
+  noStroke(); textSize(12); textAlign(CENTER, TOP);
+  if (closed) fill(0, 130, 50); else fill(80);
+  text(closed ? "SW closed (t ≥ 0)" : step === 1 ? "SW open (t < 0)" : "SW closes at t = 0",
+       (x1 + x2) / 2, y + 9);
 }
 
-function drawResistorSym(x, cy, halfH, vert, label) {
-  const w = 14;
-  stroke(40); strokeWeight(2);
-  if (vert) {
-    line(x, cy - halfH, x, cy - halfH + 4);
-    line(x, cy + halfH - 4, x, cy + halfH);
-    // zigzag
-    let yy = cy - halfH + 4;
-    const seg = (halfH * 2 - 8) / 8;
-    for (let i = 0; i < 8; i++) {
-      const nx = (i % 2 === 0) ? x + w : x - w;
-      line(x + (i % 2 === 0 ? -w : w), yy, nx, yy + seg);
-      yy += seg;
-    }
-    // label
-    fill(60); noStroke(); textSize(9); textAlign(LEFT, CENTER);
-    text(label, x + w + 4, cy);
-  }
+// Zigzag resistor; (x, y) is its centre, vert selects the orientation
+function drawResistorSym(x, y, halfL, vert, label) {
+  const w = 8, n = 6, lead = 5;
+  const seg = (halfL * 2 - 2 * lead) / n;
+  const pt  = (along, off) => vert ? vertex(x + off, y - halfL + along) : vertex(x - halfL + along, y + off);
+  stroke(40); strokeWeight(2); noFill();
+  beginShape();
+  pt(0, 0); pt(lead, 0);
+  for (let i = 0; i < n; i++) pt(lead + (i + 0.5) * seg, i % 2 === 0 ? w : -w);
+  pt(2 * halfL - lead, 0); pt(2 * halfL, 0);
+  endShape();
+  fill(60); noStroke(); textSize(12);
+  if (vert) { textAlign(LEFT, CENTER);   text(label, x + w + 6, y); }
+  else      { textAlign(CENTER, BOTTOM); text(label, x, y - w - 4); }
 }
 
 function drawCapacitorSym(cx, y, halfW, horiz, label, col) {
@@ -556,8 +547,8 @@ function drawCapacitorSym(cx, y, halfW, horiz, label, col) {
     line(cx - 4, y - 14, cx - 4, y + 14);
     line(cx + 4, y - 14, cx + 4, y + 14);
     // label below
-    fill(col || color(60)); noStroke(); textSize(9); textAlign(CENTER, BOTTOM);
-    text(label, cx, y - 16);
+    fill(col || color(60)); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
+    text(label, cx, y - 17);
   }
 }
 
@@ -573,8 +564,8 @@ function drawInductorSym(cx, y, halfW, horiz, label, col) {
       noFill(); arc(ax, y, arcW, arcW * 1.5, PI, 0);
     }
     // label
-    fill(col || color(60)); noStroke(); textSize(9); textAlign(CENTER, BOTTOM);
-    text(label, cx, y - 12);
+    fill(col || color(60)); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
+    text(label, cx, y - 15);
   }
 }
 
@@ -610,12 +601,12 @@ function setLineDash(arr) {
   drawingContext.setLineDash(arr);
 }
 function fmtR(r) {
-  return r >= 1000 ? (r/1000).toFixed(0) + "kΩ" : r.toFixed(0) + "Ω";
+  return r >= 1000 ? +(r/1000).toFixed(1) + " kΩ" : r.toFixed(0) + " Ω";
 }
 function fmtC(c) {
-  return c >= 1e-3 ? (c*1e3).toFixed(0) + "mF"
-       : c >= 1e-6 ? (c*1e6).toFixed(0) + "µF"
-       : (c*1e9).toFixed(0) + "nF";
+  return c >= 1e-3 ? (c*1e3).toFixed(0) + " mF"
+       : c >= 1e-6 ? (c*1e6).toFixed(0) + " µF"
+       : (c*1e9).toFixed(0) + " nF";
 }
 function fmtTau(tau) {
   return tau >= 1   ? tau.toFixed(2) + " s"

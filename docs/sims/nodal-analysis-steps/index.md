@@ -5,7 +5,7 @@ description: Work through a circuit with two unknown node voltages in six steps,
 
 # Nodal Analysis Steps
 
-<iframe src="main.html" title="Nodal Analysis Steps" height="565px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="Nodal Analysis Steps" height="509px" width="100%" scrolling="no"></iframe>
 
 [Run the Nodal Analysis Steps MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 

@@ -62,7 +62,7 @@ In the model below, predict what happens when you double the plate separation at
 #### Diagram: Parallel Plate Capacitor
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/parallel-plate-capacitor/main.html" title="Parallel plate capacitor model" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/parallel-plate-capacitor/main.html" title="Parallel plate capacitor model" width="100%" height="444px" scrolling="no"></iframe>
 </div>
 
 ### The Capacitor Current and Voltage Relationship
@@ -91,7 +91,7 @@ Components with no memory follow a single current-voltage curve. The chart below
 #### Diagram: Resistor and Diode I-V Characteristics
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/iv-characteristics/main.html" title="Current-voltage curves of a resistor and a diode" width="100%" height="450px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/iv-characteristics/main.html" title="Current-voltage curves of a resistor and a diode" width="100%" height="399px" scrolling="no"></iframe>
 </div>
 
 ## 5.2 Energy Stored in a Capacitor
@@ -164,7 +164,7 @@ In the model below, set \(C_1 = 10\) μF and \(C_2 = 20\) μF with \(C_3\) switc
 #### Diagram: Capacitor Combinations
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/capacitor-combinations/main.html" title="Capacitors in series and parallel" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/capacitor-combinations/main.html" title="Capacitors in series and parallel" width="100%" height="474px" scrolling="no"></iframe>
 </div>
 
 ## 5.4 The Inductor
@@ -204,7 +204,7 @@ The sketch below shows how the inductor schematic symbol is drawn at different o
 #### Diagram: Inductor Explorer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/inductor/main.html" title="Inductor schematic symbols" width="100%" height="510px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/inductor/main.html" title="Inductor schematic symbols" width="100%" height="514px" scrolling="no"></iframe>
 </div>
 
 ## 5.5 Energy Stored in an Inductor
@@ -321,7 +321,7 @@ In the model below, predict what happens to \(M\) and the induced voltage as you
 #### Diagram: Mutual Inductance and Transformers
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/mutual-inductance/main.html" title="Mutual inductance between two coils" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/mutual-inductance/main.html" title="Mutual inductance between two coils" width="100%" height="434px" scrolling="no"></iframe>
 </div>
 
 ## 5.8 Real vs. Ideal Components
@@ -373,7 +373,7 @@ In the model below, predict which way the SRF moves when you raise the ESL, then
 #### Diagram: Real Capacitor Model
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/real-capacitor-model/main.html" title="Impedance of real and ideal capacitors" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/real-capacitor-model/main.html" title="Impedance of real and ideal capacitors" width="100%" height="444px" scrolling="no"></iframe>
 </div>
 
 ## 5.9 Signal Fundamentals
@@ -823,7 +823,7 @@ In the model below, predict the voltage ratio for +6 dB, then switch between vol
 #### Diagram: Decibel Scale Explorer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/decibel-scale/main.html" title="Decibel and ratio calculator" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/decibel-scale/main.html" title="Decibel and ratio calculator" width="100%" height="484px" scrolling="no"></iframe>
 </div>
 
 ### Human Hearing Range

@@ -1,4 +1,5 @@
 // Simple Series Circuit with Digital Current Meter
+// CANVAS_HEIGHT: 480
 // This simulation shows a 5V battery, digital current meter, LED, and potentiometer
 // The LED brightness changes with current (0-20mA) controlled by the potentiometer
 // Following standard MicroSim layout with responsive design
@@ -43,7 +44,7 @@ function setup() {
   
   // Create potentiometer control slider (0-1000 ohms)
   potSlider = createSlider(100, 1000, 500, 10);
-  potSlider.position(sliderLeftMargin, drawHeight + 35);
+  potSlider.position(sliderLeftMargin, drawHeight + 45);
   potSlider.size(containerWidth - sliderLeftMargin - 25);
   
   // Create reset button
@@ -200,10 +201,10 @@ function drawDigitalMeter(x, y, w, h, current) {
   text(currentMA + ' mA', x + w/2, y + h/2);
   
   // Meter label
-  fill('white');
-  textSize(10);
+  fill('black');
+  textSize(12);
   textAlign(CENTER, TOP);
-  text('CURRENT METER', x + w/2, y + h + 2);
+  text('CURRENT METER', x + w/2, y + h + 6);
   
   pop();
 }
@@ -242,9 +243,9 @@ function drawLED(x, y, size, current) {
   // LED label
   fill('black');
   noStroke();
-  textAlign(CENTER, TOP);
-  textSize(12);
-  text('LED', x + size/2, y + size + 15);
+  textAlign(LEFT, CENTER);
+  textSize(14);
+  text('LED', x + size + 10, y + size/2);
   
   pop();
 }
@@ -292,10 +293,10 @@ function drawControlLabels() {
   textAlign(LEFT, CENTER);
   
   // Potentiometer resistance label
-  text('Pot Resistance: ' + potSlider.value() + 'Ω', 10, drawHeight + 40);
+  text('Pot Resistance: ' + potSlider.value() + 'Ω', 10, drawHeight + 55);
   
   // Circuit information
-  text('Total R: ' + (fixedResistance + potSlider.value()) + 'Ω', 10, drawHeight + 60);
+  text('Total R: ' + (fixedResistance + potSlider.value()) + 'Ω', 80, drawHeight + 21);
 }
 
 function resetCircuit() {

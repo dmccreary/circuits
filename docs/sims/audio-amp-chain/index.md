@@ -5,7 +5,7 @@ description: Follow a microphone signal through a preamp, mixer and power amplif
 
 # Audio Amplifier Chain
 
-<iframe src="main.html" title="Audio Amplifier Chain" height="630px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="Audio Amplifier Chain" height="424px" width="100%" scrolling="no"></iframe>
 
 [Run the Audio Amplifier Chain MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 
@@ -24,7 +24,7 @@ Each block shows its output level in dBV, where 0 dBV is 1 V RMS. Gains in decib
 
 ## Limitations
 
-The mixer has unity gain, and the power stage applies only the master volume, so this model never reaches its +20 dBV power amplifier limit. Only the clipping stage is drawn with flattened peaks. The later stages carry the reduced level but are drawn as clean sine waves, although a real clipped signal stays clipped. **Show noise floor** adds noise that is much larger than a real preamp would produce, to make it visible.
+The mixer has unity gain, and the power stage applies only the master volume, so this model never reaches its +20 dBV power amplifier limit. Clipping is drawn as a sharp cut at the limit, and the later stages carry the flattened wave. **Show noise floor** starts with noise at −90 dBV at the microphone, and each gain stage amplifies it along with the signal.
 
 ## Related Chapters
 

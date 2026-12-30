@@ -241,7 +241,8 @@ function drawPlane(px, py, size) {
   // a: beside the blue segment, on the side away from the point
   if (Math.abs(a) * u > 14) tag('a', (cx + zx) / 2, cy + (b >= 0 ? 15 : -15), REAL_COLOR);
   // b: beside the green segment, on the side away from the point
-  if (Math.abs(b) * u > 14) tag('b', cx + (a >= 0 ? -13 : 13), (cy + zy) / 2, IMAG_TEXT);
+  // and beyond the tick labels of the imaginary axis
+  if (Math.abs(b) * u > 14) tag('b', cx + (a >= 0 ? -34 : 34), (cy + zy) / 2, IMAG_TEXT);
   if (r * u > 30) {
     // r: beside the vector, on the side facing the imaginary axis
     // (or the other side when the vector lies almost on that axis, to stay clear of the b tag)

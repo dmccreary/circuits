@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 500 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,46 +7,88 @@
     <title>RMS Calculation</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* The canvas and the sliders share this box, so they stay lined up */
+        main { display: block; position: relative; margin: 0 auto; max-width: 710px; }
         canvas { display: block; }
+        input[type=range] { margin: 0; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // RMS Calculation MicroSim
 // Chapter 5: Passive Components
 // AC vs DC power — prove RMS gives equal average power
 
-const CANVAS_WIDTH   = 670;
-const DRAW_HEIGHT    = 360;
-const CONTROL_HEIGHT = 90;
+const DRAW_HEIGHT    = 388;
+const CONTROL_HEIGHT = 112;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
+
+// The canvas follows the frame width between these limits
+const MIN_WIDTH = 600, MAX_WIDTH = 710;
+let canvasWidth = 670;
 
 let vpSlider, rSlider;
 let animTime = 0;
-let isAnimating = true;
-let startBtn = { x: 0, y: 0, w: 90, h: 24 };
+let isAnimating = false;   // animations start stopped
 
-// Layout
-const LEFT_X  = 8,    LEFT_W  = 300;
-const RIGHT_X = 318,  RIGHT_W = 344;
-const GRAPH_Y = 210,  GRAPH_H = 135;
+// The 50 Hz signal is animated 100 times slower than real time. At full speed it
+// turns almost a whole cycle per screen refresh, which looks like random jumping.
+const SLOW_MOTION = 0.01;
+
+// Control rows (centre lines) and the space kept for slider labels
+const ROW1 = DRAW_HEIGHT + 21, ROW2 = DRAW_HEIGHT + 47, ROW3 = DRAW_HEIGHT + 84;
+const LABEL_W = 190;
+const EQN_W = 232;    // equations to the right of the sliders
+let startBtn = { x: 12, y: ROW3 - 13, w: 90, h: 26 };
+
+// Layout (panel widths are set from the canvas width)
+const PANEL_H = 212;
+const GRAPH_Y = PANEL_H + 10, GRAPH_H = DRAW_HEIGHT - GRAPH_Y - 4;
+let leftX = 4, panelW, rightX;
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
-    textFont('monospace');
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
+    textFont('Menlo, Consolas, monospace');
 
-    let sy = DRAW_HEIGHT + 14;
-    vpSlider = createSlider(1, 20, 10, 1);
-    vpSlider.position(160, sy); vpSlider.size(160); vpSlider.style('cursor','pointer');
-
-    rSlider = createSlider(100, 10000, 1000, 100);
-    rSlider.position(160, sy + 32); rSlider.size(160); rSlider.style('cursor','pointer');
-
-    startBtn.x = 360; startBtn.y = sy + 20; startBtn.w = 90; startBtn.h = 24;
+    vpSlider = makeSlider(1, 20, 10, 1);
+    rSlider  = makeSlider(100, 10000, 1000, 100);
+    layoutControls();
 }
 
+function updateCanvasSize() {
+    canvasWidth = constrain(document.querySelector('main').clientWidth, MIN_WIDTH, MAX_WIDTH);
+    panelW = (canvasWidth - 12) / 2;
+    rightX = leftX + panelW + 4;
+}
+
+function layoutControls() {
+    let w = canvasWidth - EQN_W - 20 - LABEL_W;
+    placeSlider(vpSlider, LABEL_W, ROW1, w);
+    placeSlider(rSlider, LABEL_W, ROW2, w);
+}
+
+function makeSlider(lo, hi, val, step) {
+    let s = createSlider(lo, hi, val, step);
+    s.parent(document.querySelector('main'));
+    s.style('cursor', 'pointer');
+    return s;
+}
+
+// Centre the slider track on height cy
+function placeSlider(s, x, cy, w) {
+    s.size(w);
+    s.position(x, cy - s.elt.offsetHeight / 2);
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    layoutControls();
+}
 function draw() {
     let Vp   = vpSlider.value();
     let R    = rSlider.value();
@@ -53,7 +96,7 @@ function draw() {
     let f    = 50; // 50 Hz display
     let omega = TWO_PI * f;
 
-    if (isAnimating) animTime += deltaTime / 1000;
+    if (isAnimating) animTime += deltaTime / 1000 * SLOW_MOTION;
 
     let Vac  = Vp * sin(omega * animTime);
     let Pac_inst = (Vac * Vac) / R;
@@ -61,111 +104,121 @@ function draw() {
     let Pdc  = (Vrms * Vrms) / R;      // same as Pavg
 
     background(240);
-    drawACPanel(Vp, Vrms, R, Vac, Pac_inst, Pavg, omega);
+    textAlign(LEFT, BASELINE);
+    drawACPanel(Vp, Vrms, R, Vac, Pac_inst, Pavg);
     drawDCPanel(Vrms, R, Pdc);
-    drawPowerGraphs(Vp, Vrms, R, Pavg, omega);
+    drawPowerGraphs(Vp, R, Pavg, omega);
     drawControls(Vp, Vrms, R, Pavg);
 }
 
-function drawACPanel(Vp, Vrms, R, Vac, Pac, Pavg, omega) {
-    fill(255, 248, 248); stroke(180); strokeWeight(1);
-    rect(LEFT_X, 6, LEFT_W - 2, 196, 6);
-
-    noStroke(); fill(200,60,60); textSize(12); textAlign(CENTER);
-    text("AC Circuit", LEFT_X + LEFT_W / 2, 22);
-
-    // Schematic: source ~ -- R -- loop
-    let cx = LEFT_X + LEFT_W / 2;
-    let cy = 110;
-    // Box
+// Loop of wire with a resistor in the top side. The left side is left open
+// between y1 and y2 for the source symbol. Returns the x position of the source.
+function drawLoop(cx, R, y1, y2) {
+    let x0 = cx - 85, x1 = cx + 85, top = 46, bot = 124;
+    let r0 = cx - 24, r1 = cx + 24;      // resistor ends
     stroke(100); strokeWeight(1.5); noFill();
-    rect(cx - 90, cy - 50, 180, 100, 4);
-    // Source symbol (circle with ~)
-    stroke(200,60,60); fill(255,240,240);
-    ellipse(cx - 55, cy, 28, 28);
-    noStroke(); fill(200,60,60); textSize(13); textAlign(CENTER,CENTER);
-    text("~", cx - 55, cy);
+    line(x0, top, r0, top);
+    line(r1, top, x1, top);
+    line(x1, top, x1, bot);
+    line(x1, bot, x0, bot);
+    line(x0, bot, x0, y2);
+    line(x0, y1, x0, top);
+
     // Resistor
     stroke(180,100,0); strokeWeight(2); noFill();
-    let rx = cx + 20, ry = cy - 50;
     beginShape();
-    for (let i = 0; i < 6; i++) vertex(rx - 22 + i*8, ry + (i%2===0 ? -8 : 8));
-    vertex(rx + 22, ry + 8);
+    vertex(r0, top);
+    for (let i = 0; i < 6; i++) vertex(r0 + 4 + i * 8, top + (i % 2 === 0 ? -8 : 8));
+    vertex(r1, top);
     endShape();
-    stroke(100); strokeWeight(1.5);
-    line(cx - 90, cy, cx - 69, cy);   // left wire to source
-    line(cx - 41, cy, cx + 90, cy);   // right wire to R top-right
-    // Resistor leads vertical
-    line(rx - 22, ry, rx - 22, cy);
-    line(rx + 22, ry, rx + 22, cy);
+    noStroke(); fill(150,80,0); textSize(11); textAlign(CENTER);
+    text("R = " + fmtR(R), cx, top + 23);
+    return x0;
+}
+
+function drawACPanel(Vp, Vrms, R, Vac, Pac, Pavg) {
+    fill(255, 248, 248); stroke(180); strokeWeight(1);
+    rect(leftX, 4, panelW, PANEL_H, 6);
+
+    let cx = leftX + panelW / 2;
+    noStroke(); fill(200,60,60); textSize(14); textAlign(CENTER);
+    text("AC Circuit", cx, 23);
+
+    // Schematic: source ~ -- R -- loop
+    let sy = 85;
+    let sx = drawLoop(cx, R, sy - 15, sy + 15);
+    // Source symbol (circle with ~)
+    stroke(200,60,60); strokeWeight(1.5); fill(255,240,240);
+    ellipse(sx, sy, 30, 30);
+    noFill();
+    beginShape();
+    for (let i = -8; i <= 8; i++) vertex(sx + i, sy - 4 * sin(i / 8 * PI));
+    endShape();
 
     // Instantaneous values
-    noStroke(); fill(200,60,60); textSize(10); textAlign(CENTER);
-    text("Vac = " + Vac.toFixed(2) + " V", cx, cy + 65);
-    fill(40);
-    text("Vp = " + vpSlider.value() + "V   Vrms = " + Vrms.toFixed(2) + "V", cx, cy + 79);
+    noStroke(); fill(200,60,60); textSize(11); textAlign(LEFT);
+    text("Vac = " + Vac.toFixed(2) + " V", sx + 26, sy + 16);
+    fill(40); textAlign(CENTER);
+    text("Vp = " + Vp + " V   Vrms = " + Vrms.toFixed(2) + " V", cx, 146);
 
     // Power display
     fill(255,240,200); stroke(200,160,0); strokeWeight(1);
-    rect(LEFT_X + 8, cy + 90, LEFT_W - 18, 48, 4);
-    noStroke(); fill(150,100,0); textSize(10); textAlign(LEFT);
-    text("P_inst = V²/R = " + Pac.toFixed(3) + " W", LEFT_X + 14, cy + 107);
-    text("P_avg  = Vp²/2R = " + Pavg.toFixed(4) + " W", LEFT_X + 14, cy + 123);
+    rect(leftX + 8, 160, panelW - 16, 48, 4);
+    noStroke(); fill(130,85,0); textSize(11); textAlign(LEFT);
+    text("P_inst = V²/R   = " + fmtW(Pac), leftX + 18, 180);
+    text("P_avg  = Vp²/2R = " + fmtW(Pavg), leftX + 18, 198);
 }
 
 function drawDCPanel(Vrms, R, Pdc) {
     fill(240, 248, 255); stroke(180); strokeWeight(1);
-    rect(RIGHT_X, 6, RIGHT_W - 6, 196, 6);
+    rect(rightX, 4, panelW, PANEL_H, 6);
 
+    let cx = rightX + panelW / 2;
+    noStroke(); fill(60,100,200); textSize(14); textAlign(CENTER);
+    text("Equivalent DC Circuit", cx, 23);
+
+    // DC battery symbol: long plate +, short plate -
+    let sy = 85;
+    let sx = drawLoop(cx, R, sy - 9, sy + 9);
+    stroke(60,100,200); strokeWeight(2);
+    line(sx - 14, sy - 9, sx + 14, sy - 9);
+    line(sx - 7,  sy - 3, sx + 7,  sy - 3);
+    line(sx - 14, sy + 3, sx + 14, sy + 3);
+    line(sx - 7,  sy + 9, sx + 7,  sy + 9);
     noStroke(); fill(60,100,200); textSize(12); textAlign(CENTER);
-    text("Equivalent DC Circuit", RIGHT_X + RIGHT_W / 2, 22);
-
-    let cx = RIGHT_X + RIGHT_W / 2;
-    let cy = 110;
-    // Box
-    stroke(100); strokeWeight(1.5); noFill();
-    rect(cx - 90, cy - 50, 180, 100, 4);
-    // DC battery symbol
-    stroke(60,100,200); fill(230,240,255);
-    rect(cx - 69, cy - 14, 28, 28, 3);
-    noStroke(); fill(60,100,200); textSize(10); textAlign(CENTER,CENTER);
-    text(Vrms.toFixed(2)+"V", cx - 55, cy);
-    // Resistor
-    stroke(180,100,0); strokeWeight(2); noFill();
-    let rx = cx + 20, ry = cy - 50;
-    beginShape();
-    for (let i = 0; i < 6; i++) vertex(rx - 22 + i*8, ry + (i%2===0 ? -8 : 8));
-    vertex(rx + 22, ry + 8);
-    endShape();
-    stroke(100); strokeWeight(1.5);
-    line(cx - 90, cy, cx - 69, cy);
-    line(cx - 41, cy, cx + 90, cy);
-    line(rx - 22, ry, rx - 22, cy);
-    line(rx + 22, ry, rx + 22, cy);
+    text("+", sx - 22, sy - 8);
 
     // Values
-    noStroke(); fill(60,100,200); textSize(10); textAlign(CENTER);
-    text("Vdc = Vrms = " + Vrms.toFixed(2) + " V", cx, cy + 65);
+    textSize(11); textAlign(LEFT);
+    text("Vdc = " + Vrms.toFixed(2) + " V", sx + 26, sy + 16);
+    textAlign(CENTER);
+    text("Vdc = Vrms = " + Vrms.toFixed(2) + " V", cx, 146);
 
     // Power display
     fill(220,240,255); stroke(100,140,200); strokeWeight(1);
-    rect(RIGHT_X + 8, cy + 90, RIGHT_W - 18, 48, 4);
-    noStroke(); fill(30,60,150); textSize(10); textAlign(LEFT);
-    text("P = Vdc²/R = " + Pdc.toFixed(4) + " W", RIGHT_X + 14, cy + 107);
-    fill(0,120,0); textSize(11);
-    text("= P_avg (AC) ✓", RIGHT_X + 14, cy + 123);
+    rect(rightX + 8, 160, panelW - 16, 48, 4);
+    noStroke(); fill(30,60,150); textSize(11); textAlign(LEFT);
+    text("P = Vdc²/R = " + fmtW(Pdc), rightX + 18, 180);
+    fill(0,110,0);
+    text("= P_avg (AC) ✓", rightX + 18, 198);
 }
 
-function drawPowerGraphs(Vp, Vrms, R, Pavg, omega) {
-    let px = LEFT_X, py = GRAPH_Y, pw = CANVAS_WIDTH - 18, ph = GRAPH_H;
+function drawPowerGraphs(Vp, R, Pavg, omega) {
+    let px = leftX, py = GRAPH_Y, pw = canvasWidth - 8, ph = GRAPH_H;
     fill(255); stroke(180); strokeWeight(1);
     rect(px, py, pw, ph, 6);
 
-    noStroke(); fill(40); textSize(10); textAlign(CENTER);
-    text("Instantaneous Power Comparison", px + pw / 2, py + 14);
+    // Title, with the curve names on either side of it
+    noStroke(); fill(40); textSize(12); textAlign(CENTER);
+    text("Instantaneous Power Comparison", px + pw / 2, py + 17);
+    textSize(11); textAlign(LEFT);
+    fill(200,85,20);
+    text("── AC power P(t)", px + 12, py + 17);
+    fill(40,130,40); textAlign(RIGHT);
+    text("╌╌ P_avg = DC power", px + pw - 12, py + 17);
 
-    let plotX = px + 50, plotY = py + 22;
-    let plotW = pw - 60, plotH = ph - 36;
+    let plotX = px + 74, plotY = py + 32;
+    let plotW = pw - 86, plotH = ph - 44;
     let Pmax  = (Vp * Vp) / R;
     let steps = 300;
     let cycles = 2.5;
@@ -190,52 +243,58 @@ function drawPowerGraphs(Vp, Vrms, R, Pavg, omega) {
     }
     endShape();
 
-    // Pavg line (dashed green)
+    // DC power (constant light blue band) under the Pavg line (dashed green), so both show
     let avgY = map(Pavg, 0, Pmax, plotY + plotH, plotY);
-    stroke(60, 160, 60); strokeWeight(2);
+    stroke(120, 160, 240, 170); strokeWeight(6);
+    line(plotX, avgY, plotX + plotW, avgY);
+    stroke(40, 130, 40); strokeWeight(2);
     drawingContext.setLineDash([6, 4]);
     line(plotX, avgY, plotX + plotW, avgY);
     drawingContext.setLineDash([]);
 
-    // DC power (constant blue)
-    stroke(60, 100, 200); strokeWeight(2.5);
-    line(plotX, avgY, plotX + plotW, avgY);
-
-    // Labels
-    noStroke(); fill(220,100,30); textSize(9); textAlign(LEFT);
-    text("AC power P(t)", plotX + 4, plotY + 12);
-    fill(60,160,60);
-    text("P_avg = DC power", plotX + 4, plotY + 24);
-
     // Y axis labels
-    fill(100); textSize(8); textAlign(RIGHT);
-    text(Pmax.toFixed(3)+" W", plotX - 2, plotY + 4);
-    text(Pavg.toFixed(3)+" W", plotX - 2, avgY + 4);
-    text("0", plotX - 2, plotY + plotH);
+    noStroke(); fill(80); textSize(11); textAlign(RIGHT);
+    text(fmtW(Pmax), plotX - 5, plotY + 4);
+    text(fmtW(Pavg), plotX - 5, avgY + 4);
+    text("0", plotX - 5, plotY + plotH + 4);
 }
 
 function drawControls(Vp, Vrms, R, Pavg) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth - 1, CONTROL_HEIGHT - 1);
 
-    noStroke(); fill(50); textSize(11); textAlign(RIGHT);
-    text("Vp: " + Vp + " V   (Vrms=" + Vrms.toFixed(2) + "V)", 155, DRAW_HEIGHT + 26);
-    text("R:  " + (R >= 1000 ? (R/1000).toFixed(1)+"kΩ" : R+"Ω"), 155, DRAW_HEIGHT + 58);
+    // Slider labels: name and value to the left of each track
+    noStroke(); fill(50); textSize(11); textAlign(RIGHT, CENTER);
+    text("Peak voltage Vp: " + Vp + " V", LABEL_W - 12, ROW1);
+    text("Resistance R: " + fmtR(R), LABEL_W - 12, ROW2);
 
     // Equation reminder
-    noStroke(); fill(80); textSize(10); textAlign(LEFT);
-    text("Vrms = Vp / √2 = " + Vrms.toFixed(3) + " V    Pavg = Vrms²/R = " + Pavg.toFixed(4) + " W",
-        170, DRAW_HEIGHT + 26);
-    fill(120); textSize(9);
-    text("AC average power = DC power when Vdc = Vrms  →  that's why RMS is the useful measure", 170, DRAW_HEIGHT + 42);
+    let ex = canvasWidth - EQN_W;
+    noStroke(); fill(60); textAlign(LEFT, CENTER);
+    text("Vrms = Vp / √2 = " + Vrms.toFixed(3) + " V", ex, ROW1);
+    text("Pavg = Vrms²/R = " + fmtW(Pavg), ex, ROW2);
+    fill(90);
+    text("AC average power = DC power when Vdc = Vrms.", startBtn.x + startBtn.w + 20, ROW3 - 8);
+    text("That is why RMS is the useful measure.", startBtn.x + startBtn.w + 20, ROW3 + 9);
 
     // Start/Stop
     fill(isAnimating ? color(60,120,200) : color(80,140,80));
     stroke(isAnimating ? color(40,90,170) : color(50,100,50));
     strokeWeight(1);
     rect(startBtn.x, startBtn.y, startBtn.w, startBtn.h, 4);
-    noStroke(); fill(255); textSize(10); textAlign(CENTER,CENTER);
+    noStroke(); fill(255); textSize(12); textAlign(CENTER,CENTER);
     text(isAnimating ? "Stop" : "Start", startBtn.x + startBtn.w/2, startBtn.y + startBtn.h/2);
+    textAlign(LEFT, BASELINE);
+}
+
+function fmtR(R) {
+    return R >= 1000 ? (R/1000).toFixed(1) + " kΩ" : R + " Ω";
+}
+// Watts with a prefix, so small powers do not round to 0.000 W
+function fmtW(P) {
+    if (P >= 1)    return P.toFixed(3) + " W";
+    if (P >= 1e-3) return (P*1e3).toFixed(2) + " mW";
+    return (P*1e6).toFixed(1) + " µW";
 }
 
 function mousePressed() {

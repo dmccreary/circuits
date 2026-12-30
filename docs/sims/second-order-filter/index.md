@@ -5,7 +5,7 @@ description: Design second-order RLC filters by adjusting center frequency and Q
 
 # Second-Order RLC Filter Designer
 
-<iframe src="main.html" width="100%" height="550px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="470px" scrolling="no"></iframe>
 
 [Run fullscreen](main.html){ .md-button .md-button--primary }
 

@@ -5,7 +5,7 @@ description: Interactive V = IR calculator where students lock any two of the th
 
 # Ohm's Law Calculator
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:820px; height:auto; aspect-ratio:820/500;"></iframe>
+<iframe src="main.html" width="100%" height="470px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/470;"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 

@@ -1,4 +1,5 @@
 // Ohm's Law Triangle and Calculator MicroSim
+// CANVAS_HEIGHT: 440
 //
 // Click any section of the triangle to "cover" it — that quantity
 // becomes the unknown.  The two sliders control the known values and
@@ -13,8 +14,8 @@
 'use strict';
 
 // ── Canvas layout ─────────────────────────────────────────────────────────────
-let drawHeight    = 420;
-let controlHeight = 120;
+let drawHeight    = 340;
+let controlHeight = 100;
 let canvasHeight;
 let containerWidth;
 
@@ -36,7 +37,7 @@ let tMidL, tMidR, tMidC;          // midpoints of angled edges + their centre
 let triCX, triCY;                  // triangle visual centre
 
 // ── Slider layout ─────────────────────────────────────────────────────────────
-const SL_LEFT = 225;
+const SL_LEFT = 190;
 let sliderX, sliderWidth;
 let sy1, sy2;
 
@@ -66,7 +67,7 @@ function updateCanvasSize() {
 function computeLayout() {
     // Triangle: centred in the left ~46 % of the canvas
     triCX = floor(containerWidth * 0.24);
-    triCY = floor(drawHeight * 0.47);
+    triCY = floor(drawHeight * 0.57);
     const hw = min(floor(containerWidth * 0.20), 130);  // half-base width
     const h  = floor(hw * 1.73);                        // equilateral height
 
@@ -82,8 +83,8 @@ function computeLayout() {
 
     sliderX     = SL_LEFT;
     sliderWidth = containerWidth - SL_LEFT - 18;
-    sy1 = drawHeight + 34;
-    sy2 = drawHeight + 82;
+    sy1 = drawHeight + 42;
+    sy2 = drawHeight + 76;
 }
 
 function midPt(a, b) { return { x: round((a.x + b.x)/2), y: round((a.y + b.y)/2) }; }
@@ -122,7 +123,7 @@ function draw() {
     background(255);
 
     // Title
-    fill(30); noStroke(); textSize(15); textAlign(CENTER, TOP);
+    fill(30); noStroke(); textSize(18); textAlign(CENTER, TOP);
     text("Ohm's Law — Triangle & Calculator", containerWidth / 2, 8);
 
     drawTriangle();
@@ -173,12 +174,12 @@ function drawTriangle() {
 
     // ── Formula for the unknown ────────────────────────────────────────────
     const formulas = ['V = I × R', 'I = V / R', 'R = V / I'];
-    fill(20); noStroke(); textSize(14); textAlign(CENTER, TOP);
-    text(formulas[solving], triCX, tBotL.y + 16);
+    fill(20); noStroke(); textSize(16); textAlign(CENTER, TOP);
+    text(formulas[solving], triCX, tBotL.y + 10);
 
     // ── Instruction ────────────────────────────────────────────────────────
-    fill(140); noStroke(); textSize(10); textAlign(CENTER, TOP);
-    text('tap a section to solve for that quantity', triCX, tBotL.y + 36);
+    fill(100); noStroke(); textSize(12); textAlign(CENTER, TOP);
+    text('tap a section to solve for that quantity', triCX, tBotL.y + 32);
 }
 
 function drawSect(pts, col) {
@@ -208,17 +209,17 @@ function cg(...pts) {   // centroid of any number of {x,y} points
 function drawPanel() {
     const px = floor(containerWidth * 0.51);
     const pw = containerWidth - px - 10;
-    const pY = 28;
-    const pH = drawHeight - pY - 10;
+    const pY = 34;
+    const pH = drawHeight - pY - 8;
 
     // Panel background
     fill(247, 249, 255); stroke(185); strokeWeight(1);
     rect(px, pY, pw, pH, 8);
 
-    let ey = pY + 12;
-    const lh = 54;
+    let ey = pY + 10;
+    const lh = 56;
 
-    fill(30); noStroke(); textSize(13); textAlign(LEFT, TOP);
+    fill(30); noStroke(); textSize(14); textAlign(LEFT, TOP);
     text('Calculator', px + 12, ey); ey += 22;
 
     valueRow(px+8, ey, pw-16, COL_V, 'V', 'Voltage',    fmtV(dispV), solving===0); ey += lh;
@@ -226,12 +227,12 @@ function drawPanel() {
     valueRow(px+8, ey, pw-16, COL_R, 'R', 'Resistance', fmtR(dispR), solving===2); ey += lh;
 
     stroke(200); strokeWeight(1);
-    line(px+14, ey-6, px+pw-14, ey-6);
+    line(px+14, ey-4, px+pw-14, ey-4);
 
     valueRow(px+8, ey, pw-16, COL_P, 'P', 'Power', fmtP(dispP), false); ey += lh;
 
-    fill(140); noStroke(); textSize(9); textAlign(LEFT, TOP);
-    text('P = V·I  =  I²·R  =  V²/R', px + 14, ey - 2);
+    fill(90); noStroke(); textSize(12); textAlign(LEFT, TOP);
+    text('P = V·I  =  I²·R  =  V²/R', px + 14, ey);
 }
 
 function valueRow(x, y, w, col, sym, name, valStr, isResult) {
@@ -253,8 +254,8 @@ function valueRow(x, y, w, col, sym, name, valStr, isResult) {
     text(sym, x+22, y+23);
 
     // Label
-    fill(100); noStroke(); textSize(9); textAlign(LEFT, TOP);
-    text(name, x+48, y+7);
+    fill(90); noStroke(); textSize(12); textAlign(LEFT, isResult ? TOP : CENTER);
+    text(name, x+48, isResult ? y+8 : y+23);
 
     // Value  — large if result
     const vSize = isResult ? 16 : 14;
@@ -265,7 +266,7 @@ function valueRow(x, y, w, col, sym, name, valStr, isResult) {
     // "RESULT" badge
     if (isResult) {
         fill(max(0,red(c)-60), max(0,green(c)-60), max(0,blue(c)-60));
-        noStroke(); textSize(8); textAlign(LEFT, BOTTOM);
+        noStroke(); textSize(11); textAlign(LEFT, BOTTOM);
         text('RESULT', x+48, y+40);
     }
 }
@@ -293,8 +294,8 @@ function drawControls() {
     fill(245); stroke(200); strokeWeight(1);
     rect(0, drawHeight, containerWidth, controlHeight);
 
-    fill(80); noStroke(); textSize(10); textAlign(LEFT, CENTER);
-    text('Adjust the two known values:', 12, drawHeight + 13);
+    fill(80); noStroke(); textSize(12); textAlign(LEFT, CENTER);
+    text('Adjust the two known values:', 12, drawHeight + 16);
 
     if (solving === 0) {
         drawSlider('Current I:',    knownI, 1, 500,  sy1, ' mA', COL_I);
@@ -309,8 +310,8 @@ function drawControls() {
 }
 
 function drawSlider(label, value, lo, hi, y, suffix, col) {
-    fill(40); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
-    text(label + ' ' + round(value) + suffix, sliderX - 8, y);
+    fill(40); noStroke(); textSize(13); textAlign(RIGHT, CENTER);
+    text(label + ' ' + round(value) + suffix, sliderX - 14, y);
 
     fill(210); stroke(160); strokeWeight(1);
     rect(sliderX, y-5, sliderWidth, 10, 5);

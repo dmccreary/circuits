@@ -153,7 +153,7 @@ Changing the load repeats only that line. The next table shows what the same equ
 This explorer uses the same 12 V, 4 Ω and 8 Ω circuit. Predict \(V_{Th}\) and \(R_{Th}\) before you step through it, then move the load slider.
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/thevenin-concept/main.html" title="Thévenin's Theorem Explorer" width="100%" height="540px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/thevenin-concept/main.html" title="Thévenin's Theorem Explorer" width="100%" height="532px" scrolling="no"></iframe>
 </div>
 
 ## 4.3 Norton's Theorem
@@ -259,7 +259,7 @@ The solution is \(V_1 = 6\) V and \(V_2 = 4\) V. The source current of 4 mA spli
 #### Diagram: Nodal Analysis Steps
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/nodal-analysis-steps/main.html" title="Nodal analysis steps" width="100%" height="560px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/nodal-analysis-steps/main.html" title="Nodal analysis steps" width="100%" height="509px" scrolling="no"></iframe>
 </div>
 
 ### Mesh Analysis
@@ -280,7 +280,7 @@ This gives \(I_1 = 8\) mA and \(I_2 = 7\) mA, so the shared resistor carries 1 m
 #### Diagram: Mesh Analysis
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/mesh-analysis/main.html" title="Mesh analysis" width="100%" height="590px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/mesh-analysis/main.html" title="Mesh analysis" width="100%" height="532px" scrolling="no"></iframe>
 </div>
 
 !!! mascot-tip "Pro Tip: Count Equations First"

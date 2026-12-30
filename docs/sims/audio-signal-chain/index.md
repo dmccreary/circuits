@@ -5,7 +5,7 @@ description: Interactive audio signal chain from microphone to speaker. Adjust p
 
 # Audio Signal Chain
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="395px" scrolling="no"></iframe>
 
 [Run fullscreen](main.html){ .md-button .md-button--primary }
 

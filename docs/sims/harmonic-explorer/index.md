@@ -5,7 +5,7 @@ description: Build square, triangle and sawtooth waves from up to seven harmonic
 
 # Harmonic Content Explorer
 
-<iframe src="main.html" title="Harmonic Content Explorer" height="745px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="Harmonic Content Explorer" height="578px" width="100%" scrolling="no"></iframe>
 
 [Run the Harmonic Content Explorer MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 

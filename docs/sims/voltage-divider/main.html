@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 504 (design 720 x 504, scaled to the frame by CSS) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -21,10 +22,10 @@
 // Dual mode: A) Find Vout  B) Find R2 for target Vout
 // Self-contained: no circuit-lib dependency
 
-const CW = 720, CH = 620;
+const CW = 720, CH = 504;
 const SCHEM_W = 360;
 const PANEL_X = SCHEM_W;
-const CTRL_Y  = 390;
+const CTRL_Y  = 380;
 
 const C_BG     = [245, 248, 252];
 const C_CTRL   = [225, 230, 238];
@@ -48,22 +49,30 @@ let Vin, R1v, R2v, Vout, ratio, R2_required, Vtarget, warningMsg;
 // ── helpers ──────────────────────────────────────────────────────────────────
 function logR(t)    { return Math.pow(10, 2 + t * 3); }
 function invLogR(R) { return (Math.log10(R) - 2) / 3; }
-function fmtR(r)    { return r >= 1000 ? (r/1000).toFixed(r>=10000?0:1)+'kΩ' : Math.round(r)+'Ω'; }
-function fmtV(v)    { return v.toFixed(2)+'V'; }
+function fmtR(r)    {
+  if (r >= 1e6)  return (r/1e6).toFixed(2)+' MΩ';
+  if (r >= 1000) return (r/1000).toFixed(r>=10000?0:1)+' kΩ';
+  return (r < 10 ? r.toFixed(2) : Math.round(r))+' Ω';
+}
+function fmtV(v)    { return v.toFixed(2)+' V'; }
 
 // ── slider geometry ───────────────────────────────────────────────────────────
-const SLX = PANEL_X + 158;
-const SLW = 140;
+// Sliders fill the right half of the control strip, buttons the left half
+const SLX = PANEL_X + 156;
+const SLW = CW - 20 - SLX;
 const SLH = 10;
 const SLR = 8;
-const SL_VIN = CTRL_Y + 22;
-const SL_R1  = CTRL_Y + 56;
-const SL_R2  = CTRL_Y + 90;
-const SL_VT  = CTRL_Y + 124;
+const SL_VIN = CTRL_Y + 20;
+const SL_R1  = CTRL_Y + 48;
+const SL_R2  = CTRL_Y + 76;
+const SL_VT  = CTRL_Y + 104;
 
-const BM_X = PANEL_X + 8,  BM_Y = CTRL_Y + 158, BM_W = 200, BM_H = 28;
-const BA_X = PANEL_X + 8,  BA_Y = CTRL_Y + 194, BA_W = 92,  BA_H = 26;
-const BR_X = PANEL_X + 108,BR_Y = CTRL_Y + 194, BR_W = 92,  BR_H = 26;
+// Mode buttons (the lit one is the active mode), then Start and Reset
+const BM_Y = CTRL_Y + 20, BM_H = 34;
+const BV_X = 16,  BV_W = 130;
+const B2_X = 154, B2_W = 170;
+const BA_X = 16,  BA_Y = CTRL_Y + 70, BA_W = 130, BA_H = 34;
+const BR_X = 154, BR_Y = CTRL_Y + 70, BR_W = 170, BR_H = 34;
 
 let dragging = null;
 
@@ -97,8 +106,8 @@ function recalc() {
     Vout        = Vtarget;
     ratio       = Vtarget / Vin;
     R2_required = R1v * Vtarget / (Vin - Vtarget);
-    warningMsg  = R2_required < 10 ? 'R2 too small (< 10Ω)' :
-                  R2_required > 10e6 ? 'R2 too large (> 10MΩ)' : null;
+    warningMsg  = R2_required < 10 ? 'R2 too small (< 10 Ω)' :
+                  R2_required > 10e6 ? 'R2 too large (> 10 MΩ)' : null;
   }
 }
 
@@ -107,44 +116,20 @@ function recalc() {
 // ════════════════════════════════════════════════════════════════════════════
 
 function drawBatterySchematic(cx, cy, h) {
-  // 3-cell vertical battery, + at top
-  const lw = 3;
-  const cellSpacing = h / 3;
-  const longW = 28, shortW = 16;
-
-  // White background to erase underlying wire
-  noStroke(); fill(255);
-  rect(cx - 20, cy - h/2, 40, h);
-
-  stroke(0); strokeWeight(lw);
-  // Top lead
-  line(cx, cy - h/2 - 8, cx, cy - h/2);
-  // Bottom lead
-  line(cx, cy + h/2, cx, cy + h/2 + 8);
-
-  // 3 cells (alternating long/short plates)
-  for (let i = 0; i < 3; i++) {
-    const py = cy - h/2 + i * cellSpacing + cellSpacing/2;
-    if (i % 2 === 0) {
-      // long plate (positive)
-      strokeWeight(lw);
-      line(cx - longW/2, py, cx + longW/2, py);
-    } else {
-      // short plate (negative)
-      strokeWeight(lw * 0.6);
-      line(cx - shortW/2, py, cx + shortW/2, py);
-    }
-    // Connector between plates
-    if (i < 2) {
-      strokeWeight(lw * 0.7);
-      line(cx, py, cx, cy - h/2 + (i+1)*cellSpacing + cellSpacing/2);
-    }
+  // 3-cell vertical battery, + (long plate) at top; leads end on the outer plates
+  const longW = 40, shortW = 22;
+  stroke(0);
+  for (let i = 0; i < 6; i++) {
+    const py = cy - h/2 + i * h/5;
+    const w  = i % 2 === 0 ? longW : shortW;
+    strokeWeight(i % 2 === 0 ? 3 : 2);
+    line(cx - w/2, py, cx + w/2, py);
   }
 }
 
 function drawResistorV(x, y, w, h, label, labelRight) {
   // Vertical zigzag resistor centered at (x, y), size w×h
-  const peaks = 6;
+  const peaks = 8;
   const bodyTop = y - h/2;
   const bodyBot = y + h/2;
   const amplitude = w * 0.38;
@@ -159,22 +144,20 @@ function drawResistorV(x, y, w, h, label, labelRight) {
   line(x, y - h/2 - 12, x, bodyTop);
   line(x, bodyBot, x, y + h/2 + 12);
 
-  // Zigzag body
+  // Zigzag body: evenly spaced peaks, starting and ending on the wire
   beginShape();
   noFill();
   vertex(x, bodyTop);
   const segH = h / peaks;
   for (let i = 0; i < peaks; i++) {
-    const py1 = bodyTop + i * segH + segH / 2;
-    const px1 = (i % 2 === 0) ? x + amplitude : x - amplitude;
-    vertex(px1, py1);
-    vertex(x, bodyTop + (i + 1) * segH);
+    vertex(i % 2 === 0 ? x + amplitude : x - amplitude, bodyTop + (i + 0.5) * segH);
   }
+  vertex(x, bodyBot);
   endShape();
 
   // Label
-  fill(40); noStroke(); textSize(11); textAlign(labelRight ? LEFT : RIGHT);
-  text(label, labelRight ? x + w/2 + 4 : x - w/2 - 4, y - 4);
+  fill(40); noStroke(); textSize(13); textAlign(labelRight ? LEFT : RIGHT, CENTER);
+  text(label, labelRight ? x + w/2 + 6 : x - w/2 - 6, y - 9);
 }
 
 function drawGroundSymbol(cx, y) {
@@ -214,18 +197,17 @@ function wire(x1, y1, x2, y2) {
 // SCHEMATIC PANEL
 // ════════════════════════════════════════════════════════════════════════════
 function drawSchematic() {
-  fill(255); noStroke(); rect(0, 0, SCHEM_W, CH);
+  fill(255); noStroke(); rect(0, 0, SCHEM_W, CTRL_Y);
 
-  fill(30); noStroke(); textSize(14); textAlign(CENTER);
-  text('Voltage Divider', SCHEM_W/2, 24);
+  fill(30); noStroke(); textSize(16); textAlign(CENTER, CENTER);
+  text('Voltage Divider', SCHEM_W/2, 22);
 
-  const MX   = SCHEM_W/2 - 10;
-  const TOP  = 52;
-  const BOT  = CTRL_Y - 18;
+  const TOP  = 66;
+  const BOT  = CTRL_Y - 56;
   const MID  = (TOP + BOT) / 2;
-  const BATX = MX - 80;
-  const WIRX = MX + 50;
-  const BATH = 70;
+  const BATX = 92;
+  const WIRX = 200;
+  const BATH = 50;
 
   const R_H   = 64;
   const R1_CY = (TOP + MID) / 2;
@@ -234,69 +216,73 @@ function drawSchematic() {
   // Battery
   drawBatterySchematic(BATX, MID, BATH);
 
-  // + / − labels
-  fill(180, 30, 30); noStroke(); textSize(13); textAlign(LEFT);
-  text('+', BATX + 20, MID - BATH/2 - 2);
+  // + / − labels, beside the leads
+  fill(180, 30, 30); noStroke(); textSize(16); textAlign(CENTER, CENTER);
+  text('+', BATX + 14, MID - BATH/2 - 12);
   fill(30, 30, 180);
-  text('−', BATX + 20, MID + BATH/2 + 14);
+  text('−', BATX + 14, MID + BATH/2 + 12);
 
-  // Vin label
-  fill(...C_ACCENT); textSize(11); textAlign(CENTER);
-  text('Vin = '+fmtV(Vin), BATX, MID - BATH/2 - 18);
+  // Vin label, left of the battery
+  fill(...C_ACCENT); textSize(13); textAlign(RIGHT, CENTER);
+  text('Vin =', BATX - 27, MID - 9);
+  text(fmtV(Vin), BATX - 27, MID + 9);
 
   // Top wire: battery top → top rail → WIRX top
-  wire(BATX, MID - BATH/2 - 8, BATX, TOP);
+  wire(BATX, MID - BATH/2, BATX, TOP);
   wire(BATX, TOP, WIRX, TOP);
   wire(WIRX, TOP, WIRX, R1_CY - R_H/2 - 12);
 
   // R1
   drawResistorV(WIRX, R1_CY, 28, R_H, 'R1', false);
-  fill(60); noStroke(); textSize(10); textAlign(RIGHT);
-  text(fmtR(R1v), WIRX - 18, R1_CY + 4);
+  fill(60); noStroke(); textSize(13); textAlign(RIGHT, CENTER);
+  text(fmtR(R1v), WIRX - 20, R1_CY + 9);
 
   // Wire between R1 bot and R2 top (through MID tap)
   wire(WIRX, R1_CY + R_H/2 + 12, WIRX, R2_CY - R_H/2 - 12);
 
   // Output tap at MID
-  const TAP_X = WIRX + 60;
-  wire(WIRX, MID, TAP_X, MID);
+  const TAP_X = WIRX + 60;  // output terminal
+  staticWire(WIRX, MID, TAP_X, MID);  // no load, so no current flows here
+
+  noStroke(); fill(0); circle(TAP_X, MID, 8);
 
   // Tap node highlight
   noFill(); stroke(...C_HL); strokeWeight(3);
   circle(WIRX, MID, 14);
 
-  // Vout label
+  // Vout label, above the tap wire
   fill(mode === 'findVout' ? color(...C_OK) : color(...C_ACCENT));
-  noStroke(); textSize(12); textAlign(LEFT);
-  text('Vout = '+fmtV(Vout), TAP_X + 6, MID + 5);
+  noStroke(); textSize(13); textStyle(BOLD); textAlign(LEFT, CENTER);
+  text('Vout = '+fmtV(Vout), WIRX + 12, MID - 16);
+  textStyle(NORMAL);
 
   // R2
   const r2label = mode === 'findVout' ? 'R2' : 'R2?';
   drawResistorV(WIRX, R2_CY, 28, R_H, r2label, false);
-  fill(60); noStroke(); textSize(10); textAlign(RIGHT);
+  fill(60); noStroke(); textSize(13); textAlign(RIGHT, CENTER);
   if (mode === 'findVout') {
-    text(fmtR(R2v), WIRX - 18, R2_CY + 4);
+    text(fmtR(R2v), WIRX - 20, R2_CY + 9);
   } else {
     const rr = R2_required;
     const ok = rr && rr >= 10 && rr <= 10e6;
     fill(ok ? color(...C_OK) : color(...C_WARN));
-    text(ok ? fmtR(rr) : '?', WIRX - 18, R2_CY + 4);
+    text(ok ? fmtR(rr) : '?', WIRX - 20, R2_CY + 9);
   }
 
   // Bottom wire: R2 bot → bottom rail → battery bottom
   wire(WIRX, R2_CY + R_H/2 + 12, WIRX, BOT);
   wire(WIRX, BOT, BATX, BOT);
-  wire(BATX, BOT, BATX, MID + BATH/2 + 8);
+  wire(BATX, BOT, BATX, MID + BATH/2);
 
   // Ground
   drawGroundSymbol(BATX, BOT);
 
   // Voltage bar
-  drawVoltageBar(MX + 110, TOP, BOT, Vin, Vout);
+  drawVoltageBar(306, TOP, BOT, Vin, Vout);
 
   // Formula
-  fill(60); noStroke(); textSize(10); textAlign(CENTER);
-  text('Vout = Vin × R2 / (R1 + R2)', SCHEM_W/2, CTRL_Y - 6);
+  fill(60); noStroke(); textSize(14); textAlign(CENTER, CENTER);
+  text('Vout = Vin × R2 / (R1 + R2)', SCHEM_W/2, CTRL_Y - 18);
 }
 
 function drawVoltageBar(x, top, bot, vin, vout) {
@@ -305,10 +291,11 @@ function drawVoltageBar(x, top, bot, vin, vout) {
   const voutH  = (vout / vin) * totalH;
   fill(210); noStroke(); rect(x, top, bw, totalH, 3);
   fill(...C_ACCENT); rect(x, top + (totalH - voutH), bw, voutH, 3);
-  fill(30); noStroke(); textSize(9); textAlign(LEFT);
-  text('Vin',  x + bw + 4, top + 9);
-  fill(...C_ACCENT);
-  text('Vout', x + bw + 4, top + totalH - voutH + 9);
+  // Vin above the bar and Vout beside its level, so the two never meet
+  fill(30); noStroke(); textSize(12); textAlign(CENTER, BOTTOM);
+  text('Vin',  x + bw/2, top - 4);
+  fill(...C_ACCENT); textAlign(LEFT, CENTER);
+  text('Vout', x + bw + 5, constrain(top + totalH - voutH, top + 6, bot - 6));
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -318,17 +305,26 @@ function drawCalcPanel() {
   fill(...C_PANEL); noStroke();
   rect(PANEL_X, 0, CW - PANEL_X, CTRL_Y);
 
-  fill(30); noStroke(); textSize(14); textAlign(CENTER);
-  text('Calculator', PANEL_X + (CW - PANEL_X)/2, 24);
+  fill(30); noStroke(); textSize(16); textAlign(CENTER, TOP);
+  text('Calculator', PANEL_X + (CW - PANEL_X)/2, 14);
 
-  const LX = PANEL_X + 12;
-  const VX = CW - 12;
-  let y = 46;
+  const LX = PANEL_X + 16;
+  const VX = CW - 16;
+  let y = 62;   // row centre
 
   function row(label, val, col) {
-    fill(80); noStroke(); textSize(11); textAlign(LEFT); text(label, LX, y);
-    fill(col[0],col[1],col[2]); textAlign(RIGHT); text(val, VX, y);
-    y += 22;
+    fill(70); noStroke(); textSize(14); textAlign(LEFT, CENTER); text(label, LX, y);
+    fill(col[0],col[1],col[2]); textAlign(RIGHT, CENTER); text(val, VX, y);
+    y += 28;
+  }
+  function divider() {
+    stroke(180); strokeWeight(1); line(LX, y - 8, VX, y - 8); noStroke();
+    y += 12;
+  }
+  function result(label, val, col) {
+    fill(60); noStroke(); textSize(16); textAlign(LEFT, CENTER); textStyle(BOLD); text(label, LX, y);
+    fill(...col); textSize(20); textAlign(RIGHT, CENTER); text(val, VX, y); textStyle(NORMAL);
+    y += 32;
   }
 
   row('Vin',  fmtV(Vin),  [30,30,30]);
@@ -336,41 +332,34 @@ function drawCalcPanel() {
 
   if (mode === 'findVout') {
     row('R2', fmtR(R2v), [30,30,30]);
-    y += 4;
-    stroke(180); strokeWeight(1); line(LX, y-6, VX, y-6); noStroke();
-    row('Ratio R2/(R1+R2)', (ratio*100).toFixed(1)+'%', [...C_ACCENT]);
-    fill(80); textSize(13); textAlign(LEFT); textStyle(BOLD); text('Vout', LX, y); textStyle(NORMAL);
-    fill(...C_OK); textSize(16); textAlign(RIGHT); text(fmtV(Vout), VX, y);
-    y += 30;
+    divider();
+    row('Ratio R2 / (R1 + R2)', (ratio*100).toFixed(1)+'%', C_ACCENT);
+    result('Vout', fmtV(Vout), C_OK);
   } else {
-    row('Target Vout', fmtV(Vtarget), [...C_ACCENT]);
-    y += 4;
-    stroke(180); strokeWeight(1); line(LX, y-6, VX, y-6); noStroke();
-    row('Ratio needed', (ratio*100).toFixed(1)+'%', [...C_ACCENT]);
-    const ok = R2_required && R2_required >= 10 && R2_required <= 10e6;
-    fill(80); textSize(13); textAlign(LEFT); textStyle(BOLD); text('R2 required', LX, y); textStyle(NORMAL);
-    fill(ok ? color(...C_OK) : color(...C_WARN));
-    textSize(ok ? 16 : 12); textAlign(RIGHT);
-    text(R2_required ? fmtR(R2_required) : '—', VX, y);
-    y += ok ? 30 : 18;
-    if (warningMsg) { fill(...C_WARN); textSize(10); textAlign(LEFT); text('⚠ '+warningMsg, LX, y); y += 16; }
+    row('Target Vout', fmtV(Vtarget), C_ACCENT);
+    divider();
+    row('Ratio needed', (ratio*100).toFixed(1)+'%', C_ACCENT);
+    result('R2 required', R2_required ? fmtR(R2_required) : '—', warningMsg ? C_WARN : C_OK);
+    if (warningMsg) { fill(...C_WARN); noStroke(); textSize(13); textAlign(LEFT, CENTER); text('⚠ '+warningMsg, LX, y); }
   }
 
   // Current & power
   const Reff = (mode === 'findVout') ? R1v + R2v : R1v + (R2_required || R2v);
   const I = Vin / Reff;
   const ImA = I * 1000, IuA = I * 1e6;
-  const Istr = IuA < 1000 ? IuA.toFixed(1)+'µA' : ImA.toFixed(2)+'mA';
+  const Istr = IuA < 1000 ? IuA.toFixed(1)+' µA' : ImA.toFixed(2)+' mA';
   const Ptot = Vin * I;
   const PmW  = Ptot * 1000;
 
-  const cy2 = CTRL_Y - 54;
-  stroke(200); strokeWeight(1); line(LX, cy2, VX, cy2); noStroke();
-  fill(80); textSize(10); textAlign(LEFT); text('Current  I = Vin/(R1+R2)', LX, cy2+14);
-  fill(100); textAlign(RIGHT); text(Istr, VX, cy2+14);
-  fill(80); textSize(10); textAlign(LEFT); text('Total power dissipation', LX, cy2+28);
-  fill(100); textAlign(RIGHT);
-  text(PmW < 1 ? (Ptot*1e6).toFixed(1)+'µW' : PmW.toFixed(2)+'mW', VX, cy2+28);
+  const Pstr = PmW < 1 ? (Ptot*1e6).toFixed(1)+' µW' : PmW < 1000 ? PmW.toFixed(2)+' mW' : Ptot.toFixed(2)+' W';
+
+  const cy2 = CTRL_Y - 66;
+  stroke(180); strokeWeight(1); line(LX, cy2, VX, cy2); noStroke();
+  textSize(13);
+  fill(70); textAlign(LEFT, CENTER);  text('Current  I = Vin / (R1 + R2)', LX, cy2+20);
+            textAlign(RIGHT, CENTER); text(Istr, VX, cy2+20);
+            textAlign(LEFT, CENTER);  text('Total power dissipation', LX, cy2+44);
+            textAlign(RIGHT, CENTER); text(Pstr, VX, cy2+44);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -378,8 +367,8 @@ function drawCalcPanel() {
 // ════════════════════════════════════════════════════════════════════════════
 function drawSliders() {
   fill(...C_CTRL); noStroke();
-  rect(PANEL_X, CTRL_Y, CW - PANEL_X, CH - CTRL_Y);
-  stroke(180); strokeWeight(1); line(0, CTRL_Y, SCHEM_W, CTRL_Y); noStroke();
+  rect(0, CTRL_Y, CW, CH - CTRL_Y);
+  stroke(180); strokeWeight(1); line(0, CTRL_Y, CW, CTRL_Y); noStroke();
 
   const r2active = mode === 'findVout';
   const vtactive = mode === 'findR2';
@@ -390,10 +379,8 @@ function drawSliders() {
 }
 
 function drawSlider(label, cy, t, valStr, active) {
-  fill(active ? 50 : 140); noStroke(); textSize(11); textAlign(RIGHT);
-  text(label+':', SLX - 6, cy + 4);
-  fill(active ? color(...C_ACCENT) : color(160)); textAlign(LEFT);
-  text(valStr, SLX + SLW + 8, cy + 4);
+  fill(active ? 40 : 110); noStroke(); textSize(13); textAlign(RIGHT, CENTER);
+  text(label+': '+valStr, SLX - 16, cy);
 
   fill(active ? [160,175,195] : [195,200,205]); noStroke();
   rect(SLX, cy - SLH/2, SLW, SLH, 3);
@@ -409,18 +396,18 @@ function drawSlider(label, cy, t, valStr, active) {
 // BUTTONS
 // ════════════════════════════════════════════════════════════════════════════
 function drawButtons() {
-  const mLabel = mode === 'findVout' ? '▶ Find Vout  |  Find R2 for target'
-                                     : 'Find Vout  |  ▶ Find R2 for target';
-  drawBtn(BM_X, BM_Y, BM_W, BM_H, mLabel, [60,80,120], 255, 10);
-  drawBtn(BA_X, BA_Y, BA_W, BA_H, isAnimating ? 'Stop' : 'Start',
-          isAnimating ? [160,40,40] : [40,120,60], 255, 11);
-  drawBtn(BR_X, BR_Y, BR_W, BR_H, 'Reset', [80,80,100], 255, 11);
+  const on = [0, 90, 165], off = [120, 130, 150];
+  drawBtn(BV_X, BM_Y, BV_W, BM_H, 'Find Vout', mode === 'findVout' ? on : off, 255, 14);
+  drawBtn(B2_X, BM_Y, B2_W, BM_H, 'Find R2 for target', mode === 'findR2' ? on : off, 255, 14);
+  drawBtn(BA_X, BA_Y, BA_W, BA_H, isAnimating ? 'Stop Current' : 'Start Current',
+          isAnimating ? [160,40,40] : [40,120,60], 255, 14);
+  drawBtn(BR_X, BR_Y, BR_W, BR_H, 'Reset', [80,80,100], 255, 14);
 }
 
 function drawBtn(x, y, w, h, label, bg, fg, sz) {
   fill(...bg); noStroke(); rect(x, y, w, h, 5);
-  fill(fg); textSize(sz); textAlign(CENTER); noStroke();
-  text(label, x+w/2, y+h/2+4);
+  fill(fg); textSize(sz); textAlign(CENTER, CENTER); noStroke();
+  text(label, x+w/2, y+h/2);
 }
 
 function inBtn(mx, my, x, y, w, h) {
@@ -431,7 +418,8 @@ function inBtn(mx, my, x, y, w, h) {
 // INTERACTION
 // ════════════════════════════════════════════════════════════════════════════
 function mousePressed() {
-  if (inBtn(mouseX,mouseY, BM_X,BM_Y,BM_W,BM_H)) { mode = mode==='findVout'?'findR2':'findVout'; return; }
+  if (inBtn(mouseX,mouseY, BV_X,BM_Y,BV_W,BM_H)) { mode = 'findVout'; return; }
+  if (inBtn(mouseX,mouseY, B2_X,BM_Y,B2_W,BM_H)) { mode = 'findR2'; return; }
   if (inBtn(mouseX,mouseY, BA_X,BA_Y,BA_W,BA_H)) { isAnimating = !isAnimating; return; }
   if (inBtn(mouseX,mouseY, BR_X,BR_Y,BR_W,BR_H)) { resetSim(); return; }
   grabSlider(mouseX, mouseY);

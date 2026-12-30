@@ -5,7 +5,7 @@ description: An interactive map of how Kirchhoff's laws, node and mesh analysis,
 
 # Chapter 3 Concept Map
 
-<iframe src="main.html" title="Chapter 3 Concept Map" height="530px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="Chapter 3 Concept Map" height="522px" width="100%" scrolling="no"></iframe>
 
 [Run the Chapter 3 Concept Map MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 

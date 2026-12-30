@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 472 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,55 +7,85 @@
     <title>Phasor Transformation Visualizer</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* The canvas and the sliders share this box, so they stay lined up */
+        main { display: block; position: relative; margin: 0 auto; max-width: 710px; }
         canvas { display: block; }
+        input[type=range] { margin: 0; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Phasor Transformation Visualizer
 // Chapter 9: Phasors and Complex Impedance
 // Left: time-domain waveform  |  Right: complex plane with rotating phasor
 
-const CANVAS_WIDTH   = 670;
-const DRAW_HEIGHT    = 420;
-const CONTROL_HEIGHT = 80;
+const DRAW_HEIGHT    = 394;
+const CONTROL_HEIGHT = 78;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 
-const LEFT_W  = 320;
-const RIGHT_X = LEFT_W + 10;
-const RIGHT_W = CANVAS_WIDTH - RIGHT_X - 4;
+// The canvas follows the frame width between these limits
+const MIN_WIDTH = 600, MAX_WIDTH = 710;
+let canvasWidth = 670;
+let leftW, rightX, rightW;
+
+// Control rows (centre lines) and the space kept for slider labels
+const ROW1 = DRAW_HEIGHT + 21, ROW2 = DRAW_HEIGHT + 53;
+const LABEL_W = 156;
 
 let vmSlider, phaseSlider, speedSlider;
-let animating = true;
+let animating = false;   // animations start stopped
 let t = 0;
 
 // Buttons
-let animBtn = { x: 10, y: 42, w: 90, h: 22 };
+let animBtn = { x: 12, y: ROW2 - 13, w: 100, h: 26 };
 
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
-    textFont('monospace');
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
+    textFont('Menlo, Consolas, monospace');
 
-    let sy = DRAW_HEIGHT + 10;
-
-    vmSlider = createSlider(1, 10, 5, 0.1);
-    vmSlider.position(110, sy);
-    vmSlider.size(130);
-    vmSlider.style('cursor', 'pointer');
-
-    phaseSlider = createSlider(-180, 180, 45, 1);
-    phaseSlider.position(110, sy + 32);
-    phaseSlider.size(130);
-    phaseSlider.style('cursor', 'pointer');
-
-    speedSlider = createSlider(0.2, 3, 1, 0.1);
-    speedSlider.position(430, sy + 16);
-    speedSlider.size(100);
-    speedSlider.style('cursor', 'pointer');
+    vmSlider    = makeSlider(1, 10, 5, 0.1);
+    phaseSlider = makeSlider(-180, 180, 45, 1);
+    speedSlider = makeSlider(0.2, 3, 1, 0.1);
+    layoutControls();
 }
 
+function updateCanvasSize() {
+    canvasWidth = constrain(document.querySelector('main').clientWidth, MIN_WIDTH, MAX_WIDTH);
+    leftW  = round(canvasWidth * 0.49);
+    rightX = leftW + 4;
+    rightW = canvasWidth - rightX - 4;
+}
+
+function layoutControls() {
+    let half = canvasWidth / 2;
+    let w = half - LABEL_W - 16;
+    placeSlider(vmSlider,    LABEL_W, ROW1, w);
+    placeSlider(phaseSlider, half + LABEL_W, ROW1, w);
+    placeSlider(speedSlider, half + LABEL_W, ROW2, w);
+}
+
+function makeSlider(lo, hi, val, step) {
+    let s = createSlider(lo, hi, val, step);
+    s.parent(document.querySelector('main'));
+    s.style('cursor', 'pointer');
+    return s;
+}
+
+// Centre the slider track on height cy
+function placeSlider(s, x, cy, w) {
+    s.size(w);
+    s.position(x, cy - s.elt.offsetHeight / 2);
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    layoutControls();
+}
 function draw() {
     let Vm  = vmSlider.value();
     let phi = phaseSlider.value() * PI / 180;
@@ -63,38 +94,41 @@ function draw() {
     if (animating) t += 0.012 * spd;
 
     background(240);
+    textAlign(LEFT, BASELINE);
     drawTimeDomain(Vm, phi);
     drawComplexPlane(Vm, phi);
-    drawControls(Vm, phi);
+    drawControls(Vm);
 }
 
 // ─── Left panel: time-domain waveform ───────────────────────────────────────
 function drawTimeDomain(Vm, phi) {
     fill(255); stroke(180); strokeWeight(1);
-    rect(4, 4, LEFT_W - 6, DRAW_HEIGHT - 8, 6);
+    rect(4, 4, leftW - 4, DRAW_HEIGHT - 8, 6);
 
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("Time Domain  v(t) = Vₘ cos(ωt + φ)", LEFT_W / 2, 22);
+    noStroke(); fill(40); textSize(13); textAlign(CENTER);
+    text("Time Domain  v(t) = Vₘ cos(ωt + φ)", leftW / 2 + 2, 23);
 
-    let cx = 18;
-    let cy = DRAW_HEIGHT / 2;
-    let pw = LEFT_W - 28;
-    let ph = 160;
-    let top = cy - ph / 2;
+    let cx = 42;
+    let ph = 220;
+    let top = 92;
+    let cy = top + ph / 2;
+    let axisW = leftW - cx - 8;
+    let pw = axisW - 30;                  // room for "t →" after the curve
 
     // Axes
     stroke(180); strokeWeight(1);
     line(cx, top, cx, top + ph);
-    line(cx, cy, cx + pw, cy);
+    line(cx, cy, cx + axisW, cy);
 
     // Axis labels
-    noStroke(); fill(120); textSize(9); textAlign(LEFT);
-    text("v(t)", cx + 2, top + 10);
+    noStroke(); fill(100); textSize(11);
     textAlign(RIGHT);
-    text("+Vₘ", cx - 2, top + 8);
-    text("-Vₘ", cx - 2, top + ph - 2);
+    text("+Vₘ", cx - 5, top + 8);
+    text("0", cx - 5, cy + 4);
+    text("-Vₘ", cx - 5, top + ph);
+    text("t →", cx + axisW, cy - 5);
     textAlign(LEFT);
-    text("t →", cx + pw - 18, cy - 4);
+    text("v(t)", 10, top - 8);
 
     // Waveform
     stroke(30, 100, 200); strokeWeight(2); noFill();
@@ -118,45 +152,47 @@ function drawTimeDomain(Vm, phi) {
     fill(220, 60, 60); noStroke();
     ellipse(mx, my, 8, 8);
 
-    // Annotation: current value
-    noStroke(); fill(220, 60, 60); textSize(10); textAlign(LEFT);
+    // Annotation: current value, riding on top of the marker line
+    noStroke(); fill(200, 40, 40); textSize(11); textAlign(CENTER);
     let label = "v(t) = " + vNow.toFixed(2) + " V";
-    text(label, mx < cx + pw - 80 ? mx + 6 : mx - 80, my - 6);
+    let hw = textWidth("v(t) = -10.00 V") / 2;
+    text(label, constrain(mx, cx + 4 + hw, leftW - 6 - hw), top - 8);
 
     // Phase angle annotation
     let phiDeg = phaseSlider.value();
-    noStroke(); fill(60); textSize(10); textAlign(LEFT);
-    text("φ = " + phiDeg + "°", cx + 6, top + ph + 20);
-    text("ω = 2π rad/s  (1 Hz)", cx + 6, top + ph + 34);
+    noStroke(); fill(60); textSize(11); textAlign(LEFT);
+    text("φ = " + phiDeg + "°", cx, top + ph + 24);
+    text("ω = 2π rad/s (1 Hz), shown in slow motion", 14, top + ph + 42);
 
     // Expression
-    fill(20, 80, 180); textSize(11); textAlign(CENTER);
-    let phiStr = phiDeg >= 0 ? "+" + phiDeg + "°" : phiDeg + "°";
-    text("v(t) = " + vmSlider.value().toFixed(1) + " cos(ωt " + phiStr + ")", LEFT_W / 2, top - 10);
+    fill(20, 80, 180); textSize(13); textAlign(CENTER);
+    let phiStr = (phiDeg >= 0 ? "+ " : "- ") + abs(phiDeg) + "°";
+    text("v(t) = " + Vm.toFixed(1) + " cos(ωt " + phiStr + ")", leftW / 2 + 2, 52);
 }
 
 // ─── Right panel: complex plane with phasor ──────────────────────────────────
 function drawComplexPlane(Vm, phi) {
-    let px = RIGHT_X, py = 4, pw = RIGHT_W - 4, ph = DRAW_HEIGHT - 8;
+    let px = rightX, py = 4, pw = rightW, ph = DRAW_HEIGHT - 8;
     fill(255); stroke(180); strokeWeight(1);
     rect(px, py, pw, ph, 6);
 
     let cx = px + pw / 2;
-    let cy = py + ph / 2 + 10;
-    let r  = min(pw, ph) * 0.37;
+    let cy = py + 206;
+    let r  = 102;
+    let axTop = cy - r - 26, axBot = cy + r + 22;
 
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("Complex Plane (Phasor Domain)", px + pw / 2, py + 16);
+    noStroke(); fill(40); textSize(13); textAlign(CENTER);
+    text("Complex Plane (Phasor Domain)", px + pw / 2, py + 19);
 
     // Axes
     stroke(180); strokeWeight(1);
     line(px + 10, cy, px + pw - 6, cy);
-    line(cx, py + 28, cx, py + ph - 10);
+    line(cx, axTop, cx, axBot);
 
     // Axis labels
-    noStroke(); fill(120); textSize(10);
-    textAlign(LEFT);  text("Re →", px + pw - 30, cy - 4);
-    textAlign(CENTER); text("Im ↑", cx + 12, py + 36);
+    noStroke(); fill(100); textSize(11);
+    textAlign(RIGHT); text("Re →", px + pw - 6, cy + 15);
+    textAlign(LEFT);  text("Im ↑", cx + 5, axTop + 6);
 
     // Unit circle (dashed)
     noFill(); stroke(200); strokeWeight(1);
@@ -178,20 +214,13 @@ function drawComplexPlane(Vm, phi) {
     let rotAngle = animating ? t : 0;
     let totalAngle = rotAngle + phi;
 
-    // Trace of projection (show last portion of rotation)
-    noFill(); stroke(200, 150, 150, 150); strokeWeight(1);
-
     // Static frozen phasor (phi only)
-    let pRe = Vm * cos(phi);
-    let pIm = Vm * sin(phi);
-    let pxEnd = cx + (pRe / Vm) * r;
-    let pyEnd = cy - (pIm / Vm) * r;
+    let pxEnd = cx + cos(phi) * r;
+    let pyEnd = cy - sin(phi) * r;
 
     // Rotating phasor tip
-    let rRe = Vm * cos(totalAngle);
-    let rIm = Vm * sin(totalAngle);
-    let rxEnd = cx + (rRe / Vm) * r;
-    let ryEnd = cy - (rIm / Vm) * r;
+    let rxEnd = cx + cos(totalAngle) * r;
+    let ryEnd = cy - sin(totalAngle) * r;
 
     if (animating) {
         // Rotating phasor in light blue
@@ -207,12 +236,7 @@ function drawComplexPlane(Vm, phi) {
 
         // Projection dot on real axis
         fill(220, 100, 100); noStroke();
-        let projX = cx + (rRe / Vm) * r;
-        ellipse(projX, cy, 7, 7);
-
-        // Label: rotating
-        noStroke(); fill(100, 160, 220); textSize(10); textAlign(LEFT);
-        text("V·e^(jωt)", rxEnd + 4, ryEnd - 4);
+        ellipse(rxEnd, cy, 7, 7);
     }
 
     // Static (frozen) phasor at t=0
@@ -220,43 +244,78 @@ function drawComplexPlane(Vm, phi) {
     line(cx, cy, pxEnd, pyEnd);
     drawArrowHead(cx, cy, pxEnd, pyEnd, color(30, 130, 60));
 
-    // Phase arc
+    // Phase arc, from the real axis to the phasor (clockwise when φ is negative)
     stroke(200, 130, 0); strokeWeight(1.5); noFill();
     let arcR = r * 0.3;
-    drawingContext.setLineDash([]);
-    arc(cx, cy, arcR * 2, arcR * 2, -phi, 0);
-    // Phase label
-    let arcMid = phi / 2;
-    noStroke(); fill(160, 100, 0); textSize(10);
-    textAlign(LEFT);
-    let lx = cx + arcR * cos(-arcMid) + 4;
-    let ly = cy + arcR * sin(-arcMid);
-    text("φ=" + phaseSlider.value() + "°", lx, ly);
+    if (phi > 0) arc(cx, cy, arcR * 2, arcR * 2, -phi, 0);
+    if (phi < 0) arc(cx, cy, arcR * 2, arcR * 2, 0, -phi);
 
-    // Green phasor label
-    noStroke(); fill(30, 130, 60); textSize(10);
-    let lbx = pxEnd + 6, lby = pyEnd - 6;
-    if (pxEnd > cx + pw - 60) lbx = pxEnd - 60;
-    textAlign(LEFT);
-    text("V = " + vmSlider.value().toFixed(1) + "∠" + phaseSlider.value() + "°", lbx, lby);
+    // Green phasor label, just outside the circle
+    let bounds = { x0: px + 4, x1: px + pw - 4 };
+    let green = "V = " + Vm.toFixed(1) + "∠" + phaseSlider.value() + "°";
+    let greenBox = tipLabelBox(green, pxEnd, pyEnd, phi, bounds);
+
+    // Phase label, below the axis for a small or negative φ so it clears the arrow
+    let phiText = "φ=" + phaseSlider.value() + "°";
+    textSize(11);
+    let phiW = textWidth(phiText) + 6;
+    let phiY = phi < 0 && phi > -2.2 || phi >= 2.2 ? cy - 14 : cy + 14;
+    if (phi > 0.75 && phi < 2.2) phiY = cy - 14;
+    let phiX = cx + arcR + 6;
+    let phiBox = { x0: phiX, x1: phiX + phiW, y0: phiY - 8, y1: phiY + 8 };
+
+    // Label: rotating, hidden while it would cover another label
+    if (animating) {
+        let rotBox = tipLabelBox("V·e^(jωt)", rxEnd, ryEnd, totalAngle, bounds);
+        let imBox = { x0: cx, x1: cx + 38, y0: axTop - 6, y1: axTop + 10 };
+        let reBox = { x0: px + pw - 40, x1: px + pw, y0: cy + 4, y1: cy + 20 };
+        if (!boxesTouch(rotBox, greenBox) && !boxesTouch(rotBox, imBox) && !boxesTouch(rotBox, reBox)) {
+            drawBoxLabel("V·e^(jωt)", rotBox, color(50, 120, 190));
+        }
+    }
+    drawBoxLabel(phiText, phiBox, color(150, 90, 0));
+    drawBoxLabel(green, greenBox, color(30, 130, 60));
 
     // Rectangular form
-    noStroke(); fill(60); textSize(10); textAlign(LEFT);
+    noStroke(); fill(60); textSize(11); textAlign(LEFT);
     let re = (Vm * cos(phi)).toFixed(2);
     let im = (Vm * sin(phi));
     let imStr = im >= 0 ? "+" + im.toFixed(2) + "j" : im.toFixed(2) + "j";
-    text("= " + re + " " + imStr, px + 10, py + ph - 30);
-    text("|V| = " + Vm.toFixed(1) + " V", px + 10, py + ph - 16);
+    text("V = " + re + " " + imStr + "    |V| = " + Vm.toFixed(1) + " V", px + 12, py + ph - 18);
 
     // Legend
-    noStroke(); fill(30, 130, 60); textSize(9); textAlign(LEFT);
-    text("● Frozen phasor (t=0)", px + 10, py + 30);
+    noStroke(); fill(30, 130, 60); textSize(11); textAlign(LEFT);
+    text("● Frozen phasor (t=0)", px + 12, py + 38);
     if (animating) {
-        fill(100, 160, 220);
-        text("● Rotating phasor V·e^(jωt)", px + 10, py + 42);
-        fill(220, 100, 100);
-        text("● Real-axis projection", px + 10, py + 54);
+        fill(50, 120, 190);
+        text("● Rotating phasor V·e^(jωt)", px + 12, py + 53);
+        fill(200, 70, 70);
+        text("● Real-axis projection", px + 12, py + 68);
     }
+}
+
+// Box for a label placed outside the arrow tip, kept inside the panel and off the real axis
+function tipLabelBox(s, x, y, ang, b) {
+    textSize(11);
+    let hw = textWidth(s) / 2 + 3, hh = 8;
+    let bx = constrain(x + cos(ang) * (hw + 6), b.x0 + hw, b.x1 - hw);
+    let dy = -sin(ang) * (hh + 6);
+    // Near the real axis the label moves above (or below) the arrow
+    if (abs(sin(ang)) < 0.35) dy += sin(ang) >= 0 ? -10 : 10;
+    // Below the axis on the right side, step past "Re →"
+    let by = y + dy;
+    if (sin(ang) < 0 && cos(ang) > 0 && by < y + 26 && abs(sin(ang)) < 0.35) by = y + 26;
+    return { x0: bx - hw, x1: bx + hw, y0: by - hh, y1: by + hh };
+}
+
+function boxesTouch(a, b) {
+    return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+}
+
+function drawBoxLabel(s, box, col) {
+    noStroke(); fill(col); textSize(11); textAlign(CENTER, CENTER);
+    text(s, (box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2);
+    textAlign(LEFT, BASELINE);
 }
 
 function drawArrowHead(x1, y1, x2, y2, col) {
@@ -271,31 +330,26 @@ function drawArrowHead(x1, y1, x2, y2, col) {
 }
 
 // ─── Controls ────────────────────────────────────────────────────────────────
-function drawControls(Vm, phi) {
+function drawControls(Vm) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth - 1, CONTROL_HEIGHT - 1);
 
     // Animate button
     let ab = animBtn;
-    fill(animating ? color(60, 150, 60) : color(180, 60, 60));
-    stroke(animating ? color(40, 110, 40) : color(130, 40, 40));
+    fill(animating ? color(180, 60, 60) : color(60, 150, 60));
+    stroke(animating ? color(130, 40, 40) : color(40, 110, 40));
     strokeWeight(1);
     rect(ab.x, ab.y, ab.w, ab.h, 4);
-    noStroke(); fill(255); textSize(10); textAlign(CENTER, CENTER);
+    noStroke(); fill(255); textSize(12); textAlign(CENTER, CENTER);
     text(animating ? "Pause" : "Animate", ab.x + ab.w / 2, ab.y + ab.h / 2);
 
-    noStroke(); fill(50); textSize(11); textAlign(RIGHT);
-    text("Amplitude Vₘ:", 105, DRAW_HEIGHT + 22);
-    text("Phase φ:", 105, DRAW_HEIGHT + 54);
-
-    fill(20, 80, 180); textSize(11); textAlign(LEFT);
-    text(Vm.toFixed(1) + " V", 250, DRAW_HEIGHT + 22);
-    text(phaseSlider.value() + "°", 250, DRAW_HEIGHT + 54);
-
-    noStroke(); fill(50); textSize(11); textAlign(RIGHT);
-    text("Speed:", 425, DRAW_HEIGHT + 38);
-    fill(80); textSize(11); textAlign(LEFT);
-    text(speedSlider.value().toFixed(1) + "×", 540, DRAW_HEIGHT + 38);
+    // Slider labels: name and value to the left of each track
+    let lx1 = LABEL_W - 12, lx2 = canvasWidth / 2 + LABEL_W - 12;
+    noStroke(); fill(50); textSize(11); textAlign(RIGHT, CENTER);
+    text("Amplitude Vₘ: " + Vm.toFixed(1) + " V", lx1, ROW1);
+    text("Phase φ: " + phaseSlider.value() + "°", lx2, ROW1);
+    text("Speed: " + speedSlider.value().toFixed(1) + "×", lx2, ROW2);
+    textAlign(LEFT, BASELINE);
 }
 
 function mousePressed() {

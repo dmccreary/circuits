@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 450 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,17 +7,22 @@
     <title>Capacitor Charging</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; background: #f0f0f0; display: flex; justify-content: center; }
+        body { margin: 0; padding: 0; background: #f0f0f0; }
+        /* the canvas and the sliders share this box, so slider positions are canvas coordinates */
+        main { display: block; position: relative; width: fit-content; margin: 0 auto; }
+        main input[type=range] { margin: 0; height: 16px; }
         canvas { display: block; }
     </style>
 </head>
 <body>
+<main></main>
 <script>
 // Capacitor Charging MicroSim
 // Chapter 5: Passive Components
 // Animates charge flow, V/I/E graphs during RC charge & discharge
 
-const CANVAS_WIDTH  = 670;
+const MIN_WIDTH = 600, MAX_WIDTH = 720;   // the canvas follows the frame width between these limits
+let canvasWidth = 670;
 const DRAW_HEIGHT   = 370;
 const CONTROL_HEIGHT = 80;
 const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
@@ -24,9 +30,13 @@ const CANVAS_HEIGHT  = DRAW_HEIGHT + CONTROL_HEIGHT;
 // Panels
 const CIRC_W  = 240;   // circuit diagram panel width
 const GRAPH_X = CIRC_W + 10;
-const GRAPH_W = CANVAS_WIDTH - GRAPH_X - 8;
-const GRAPH_PANEL_H = DRAW_HEIGHT - 10;
-const EACH_GRAPH_H  = (GRAPH_PANEL_H - 30) / 3;  // 3 stacked graphs
+let   GRAPH_W = 412;                    // set from the canvas width in updateCanvasSize()
+const GRAPH_PANEL_H = DRAW_HEIGHT - 8;
+const EACH_GRAPH_H  = (GRAPH_PANEL_H - 36) / 3;  // 3 stacked graphs, each with its title above
+
+// Control rows (y of each slider track)
+const ROWS = [DRAW_HEIGHT + 16, DRAW_HEIGHT + 40, DRAW_HEIGHT + 64];
+const SLIDER_X = 402;
 
 // Simulation state
 let simTime    = 0;        // seconds elapsed in current phase
@@ -34,7 +44,8 @@ let charging   = false;    // true = charging, false = discharging
 let running    = false;
 let Vc         = 0;        // capacitor voltage
 let history    = [];       // {t, Vc, Ic, Ec}
-const MAX_HIST = 400;
+const SUBSTEPS = 4;       // history points per frame, so short time constants still draw a curve
+const MAX_HIST = 400 * SUBSTEPS;
 const SIM_DT   = 0.016;   // seconds per frame (~60fps)
 const DISP_DUR = 5;       // seconds shown on graph x-axis
 
@@ -50,34 +61,57 @@ let btnCharge   = { label: "Charge",    x: 10,  y: 0, w: 90,  h: 28, active: fal
 let btnDischarge= { label: "Discharge", x: 110, y: 0, w: 90,  h: 28, active: false };
 let btnReset    = { label: "Reset",     x: 210, y: 0, w: 70,  h: 28, active: false };
 
+// Fit the canvas to the frame and recompute everything that depends on the width
+function updateCanvasSize() {
+    canvasWidth = constrain(document.documentElement.clientWidth, MIN_WIDTH, MAX_WIDTH);
+    GRAPH_W = canvasWidth - GRAPH_X - 4;
+}
+
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    positionControls();
+}
+
+// Place a slider so that its track is centred on yc
+function placeSlider(s, x, yc, w) {
+    s.position(x, yc - 8);
+    s.size(w);
+}
+
+function positionControls() {
+    [voltSlider, capSlider, resSlider].forEach((s, i) =>
+        placeSlider(s, SLIDER_X, ROWS[i], canvasWidth - SLIDER_X - 20));
+}
+
 function setup() {
-    let cnv = createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
-    cnv.parent(document.body);
+    updateCanvasSize();
+    let cnv = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    cnv.parent(document.querySelector('main'));
     textFont('monospace');
 
     // Buttons y position
-    let btnY = DRAW_HEIGHT + 42;
+    let btnY = DRAW_HEIGHT + 40;
     btnCharge.y    = btnY;
     btnDischarge.y = btnY;
     btnReset.y     = btnY;
 
     // Voltage: 1–20 V
     voltSlider = createSlider(1, 20, 10, 1);
-    voltSlider.position(170, DRAW_HEIGHT + 10);
-    voltSlider.size(150);
+    voltSlider.parent(document.querySelector('main'));
     voltSlider.style('cursor', 'pointer');
 
     // Capacitance: 10–1000 µF
     capSlider = createSlider(10, 1000, 100, 10);
-    capSlider.position(170, DRAW_HEIGHT + 33);
-    capSlider.size(150);
+    capSlider.parent(document.querySelector('main'));
     capSlider.style('cursor', 'pointer');
 
     // Resistance: 100–10000 Ω
     resSlider = createSlider(100, 10000, 1000, 100);
-    resSlider.position(170, DRAW_HEIGHT + 56);
-    resSlider.size(150);
+    resSlider.parent(document.querySelector('main'));
     resSlider.style('cursor', 'pointer');
+
+    positionControls();
 }
 
 function draw() {
@@ -89,13 +123,19 @@ function draw() {
     // Simulation step
     if (running) {
         let target = charging ? Vs : 0;
-        Vc += (target - Vc) / tau * SIM_DT;
         let Ic = (target - Vc) / R;
-        let Ec = 0.5 * C * Vc * Vc;
-        simTime += SIM_DT;
+        if (history.length === 0) history.push({ t: 0, Vc, Ic: abs(Ic), Ec: 0.5 * C * Vc * Vc });
 
-        history.push({ t: simTime, Vc, Ic: abs(Ic), Ec });
-        if (history.length > MAX_HIST) history.shift();
+        // Exact exponential step: stable for any tau (Euler blew up for tau < 8 ms)
+        let dt = SIM_DT / SUBSTEPS;
+        for (let i = 0; i < SUBSTEPS; i++) {
+            Vc = target + (Vc - target) * exp(-dt / tau);
+            Ic = (target - Vc) / R;
+            let Ec = 0.5 * C * Vc * Vc;
+            simTime += dt;
+            history.push({ t: simTime, Vc, Ic: abs(Ic), Ec });
+            if (history.length > MAX_HIST) history.shift();
+        }
 
         // Stop when settled
         if (abs(Vc - target) < 0.001 * Vs + 1e-6) running = false;
@@ -119,47 +159,42 @@ function draw() {
 }
 
 // ---- Circuit Diagram ----
+const WIRE_LEFT = 38, WIRE_RIGHT = 165, WIRE_TOP = 76;
 function drawCircuit(Vs, C, R, tau) {
     fill(255); stroke(180); strokeWeight(1);
     rect(4, 4, CIRC_W - 8, DRAW_HEIGHT - 8, 6);
 
-    noStroke(); fill(40); textSize(12); textAlign(CENTER);
-    text("RC Circuit", CIRC_W / 2, 22);
+    noStroke(); fill(40); textSize(16); textAlign(CENTER, BASELINE);
+    text("RC Circuit", CIRC_W / 2, 25);
 
     // Layout: battery left, R top, C right, wires
-    let bx = 38, by = 160, bh = 80;   // battery center
-    let rx = 120, ry = 60;             // resistor center
-    let cx = 200, cy = 185;            // capacitor center
-    let topY = 70, botY = 290;
+    let bx = WIRE_LEFT, by = 180;               // battery center
+    let rx = (WIRE_LEFT + WIRE_RIGHT) / 2;      // resistor center
+    let cx = WIRE_RIGHT, cy = 180;              // capacitor center
+    let topY = WIRE_TOP, botY = 290;
+    let plateSep = 16;
 
-    // Wires
-    stroke(80); strokeWeight(2);
-    // top rail: battery+ -> R -> cap+
-    line(bx, by - bh/2, bx, topY);
-    line(bx, topY, cx, topY);
-    line(cx, topY, cx, cy - 28);
-    // bottom rail: battery- -> cap-
-    line(bx, by + bh/2, bx, botY);
+    // Wires: each run ends at a component terminal
+    stroke(80); strokeWeight(2); noFill();
+    line(bx, by - 14, bx, topY);                // battery + -> top rail
+    line(bx, topY, rx - 20, topY);              // -> R
+    line(rx + 20, topY, cx, topY);              // R -> cap
+    line(cx, topY, cx, cy - plateSep/2);
+    line(bx, by + 14, bx, botY);                // battery − -> bottom rail
     line(bx, botY, cx, botY);
-    line(cx, botY, cx, cy + 28);
+    line(cx, botY, cx, cy + plateSep/2);
 
-    // R wire segment top: bx->rx->cx
-    line(bx, topY, rx - 20, topY);
-    line(rx + 20, topY, cx, topY);
-
-    // ---- Battery ----
-    noStroke(); fill(80);
-    rect(bx - 6, by - bh/2, 12, bh, 3);
-    // poles
-    stroke(60); strokeWeight(2);
-    line(bx - 10, by - bh/2 - 4, bx + 10, by - bh/2 - 4); // +
-    line(bx - 6,  by + bh/2 + 4, bx + 6,  by + bh/2 + 4); // -
-    noStroke(); fill(220, 80, 80); textSize(10); textAlign(CENTER);
-    text("+", bx, by - bh/2 - 12);
-    fill(80, 80, 220);
-    text("−", bx, by + bh/2 + 16);
-    fill(40); textSize(10);
-    text(voltSlider.value() + "V", bx, by + 4);
+    // ---- Battery (two cells: long plate +, short plate −) ----
+    stroke(60);
+    strokeWeight(2); line(bx - 14, by - 14, bx + 14, by - 14);
+    strokeWeight(4); line(bx - 7,  by - 5,  bx + 7,  by - 5);
+    strokeWeight(2); line(bx - 14, by + 5,  bx + 14, by + 5);
+    strokeWeight(4); line(bx - 7,  by + 14, bx + 7,  by + 14);
+    noStroke(); textSize(13); textAlign(CENTER, CENTER);
+    fill(220, 80, 80); text("+", bx + 12, by - 26);
+    fill(80, 80, 220); text("−", bx + 12, by + 27);
+    fill(40); textSize(11); textAlign(LEFT, CENTER);
+    text(Vs + " V", bx + 21, by);
 
     // ---- Resistor (zigzag) ----
     stroke(80); strokeWeight(2); noFill();
@@ -171,35 +206,31 @@ function drawCircuit(Vs, C, R, tau) {
     }
     vertex(zigX + zigW, topY);
     endShape();
-    noStroke(); fill(40); textSize(9); textAlign(CENTER);
-    text(formatRes(resSlider.value()), rx, topY - 16);
+    noStroke(); fill(40); textSize(11); textAlign(CENTER, CENTER);
+    text(formatRes(R), rx, topY - 21);
 
     // ---- Capacitor (parallel plates) ----
-    let plateH = 22, plateSep = 16;
     stroke(80); strokeWeight(3);
-    line(cx - 18, cy - plateSep/2, cx + 18, cy - plateSep/2);  // top plate
-    line(cx - 18, cy + plateSep/2, cx + 18, cy + plateSep/2);  // bottom plate
-    strokeWeight(2);
-    line(cx, cy - plateSep/2, cx, topY + 1);
-    line(cx, cy + plateSep/2, cx, botY - 1);
+    line(cx - 20, cy - plateSep/2, cx + 20, cy - plateSep/2);  // top plate
+    line(cx - 20, cy + plateSep/2, cx + 20, cy + plateSep/2);  // bottom plate
 
-    // Charge symbols on plates (grow with Vc)
-    let nq = floor(map(Vc, 0, voltSlider.value(), 0, 4));
+    // Charge symbols on plates (grow with Vc), kept clear of the wire
+    let nq = floor(map(Vc, 0, Vs, 0, 4) + 0.01);
     nq = constrain(nq, 0, 4);
-    noStroke(); textSize(10); textAlign(CENTER, CENTER);
+    let qx = [-16, -8, 8, 16];
+    noStroke(); textSize(11); textAlign(CENTER, CENTER);
     for (let i = 0; i < nq; i++) {
-        let px = cx - 12 + i * 8;
         fill(220, 80, 80);
-        text("+", px, cy - plateSep/2 - 8);
+        text("+", cx + qx[i], cy - plateSep/2 - 8);
         fill(80, 80, 220);
-        text("−", px, cy + plateSep/2 + 8);
+        text("−", cx + qx[i], cy + plateSep/2 + 8);
     }
-    fill(40); textSize(9); textAlign(CENTER);
-    text(formatCap(capSlider.value()*1e-6), cx + 28, cy);
+    fill(40); textSize(11); textAlign(LEFT, CENTER);
+    text(formatCap(C), cx + 25, cy);
 
-    // ---- Vc label ----
-    fill(50, 140, 50); textSize(10);
-    text("Vc=" + Vc.toFixed(2) + "V", cx, cy + plateSep/2 + 28);
+    // ---- Vc label (inside the loop, beside the capacitor lead) ----
+    fill(30, 120, 30); textAlign(RIGHT, CENTER);
+    text("Vc=" + Vc.toFixed(2) + "V", cx - 10, cy + plateSep/2 + 32);
 
     // ---- Particles ----
     for (let p of particles) {
@@ -211,46 +242,42 @@ function drawCircuit(Vs, C, R, tau) {
     }
 
     // ---- τ label ----
-    fill(120); textSize(10); textAlign(LEFT);
-    text("τ = RC = " + formatTime(tau), 8, DRAW_HEIGHT - 18);
-    text("t = " + simTime.toFixed(2) + "s", 8, DRAW_HEIGHT - 6);
+    fill(90); textSize(11); textAlign(LEFT, BASELINE);
+    text("τ = RC = " + formatTime(tau), 14, DRAW_HEIGHT - 34);
+    text("t = " + simTime.toFixed(2) + " s", 14, DRAW_HEIGHT - 17);
 }
 
 function spawnParticle(Vs, Ic) {
     if (particles.length >= MAX_PARTICLES) return;
-    // Animate along top wire: battery -> cap
+    // Animate along top wire: battery -> cap (charging) or cap -> battery (discharging)
     particles.push({
-        x1: 38, y1: 90,
-        x2: 200, y2: 90,
-        t: 0, alpha: 200
+        x1: WIRE_LEFT,  y1: WIRE_TOP,
+        x2: WIRE_RIGHT, y2: WIRE_TOP,
+        t: charging ? 0 : 1, alpha: 200
     });
 }
 
 // ---- Graphs ----
 function drawGraphs(Vs, C, tau) {
-    let gx = GRAPH_X, gy = 8;
+    let gx = GRAPH_X, gy = 4;
 
     fill(255); stroke(180); strokeWeight(1);
-    rect(gx - 2, gy, GRAPH_W + 2, GRAPH_PANEL_H, 6);
+    rect(gx - 2, gy, GRAPH_W, GRAPH_PANEL_H, 6);
 
     let labels = ["Voltage (V)", "Current (mA)", "Energy (µJ)"];
     let colors = [color(220,80,80), color(80,80,220), color(80,160,80)];
+    let ox = gx + 38, gw = GRAPH_W - 54;   // room for the tick numbers on the left
+    let tStart = history.length ? history[0].t : 0;
+    let tEnd   = history.length ? history[history.length - 1].t : 0;
+    let tRange = max(tEnd - tStart, DISP_DUR);
 
     for (let g = 0; g < 3; g++) {
-        let oy = gy + 14 + g * (EACH_GRAPH_H + 8);
-        let gh = EACH_GRAPH_H - 8;
-        let gw = GRAPH_W - 20;
-        let ox = gx + 10;
+        let oy = gy + 22 + g * EACH_GRAPH_H;
+        let gh = EACH_GRAPH_H - 24;
 
         // Graph background
         fill(250); stroke(200); strokeWeight(1);
         rect(ox, oy, gw, gh);
-
-        // Label
-        noStroke(); fill(80); textSize(9); textAlign(LEFT);
-        text(labels[g], ox + 2, oy - 2);
-
-        if (history.length < 2) continue;
 
         // Find max value for this graph
         let maxVal = 1e-9;
@@ -258,17 +285,22 @@ function drawGraphs(Vs, C, tau) {
             let v = g === 0 ? h.Vc : g === 1 ? h.Ic * 1000 : h.Ec * 1e6;
             if (v > maxVal) maxVal = v;
         }
-        // Sensible ceiling
-        if (g === 0) maxVal = voltSlider.value();
+        // Sensible ceiling (never below the recorded data, so the curve stays in its frame)
+        if (g === 0) maxVal = max(maxVal, Vs);
         else if (g === 1) maxVal = max(maxVal, 0.1);
         else maxVal = max(maxVal, 0.01);
 
+        // Large energies read in mJ so the tick number fits
+        let inMilli = g === 2 && maxVal >= 1000;
+
+        // Label, above the plot
+        noStroke(); fill(80); textSize(11); textAlign(LEFT, BASELINE);
+        text(inMilli ? "Energy (mJ)" : labels[g], ox, oy - 5);
+
+        if (history.length < 2) continue;
+
         // Plot
         stroke(colors[g]); strokeWeight(1.5); noFill();
-        let tStart = history[0].t;
-        let tEnd   = history[history.length - 1].t;
-        let tRange = max(tEnd - tStart, DISP_DUR);
-
         beginShape();
         for (let h of history) {
             let v = g === 0 ? h.Vc : g === 1 ? h.Ic * 1000 : h.Ec * 1e6;
@@ -279,26 +311,31 @@ function drawGraphs(Vs, C, tau) {
         endShape();
 
         // Axis labels
-        noStroke(); fill(120); textSize(8); textAlign(RIGHT);
-        text(maxVal.toFixed(g === 0 ? 0 : 2), ox - 1, oy + 6);
-        text("0", ox - 1, oy + gh);
+        noStroke(); fill(100); textSize(10); textAlign(RIGHT, CENTER);
+        text(formatTick(inMilli ? maxVal / 1000 : maxVal), ox - 5, oy + 5);
+        text("0", ox - 5, oy + gh - 4);
     }
 
     // Time axis label
-    noStroke(); fill(100); textSize(9); textAlign(CENTER);
-    text("Time →", gx + GRAPH_W / 2, gy + GRAPH_PANEL_H - 2);
+    let ty = gy + GRAPH_PANEL_H - 9;
+    noStroke(); fill(90); textSize(11); textAlign(CENTER, CENTER);
+    text("Time (s) →", ox + gw / 2, ty);
+    textSize(10);
+    textAlign(LEFT, CENTER);  text(tStart.toFixed(1), ox, ty);
+    textAlign(RIGHT, CENTER); text((tStart + tRange).toFixed(1), ox + gw, ty);
+    textAlign(LEFT, BASELINE);
 }
 
 // ---- Controls ----
 function drawControls(Vs, C, R, tau) {
     fill(245); stroke(180); strokeWeight(1);
-    rect(0, DRAW_HEIGHT, CANVAS_WIDTH, CONTROL_HEIGHT);
+    rect(0, DRAW_HEIGHT, canvasWidth, CONTROL_HEIGHT);
 
     // Slider labels
-    noStroke(); fill(50); textSize(11); textAlign(RIGHT);
-    text("Voltage: " + Vs + " V",              165, DRAW_HEIGHT + 22);
-    text("Cap: " + capSlider.value() + " µF",  165, DRAW_HEIGHT + 45);
-    text("Res: " + formatRes(R),                165, DRAW_HEIGHT + 68);
+    noStroke(); fill(50); textSize(11); textAlign(RIGHT, CENTER);
+    text("Voltage: " + Vs + " V",              SLIDER_X - 12, ROWS[0]);
+    text("Cap: " + capSlider.value() + " µF",  SLIDER_X - 12, ROWS[1]);
+    text("Res: " + formatRes(R),               SLIDER_X - 12, ROWS[2]);
 
     // Buttons
     for (let btn of [btnCharge, btnDischarge, btnReset]) {
@@ -314,9 +351,9 @@ function drawControls(Vs, C, R, tau) {
     }
 
     // Status
-    noStroke(); fill(80); textSize(10); textAlign(LEFT);
+    noStroke(); fill(80); textSize(11); textAlign(LEFT, BASELINE);
     let status = running ? (charging ? "Charging..." : "Discharging...") : "Stopped";
-    text("Status: " + status + "   τ = " + formatTime(tau), 330, DRAW_HEIGHT + 56);
+    text("Status: " + status + "   τ = " + formatTime(tau), 10, DRAW_HEIGHT + 24);
 }
 
 function mousePressed() {
@@ -336,6 +373,9 @@ function inBtn(btn) {
 }
 
 // ---- Formatters ----
+function formatTick(v) {
+    return v >= 99.95 ? v.toFixed(0) : v >= 9.995 ? v.toFixed(1) : v.toFixed(2);
+}
 function formatCap(C) {
     if (C >= 1e-3) return (C * 1e3).toFixed(1) + " mF";
     if (C >= 1e-6) return (C * 1e6).toFixed(0) + " µF";

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 360 (design 720 x 360, scaled to the frame by CSS) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -16,6 +17,8 @@
 <body>
 <script>
 new p5(function(p) {
+  const CW = 720, CH = 360;                 // design size
+  const SL = { x: 210, y: 316, w: 480 };    // slider track (y = centre line)
   // Color code: digit -> [r, g, b, name]
   const COLORS = {
     0: [0,   0,   0,   'Black'],
@@ -39,33 +42,27 @@ new p5(function(p) {
   const SLIDER_MIN = 1;  // log10(10)=1
   const SLIDER_MAX = 6;  // log10(1000000)=6
 
-  // EIA 4-band color code
-  function getBands(R) {
-    // Clamp
-    R = Math.max(10, Math.min(1000000, R));
-    // Find magnitude
-    let exp = Math.floor(Math.log10(R));
-    let mantissa = R / Math.pow(10, exp);
-    // Normalize so we have a 2-digit significand
-    // digit1, digit2, multiplier exponent
-    let d1, d2, mult;
-    if (mantissa >= 10) {
-      d1 = Math.floor(mantissa / 10) % 10;
-      d2 = Math.floor(mantissa) % 10;
-      mult = exp;
-    } else if (mantissa >= 1) {
-      d1 = Math.floor(mantissa) % 10;
-      d2 = Math.floor(mantissa * 10) % 10;
-      mult = exp - 1;
-    } else {
-      d1 = 0;
-      d2 = Math.floor(mantissa * 10) % 10;
-      mult = exp - 1;
+  // Snap to the nearest E12 value, so the bands always match the number shown
+  const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, 100];
+  function snapE12(R) {
+    const decade = Math.pow(10, Math.floor(Math.log10(R) + 1e-9) - 1);
+    let best = E12[0];
+    for (const v of E12) {
+      if (Math.abs(Math.log(R / (v * decade))) < Math.abs(Math.log(R / (best * decade)))) best = v;
     }
-    // Ensure mult >= 0 for standard EIA
-    if (mult < 0) mult = 0;
-    if (mult > 6) mult = 6;
-    return { d1, d2, mult };
+    return Math.round(best * decade);
+  }
+
+  // EIA 4-band color code: two digits and a power-of-ten multiplier
+  function getBands(R) {
+    const mult = Math.floor(Math.log10(R) + 1e-9) - 1;
+    const sig = Math.round(R / Math.pow(10, mult));
+    return { d1: Math.floor(sig / 10), d2: sig % 10, mult };
+  }
+
+  function formatMult(m) {
+    const v = Math.pow(10, m);
+    return '×' + (v >= 1000 ? v / 1000 + 'k' : v);
   }
 
   function formatR(R) {
@@ -75,12 +72,11 @@ new p5(function(p) {
   }
 
   p.setup = function() {
-    let cnv = p.createCanvas(820, 450);
+    let cnv = p.createCanvas(CW, CH);
     cnv.parent(document.body);
 
     resistanceSlider = p.createSlider(SLIDER_MIN * 100, SLIDER_MAX * 100, 267, 1);
-    resistanceSlider.position(200, 408);
-    resistanceSlider.style('width', '420px');
+    resistanceSlider.style('margin', '0');
   };
 
   p.draw = function() {
@@ -89,15 +85,13 @@ new p5(function(p) {
     // Keep the HTML slider on top of the canvas when the canvas is scaled or centred
     const canvas = p.drawingContext.canvas;
     const scale = canvas.clientWidth / p.width;
-    resistanceSlider.position(canvas.offsetLeft + 200 * scale, canvas.offsetTop + 408 * scale);
-    resistanceSlider.style('width', 420 * scale + 'px');
+    resistanceSlider.position(canvas.offsetLeft + SL.x * scale,
+      canvas.offsetTop + SL.y * scale - resistanceSlider.elt.offsetHeight / 2);
+    resistanceSlider.style('width', SL.w * scale + 'px');
 
     // Recover R from log-scale slider
     let logVal = resistanceSlider.value() / 100;
-    // Map to nice EIA values
-    let rawR = Math.round(Math.pow(10, logVal));
-    // Snap to nearest EIA E12 series value approximately
-    currentR = rawR;
+    currentR = snapE12(Math.pow(10, logVal));
 
     let bands = getBands(currentR);
 
@@ -113,18 +107,18 @@ new p5(function(p) {
     p.textSize(20);
     p.textAlign(p.CENTER, p.TOP);
     p.textStyle(p.BOLD);
-    p.text('Resistor Physical Structure', 410, 12);
+    p.text('Resistor Physical Structure', CW / 2, 12);
     p.textStyle(p.NORMAL);
   }
 
   function drawResistorBody(bands) {
-    let cx = 410;
-    let cy = 175;
-    let bw = 400;  // body width
+    let cx = 265;
+    let cy = 160;
+    let bw = 330;  // body width
     let bh = 80;   // body height
     let bx = cx - bw / 2;
     let by = cy - bh / 2;
-    let leadLen = 130;
+    let leadLen = 80;
 
     // === Wire leads ===
     p.stroke(160);
@@ -153,10 +147,10 @@ new p5(function(p) {
     // === Color Bands ===
     let bandW = 30;
     let bandPositions = [
-      bx + 60,
-      bx + 110,
-      bx + 160,
-      bx + bw - 90   // tolerance band (gold) more separated
+      bx + 30,
+      bx + 96,
+      bx + 162,
+      bx + bw - 68   // tolerance band (gold) more separated
     ];
     let bandColors = [
       COLORS[bands.d1],
@@ -182,30 +176,31 @@ new p5(function(p) {
     p.rect(bx + bw - 22, by, 22, bh, 0, 20, 20, 0);
 
     // === Labels with arrows ===
-    drawLabel(bx - leadLen / 2, cy - 60, 'Lead (tinned copper)', bx - leadLen / 2, cy - 10);
-    drawLabel(bx + 50, cy - 80, 'Lacquer coating', bx + 90, by);
-    drawLabel(bx + bw * 0.62, cy + 125, 'Body (ceramic core)', bx + bw * 0.62, by + bh);
-    drawLabel(bx + 130, cy - 80, 'Color bands', bx + 140, by - 2);
-    drawLabel(bx + bw + leadLen / 2, cy - 60, 'Lead', bx + bw + leadLen / 2, cy - 10);
+    drawLabel(bx - 14, cy - 58, 'Lead (tinned copper)', bx - leadLen / 2, cy - 4);
+    drawLabel(bx + 77, cy - 84, 'Lacquer coating', bx + 77, by);
+    drawLabel(bx + 190, cy - 84, 'Color bands', bandPositions[2] + bandW / 2, by + 2);
+    drawLabel(bx + bw + leadLen / 2, cy - 58, 'Lead', bx + bw + leadLen / 2, cy - 4);
+    drawLabel(bx + 227, cy + 116, 'Body (ceramic core)', bx + 227, by + bh);
 
-    // === Band value labels below bands ===
+    // === Band value labels below bands: role, color, value ===
     let digitNames = ['1st digit', '2nd digit', 'Multiplier', 'Tolerance'];
-    let digitVals  = [
-      COLORS[bands.d1][3] + ' (' + bands.d1 + ')',
-      COLORS[bands.d2][3] + ' (' + bands.d2 + ')',
-      COLORS[bands.mult][3] + ' (×' + Math.pow(10, bands.mult) + ')',
-      GOLD[3]
+    let bandLines  = [
+      [COLORS[bands.d1][3], '' + bands.d1],
+      [COLORS[bands.d2][3], '' + bands.d2],
+      [COLORS[bands.mult][3], formatMult(bands.mult)],
+      GOLD[3].split(' ')
     ];
-    p.textSize(11);
+    p.noStroke();
+    p.textSize(13);
     p.textAlign(p.CENTER, p.TOP);
     for (let i = 0; i < 4; i++) {
+      const tx = bandPositions[i] + bandW / 2, ty = by + bh + 12;
       p.fill(60);
-      p.noStroke();
-      const drop = i === 1 ? 32 : 0;  // neighbouring labels are wider than the band spacing
-      p.text(digitNames[i], bandPositions[i] + bandW / 2, by + bh + 10 + drop);
+      p.text(digitNames[i], tx, ty);
       p.fill(30);
       p.textStyle(p.BOLD);
-      p.text(digitVals[i], bandPositions[i] + bandW / 2, by + bh + 23 + drop);
+      p.text(bandLines[i][0], tx, ty + 16);
+      p.text(bandLines[i][1], tx, ty + 32);
       p.textStyle(p.NORMAL);
     }
   }
@@ -213,13 +208,13 @@ new p5(function(p) {
   function drawLabel(lx, ly, label, arrowX, arrowY) {
     p.fill(30);
     p.noStroke();
-    p.textSize(12);
+    p.textSize(13);
     p.textAlign(p.CENTER, p.CENTER);
     p.text(label, lx, ly);
     // Arrow line
     p.stroke(80);
     p.strokeWeight(1.5);
-    p.line(lx, ly + 8, arrowX, arrowY);
+    p.line(arrowX, ly + (arrowY > ly ? 9 : -9), arrowX, arrowY);  // from the label's near edge
     // Arrowhead
     p.fill(80);
     p.noStroke();
@@ -229,42 +224,42 @@ new p5(function(p) {
   function drawSliderLabel() {
     p.fill(30);
     p.noStroke();
-    p.textSize(15);
-    p.textAlign(p.LEFT, p.CENTER);
-    p.text('Resistance:', 30, 415);
-    p.textStyle(p.BOLD);
     p.textSize(17);
-    p.fill(0, 80, 180);
-    p.text(formatR(currentR), 120, 415);
-    p.textStyle(p.NORMAL);
-
-    // Range labels
-    p.fill(80);
-    p.textSize(11);
-    p.textAlign(p.LEFT, p.CENTER);
-    p.text('10 Ω', 196, 432);
     p.textAlign(p.RIGHT, p.CENTER);
-    p.text('1 MΩ', 626, 432);
+    p.textStyle(p.BOLD);
+    p.fill(0, 80, 180);
+    p.text(formatR(currentR), SL.x - 16, SL.y);
+    p.textStyle(p.NORMAL);
+    p.fill(30);
+    p.textSize(15);
+    p.text('Resistance:', SL.x - 94, SL.y);
+
+    // Range labels, centred under the ends of the track
+    p.fill(80);
+    p.textSize(12);
+    p.textAlign(p.CENTER, p.CENTER);
+    p.text('10 Ω', SL.x + 9, SL.y + 22);
+    p.text('1 MΩ', SL.x + SL.w - 9, SL.y + 22);
   }
 
   function drawColorLegend() {
-    let lx = 640;
-    let ly = 60;
+    let lx = 552;
+    let ly = 72;
     let sw = 22;
     let sh = 14;
-    let gap = 17;
+    let gap = 18;
 
     p.fill(255, 255, 255, 200);
     p.stroke(180);
     p.strokeWeight(1);
-    p.rect(lx - 8, ly - 20, 175, 210, 6);
+    p.rect(lx - 10, ly - 28, 160, 236, 6);
 
     p.fill(30);
     p.noStroke();
-    p.textSize(12);
+    p.textSize(13);
     p.textAlign(p.LEFT, p.TOP);
     p.textStyle(p.BOLD);
-    p.text('Color Code Table', lx, ly - 14);
+    p.text('Color Code Table', lx, ly - 20);
     p.textStyle(p.NORMAL);
 
     for (let d = 0; d <= 9; d++) {
@@ -276,9 +271,9 @@ new p5(function(p) {
       p.rect(lx, y, sw, sh);
       p.fill(30);
       p.noStroke();
-      p.textSize(11);
+      p.textSize(13);
       p.textAlign(p.LEFT, p.CENTER);
-      p.text(d + '  ' + col[3], lx + sw + 5, y + sh / 2);
+      p.text(d + '  ' + col[3], lx + sw + 8, y + sh / 2);
     }
 
     // Gold tolerance
@@ -289,9 +284,9 @@ new p5(function(p) {
     p.rect(lx, y, sw, sh);
     p.fill(30);
     p.noStroke();
-    p.textSize(11);
+    p.textSize(13);
     p.textAlign(p.LEFT, p.CENTER);
-    p.text('Gold  ±5%', lx + sw + 5, y + sh / 2);
+    p.text('Gold  ±5%', lx + sw + 8, y + sh / 2);
   }
 });
 </script>

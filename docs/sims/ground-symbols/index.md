@@ -10,7 +10,7 @@ social:
 ---
 # Ground Symbol Reference Guide
 
-<iframe src="main.html" height="422px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="424px" width="100%" scrolling="no"></iframe>
 
 [Run the Ground Symbols MicroSim Fullscreen](./main.html){ .md-button .md-button--primary }
 
@@ -21,7 +21,7 @@ social:
 Place the following line in your website to include this MicroSim in your course:
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/ground-symbols/main.html" height="422px" width="100%" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/ground-symbols/main.html" height="424px" width="100%" scrolling="no"></iframe>
 ```
 
 ## Description

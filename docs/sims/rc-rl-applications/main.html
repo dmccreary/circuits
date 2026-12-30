@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 496 -->
+<!-- design width 640 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -8,6 +10,9 @@
 <style>
   body { margin: 0; padding: 0; background: #e8eaf0; }
   canvas { display: block; }
+  /* Centre the fixed-size canvas and shrink it to a narrow frame. p5 corrects the mouse for CSS scaling. */
+  body > main { max-width: 640px; margin: 0 auto; }
+  canvas { max-width: 100% !important; height: auto !important; }
 </style>
 </head>
 <body>
@@ -20,11 +25,11 @@
 // ============================================================
 
 const CW     = 640;
-const TAB_H  = 44;    // application selector row
-const MAIN_H = 225;   // schematic (left) + graph (right)
-const SL_H   = 125;   // two component sliders + target slider
-const RES_H  = 98;    // results + solve-for display
-const CH     = TAB_H + MAIN_H + SL_H + RES_H;   // 492
+const TAB_H  = 36;    // application selector row
+const MAIN_H = 262;   // schematic (left) + graph (right)
+const SL_H   = 98;    // two component sliders + target slider
+const RES_H  = 100;   // results + solve-for display
+const CH     = TAB_H + MAIN_H + SL_H + RES_H;   // 496
 
 // Left / right split inside the MAIN area
 const SCH_W  = 320;             // schematic panel width
@@ -32,9 +37,9 @@ const GRF_X  = SCH_W + 8;      // graph panel starts here
 const GRF_W  = CW - GRF_X - 5; // ≈307
 
 // Slider geometry
-const SL_LM  = 252;             // left margin (label area)
+const SL_LM  = 200;             // left margin (label area)
 const SL_X   = SL_LM + 4;
-const SL_W   = CW - SL_X - 18;
+const SL_W   = CW - SL_X - 20;
 const SL_Y0  = TAB_H + MAIN_H; // top of slider area
 
 // Results area
@@ -58,7 +63,7 @@ const APPS = [
     rLabel:  "Charge R",   rLog: [2, 5],
     // B: flash capacitor  100µF..10mF
     bLabel:  "Flash C",    bLog: [-4, -2],   bIsL: false,
-    formula: "t₉₈% = 5 × R × C",
+    formula: "t(99%) = 5 × R × C",
     timing(R, B)   { return 5 * R * B; },    // → seconds
     tLabel:  "Charge time", tUnit: "s",
     tLog:    [-1, 1.3],     // 0.1 s .. 20 s
@@ -68,7 +73,7 @@ const APPS = [
     notes: [
       "τ = RC → charges to 63% per time constant",
       "5τ = 5RC → 99.3% fully charged",
-      "Smaller R = faster charge, more heat",
+      "Smaller R = faster charge, higher peak current",
       "Typical: R=500Ω, C=330µF → t≈0.8 s"
     ]
   },
@@ -168,6 +173,18 @@ function setup() {
 
 function log10(x) { return Math.log10(x); }
 
+// Animation cycle position 0..1. Every application plays one cycle in CYCLE_S real
+// seconds, because the real times span microseconds to minutes.
+const CYCLE_S = 6;
+function cycle() { return isAnim ? (animT % CYCLE_S) / CYCLE_S : 0; }
+
+// Simulated time in units of τ for the exponential graphs (0 when stopped)
+const RELAY_ON = 0.3;   // first part of the relay cycle: switch still closed
+function tauUnits() {
+  if (appIdx === 2) return max(0, (cycle() - RELAY_ON) / (1 - RELAY_ON)) * 5;
+  return min(5, cycle() * 6);
+}
+
 // ══════════════════════════════════════════════════════════
 // MAIN DRAW
 // ══════════════════════════════════════════════════════════
@@ -201,7 +218,7 @@ function drawTabs() {
     stroke(180); strokeWeight(1);
     rect(tx, 0, tw, TAB_H, i === 0 ? [4,0,0,4] : i === APPS.length-1 ? [0,4,4,0] : 0);
     fill(active ? color(40, 60, 160) : 80);
-    noStroke(); textAlign(CENTER, CENTER); textSize(11);
+    noStroke(); textAlign(CENTER, CENTER); textSize(13);
     text(APPS[i].name, tx + tw / 2, TAB_H / 2);
   }
 }
@@ -217,7 +234,7 @@ function drawSchematicPanel(app, R, B, cur) {
   const bx = 14, by = TAB_H + MAIN_H - 27, bw = 92, bh = 22;
   fill(isAnim ? color(195, 218, 255) : 228); stroke(160); strokeWeight(1);
   rect(bx, by, bw, bh, 4);
-  fill(40); noStroke(); textAlign(CENTER, CENTER); textSize(10);
+  fill(40); noStroke(); textAlign(CENTER, CENTER); textSize(11);
   text(isAnim ? "■ Stop" : "▶ Animate", bx + bw / 2, by + bh / 2);
 
   // Dispatch schematic
@@ -230,222 +247,233 @@ function drawSchematicPanel(app, R, B, cur) {
   }
 }
 
+// Panel title above and formula caption below every schematic
+function drawSchLabels(x, y, h, title, caption) {
+  noStroke(); textAlign(LEFT, TOP);
+  fill(60, 60, 180); textSize(13); text(title, x, y);
+  fill(60); textSize(12); text(caption, x, y + h - 13);
+}
+
 // ── FLASH schematic ────────────────────────────────────────
 function drawFlashSch(x, y, w, h, R, B, cur) {
-  const lx = x + 10, rx = x + w - 15;
-  const ty = y + 14, by = y + h - 10;
+  const lx = x + 30, rx = x + w - 26;
+  const ty = y + 40, by = y + h - 28;
   const mid = (ty + by) / 2;
-  const nodeX = lx + (rx - lx) * 0.48;
+  const nodeX = lx + 134;
+  const swX1 = lx + 18, swX2 = lx + 42, rL = lx + 62, rR = lx + 116;
 
   strokeWeight(2); stroke(40);
-  // outer loop
-  line(lx, ty, rx, ty);
+  // top rail in segments: battery → switch → R → node → lamp
+  line(lx, ty, swX1, ty);
+  line(swX2, ty, rL, ty);
+  line(rR, ty, rx, ty);
   line(lx, by, rx, by);
-  line(rx, ty, rx, by);
   // left arm: battery
   line(lx, ty, lx, mid - 28);
   line(lx, mid + 28, lx, by);
   drawBat(lx, mid, 28, "Vs");
-
-  // top wire: switch then R then node
-  drawSW(lx + 28, ty, lx + 50, ty, appIdx === 0 && isAnim);
-  drawResH(nodeX - 28, ty, 28, "R=" + fmtOhm(R));
+  drawSW(swX1, ty, swX2, ty, isAnim);
+  drawResH((rL + rR) / 2, ty, (rR - rL) / 2, "R=" + fmtOhm(R));
 
   // node to cap to GND
+  stroke(40); strokeWeight(2);
   line(nodeX, ty, nodeX, mid - 20);
   line(nodeX, mid + 20, nodeX, by);
   drawCapV(nodeX, mid, 20, fmtFarad(B));
 
-  // charging indicator on cap
-  const charged = isAnim ? min(1, animT / cur) : 0.6;
-  fill(60, 110, 200, 70); noStroke();
+  // charge gauge to the left of the capacitor, same exponential as the graph
+  const charged = 1 - exp(-tauUnits());
   const barH = 36 * charged;
-  rect(nodeX + 4, mid + 20 - barH, 10, barH);
-  fill(60, 110, 200); noStroke(); textSize(8); textAlign(LEFT, CENTER);
-  text((charged * 100).toFixed(0) + "%", nodeX + 16, mid + 6);
+  noFill(); stroke(60, 110, 200); strokeWeight(1);
+  rect(nodeX - 28, mid - 18, 10, 36);
+  fill(60, 110, 200, 110); noStroke();
+  rect(nodeX - 28, mid + 18 - barH, 10, barH);
+  fill(60, 110, 200); textSize(11); textAlign(RIGHT, CENTER);
+  text((charged * 100).toFixed(0) + "%", nodeX - 32, mid);
 
   // flash lamp (right side)
-  line(nodeX, ty, rx, ty);
-  drawFlashLamp(rx - 2, mid, isAnim && charged > 0.9);
+  stroke(40); strokeWeight(2);
+  line(rx, ty, rx, mid - 10);
+  line(rx, mid + 10, rx, by);
+  drawFlashLamp(rx, mid, isAnim && charged > 0.9);
+  fill(60); noStroke(); textSize(11); textAlign(RIGHT, CENTER);
+  text("Lamp", rx - 12, mid + 26);
 
-  // labels
-  fill(60, 60, 180); noStroke(); textSize(9); textAlign(LEFT, TOP);
-  text("RC Charging Circuit", x, y);
-  fill(80); textSize(8); textAlign(LEFT, TOP);
-  text("τ = " + fmtTime(R * B) + "  →  t₉₈% = " + fmtTime(cur), x, y + h - 8);
+  drawSchLabels(x, y, h, "RC Charging Circuit",
+    "τ = " + fmtTime(R * B) + "  →  t(99%) = " + fmtTime(cur));
 }
 
 // ── TIMER schematic ─────────────────────────────────────────
 function drawTimerSch(x, y, w, h, R, B, cur) {
   // 555 chip block (right)
-  const chipX = x + w * 0.52, chipY = y + 14;
-  const chipW = w * 0.38, chipH = h - 24;
+  const chipX = x + 146, chipY = y + 38;
+  const chipW = 92, chipH = h - 66;
 
   fill(245, 242, 210); stroke(100); strokeWeight(1.5);
   rect(chipX, chipY, chipW, chipH, 4);
-  fill(80); noStroke(); textSize(10); textAlign(CENTER, CENTER);
-  text("555", chipX + chipW / 2, chipY + chipH * 0.35);
-  textSize(8); text("Timer", chipX + chipW / 2, chipY + chipH * 0.5);
+  fill(60); noStroke(); textSize(14); textAlign(CENTER, CENTER);
+  text("555", chipX + chipW / 2, chipY + 20);
+  textSize(11); text("Timer", chipX + chipW / 2, chipY + 35);
 
   // RC network (left)
-  const rcX = x + 15, vsY = y + 14, gndY = y + h - 10;
-  const rcMid = (vsY + gndY) / 2;
+  const rcX = x + 24, vsY = y + 38, gndY = y + h - 32;
+  const juncY = vsY + 62, capCY = juncY + 28;
 
   // Vs label and wire down
-  fill(80); noStroke(); textSize(9); textAlign(CENTER, BOTTOM);
-  text("+Vs", rcX, vsY - 2);
+  fill(60); noStroke(); textSize(11); textAlign(CENTER, BOTTOM);
+  text("+Vs", rcX, vsY - 3);
   strokeWeight(2); stroke(40);
-  line(rcX, vsY, rcX, vsY + 10);
-  // R down to cap
-  drawResV(rcX, vsY + 10 + 28, 28, "R=" + fmtOhm(R));
-  const capCY = vsY + 10 + 28 + 28 + 24;
-  drawCapV(rcX, capCY, 24, fmtFarad(B));
-  stroke(40);
-  line(rcX, vsY + 10 + 28 + 28, rcX, capCY - 24);
-  line(rcX, capCY + 24, rcX, gndY);
+  line(rcX, vsY, rcX, vsY + 6);
+  drawResV(rcX, vsY + 6 + 24, 24, "R=" + fmtOhm(R));
+  stroke(40); strokeWeight(2);
+  line(rcX, vsY + 54, rcX, juncY);
+  drawCapV(rcX, capCY, 28, fmtFarad(B));
+  stroke(40); strokeWeight(2);
+  line(rcX, capCY + 28, rcX, gndY);
   drawGnd(rcX, gndY);
 
   // Wire to threshold pin on 555
-  const juncY = capCY - 24;
   stroke(60, 110, 200); strokeWeight(1.5);
   line(rcX, juncY, chipX, juncY);
   // dot at junction
   fill(60, 110, 200); noStroke(); circle(rcX, juncY, 6);
-  fill(60, 110, 200); textSize(8); textAlign(LEFT, CENTER);
-  text("THR", chipX + 2, juncY);
-  text("2/3 Vs", chipX + 2, juncY + 9);
+  fill(60, 110, 200); textSize(11); textAlign(LEFT, CENTER);
+  text("THR", chipX + 5, juncY);
+  text("2/3 Vs", chipX + 5, juncY + 14);
 
-  // Trigger input
-  const trgY = chipY + chipH * 0.72;
+  // Trigger input (starts right of the RC branch so the wires do not cross)
+  const trgY = chipY + chipH - 24;
   stroke(60, 150, 60); strokeWeight(1.5);
-  line(x, trgY, chipX, trgY);
-  fill(60, 150, 60); noStroke(); textSize(8); textAlign(RIGHT, CENTER);
-  text("TRIG ▶", chipX - 2, trgY);
+  line(rcX + 40, trgY, chipX, trgY);
+  fill(60, 150, 60); noStroke();
+  triangle(chipX, trgY, chipX - 8, trgY - 4, chipX - 8, trgY + 4);
+  textSize(11); textAlign(LEFT, BOTTOM);
+  text("TRIG", rcX + 40, trgY - 4);
 
   // Output + LED
-  const outY = chipY + chipH * 0.4;
+  const outY = juncY;
   stroke(200, 120, 0); strokeWeight(2);
-  line(chipX + chipW, outY, chipX + chipW + 22, outY);
-  const ledOn = isAnim && (animT % (cur * 2.2) < cur);
-  drawLED(chipX + chipW + 30, outY, ledOn);
-  fill(200, 120, 0); noStroke(); textSize(8); textAlign(LEFT, CENTER);
-  text("OUT", chipX + chipW + 2, outY - 5);
+  line(chipX + chipW, outY, chipX + chipW + 25, outY);
+  const ledOn = isAnim && cycle() * 1.5 < 1;
+  drawLED(chipX + chipW + 32, outY, ledOn);
+  fill(180, 100, 0); noStroke(); textSize(11); textAlign(LEFT, BOTTOM);
+  text("OUT", chipX + chipW + 4, outY - 12);
 
-  // Labels
-  fill(60, 60, 180); noStroke(); textSize(9); textAlign(LEFT, TOP);
-  text("555 Monostable Timer", x, y);
-  fill(80); textSize(8); textAlign(LEFT, TOP);
-  text("t = 1.1RC = " + fmtTime(cur), x, y + h - 8);
+  drawSchLabels(x, y, h, "555 Monostable Timer", "t = 1.1RC = " + fmtTime(cur));
 }
 
 // ── RELAY schematic ─────────────────────────────────────────
 function drawRelaySch(x, y, w, h, R, B, cur) {
-  const lx = x + 10, rx = x + w - 15;
-  const ty = y + 14, by = y + h - 10;
+  const lx = x + 30;
+  const ty = y + 40, by = y + h - 28;
   const mid = (ty + by) / 2;
-  const coilX = (lx + rx) / 2 - 10;
-  const diodeX = coilX + 55;
+  const coilX = lx + 96;
+  const diodeX = coilX + 84;
+  const swX1 = lx + 24, swX2 = lx + 48;
 
   strokeWeight(2); stroke(40);
-  line(lx, ty, rx, ty);
-  line(lx, by, rx, by);
+  // top rail: battery → switch → coil → diode
+  line(lx, ty, swX1, ty);
+  line(swX2, ty, diodeX, ty);
+  line(lx, by, diodeX, by);
   // Left: battery
   line(lx, ty, lx, mid - 28);
   line(lx, mid + 28, lx, by);
   drawBat(lx, mid, 28, "Vs");
   // Switch (top wire, controlled opening)
-  drawSW(lx + 28, ty, lx + 50, ty, !isAnim || animT % (cur * 8) < cur * 5);
+  const swClosed = !isAnim || cycle() < RELAY_ON;
+  drawSW(swX1, ty, swX2, ty, swClosed);
 
-  // Coil (RL in right arm)
-  line(coilX, ty, coilX, mid - 45);
-  line(coilX, mid + 45, coilX, by);
-  line(rx, ty, rx, by);
-  // Connect coil bottom to right wire via R
-  drawIndV(coilX, mid - 12, 33, fmtHenry(B));
-  drawResV(coilX, mid + 30, 15, fmtOhm(R));
-  stroke(40); line(coilX, mid - 12 + 33, coilX, mid + 30 - 15);
-  line(coilX, mid + 30 + 15, coilX, mid + 45);
-  line(coilX, mid - 45, coilX, ty);
+  // Relay coil: inductance L in series with its winding resistance R
+  const lCY = ty + 44, rCY = by - 38;
+  stroke(40); strokeWeight(2);
+  line(coilX, ty, coilX, lCY - 32);
+  drawIndV(coilX, lCY, 32, fmtHenry(B));
+  stroke(40); strokeWeight(2);
+  line(coilX, lCY + 32, coilX, rCY - 24);
+  drawResV(coilX, rCY, 24, fmtOhm(R));
+  stroke(40); strokeWeight(2);
+  line(coilX, rCY + 24, coilX, by);
 
-  // Freewheeling diode (vertical arm on right)
+  // Freewheeling diode (vertical arm on right), cathode to the + rail so it
+  // blocks the battery and only conducts the coil current after the switch opens
   stroke(200, 60, 60); strokeWeight(2);
-  line(diodeX, ty, diodeX, mid - 14);
-  line(diodeX, mid + 14, diodeX, by);
+  line(diodeX, ty, diodeX, mid - 12);
+  line(diodeX, mid + 12, diodeX, by);
   drawDiodeV(diodeX, mid);
-  fill(200, 60, 60); noStroke(); textSize(8); textAlign(LEFT, CENTER);
-  text("Flyback\nDiode", diodeX + 6, mid);
+  fill(200, 60, 60); noStroke(); textSize(11); textAlign(LEFT, CENTER);
+  text("Flyback", diodeX + 14, mid - 7);
+  text("diode", diodeX + 14, mid + 7);
 
-  // Spike animation
-  if (isAnim && animT % (cur * 8) > cur * 5 && animT % (cur * 8) < cur * 5 + cur) {
-    fill(255, 60, 60, 200); noStroke(); textSize(12); textAlign(CENTER, CENTER);
-    text("⚡", coilX - 25, ty + 10);
-    fill(255, 60, 60, 160); textSize(9);
-    text("V spike!", coilX - 40, ty + 22);
+  // Coil current freewheels through the diode after the switch opens
+  if (!swClosed && tauUnits() < 3) {
+    fill(215, 30, 30); noStroke(); textSize(11); textAlign(LEFT, CENTER);
+    text("⚡ conducts", diodeX + 14, mid + 24);
   }
 
-  fill(60, 60, 180); noStroke(); textSize(9); textAlign(LEFT, TOP);
-  text("RL Relay with Flyback Protection", x, y);
-  fill(80); textSize(8); textAlign(LEFT, TOP);
-  text("τ = L/R = " + fmtTime(cur) + "  (spike decay)", x, y + h - 8);
+  drawSchLabels(x, y, h, "RL Relay with Flyback Protection",
+    "τ = L/R = " + fmtTime(cur) + "  (current decay)");
 }
 
 // ── AUDIO schematic ─────────────────────────────────────────
 function drawAudioSch(x, y, w, h, R, B, cur) {
-  const my = y + h / 2;
-  const nodeX = x + w * 0.55;
-  const capCX = x + w * 0.28;
-  const gndY  = y + h - 10;
+  const my = y + 92;
+  const nodeX = x + 164;
+  const capCX = x + 88;
+  const gndY  = y + h - 34;
+  const outX  = x + w - 10;
 
   strokeWeight(2); stroke(40);
   // Input wire to cap
   line(x + 5, my, capCX - 22, my);
   // Coupling cap
   drawCapH(capCX, my, 22, fmtFarad(B));
+  stroke(40); strokeWeight(2);
   // Cap to node
   line(capCX + 22, my, nodeX, my);
   // Node to output
-  line(nodeX, my, x + w - 10, my);
+  line(nodeX, my, outX, my);
   // Load R from node to GND
-  line(nodeX, my, nodeX, my + 22);
-  drawResV(nodeX, my + 22 + 20, 20, fmtOhm(R));
-  line(nodeX, my + 22 + 40, nodeX, gndY);
+  line(nodeX, my, nodeX, my + 20);
+  drawResV(nodeX, my + 44, 24, fmtOhm(R));
+  stroke(40); strokeWeight(2);
+  line(nodeX, my + 68, nodeX, gndY);
   drawGnd(nodeX, gndY);
 
-  // Input/output labels
-  fill(80); noStroke(); textSize(9); textAlign(RIGHT, CENTER);
-  text("IN", x + 8, my - 6);
-  textAlign(LEFT, CENTER);
-  text("OUT →", x + w - 8, my - 6);
+  // Input/output labels, below the wire (the waveforms sit above it)
+  fill(60); noStroke(); textSize(11); textAlign(LEFT, TOP);
+  text("IN →", x + 5, my + 7);
+  textAlign(RIGHT, TOP);
+  text("OUT →", outX, my + 7);
 
   // Audio-band labels
-  fill(120); textSize(8); textAlign(CENTER, BOTTOM);
-  text("f < f_c blocked", capCX, my - 10);
-  text("f > f_c passes", nodeX + 30, my - 10);
+  fill(100); textSize(11); textAlign(LEFT, CENTER);
+  text("f < f_c: blocked", x + 5, my + 68);
+  textAlign(RIGHT, CENTER);
+  text("f > f_c: passes", outX, my + 68);
 
-  // Animated sine wave on input (low-freq = blocked)
+  // Animated sine wave above the input wire
   const phase = isAnim ? animT * 3 : 0;
   noFill(); stroke(60, 150, 60, 180); strokeWeight(1.5);
   beginShape();
-  for (let i = 0; i <= 40; i++) {
-    vertex(x + 8 + i * 2.5, my + sin(i * 0.5 + phase) * 10);
+  for (let i = 0; i <= 22; i++) {
+    vertex(x + 5 + i * 2.6, my - 26 + sin(i * 0.57 - phase) * 9);
   }
   endShape();
 
-  // Sine on output (high-freq = passes, full amplitude)
+  // Sine above the output wire (high-freq = passes, full amplitude)
   stroke(60, 110, 200, 200); strokeWeight(1.5);
   beginShape();
-  for (let i = 0; i <= 28; i++) {
-    vertex(nodeX + 4 + i * 2.8, my + sin(i * 0.5 + phase) * 8);
+  for (let i = 0; i <= 38; i++) {
+    vertex(outX - 38 * 2.6 + i * 2.6, my - 26 + sin(i * 0.57 - phase) * 9);
   }
   endShape();
 
   // Junction dot
   fill(40); noStroke(); circle(nodeX, my, 6);
 
-  fill(60, 60, 180); noStroke(); textSize(9); textAlign(LEFT, TOP);
-  text("RC High-Pass Coupling Filter", x, y);
-  fill(80); textSize(8); textAlign(LEFT, TOP);
-  text("f_c = " + fmtHz(cur) + "  (–3 dB cutoff)", x, y + h - 8);
+  drawSchLabels(x, y, h, "RC High-Pass Coupling Filter",
+    "f_c = " + fmtHz(cur) + "  (–3 dB cutoff)");
 }
 
 // ══════════════════════════════════════════════════════════
@@ -456,11 +484,12 @@ function drawGraphPanel(app, R, B, cur) {
   rect(GRF_X - 2, TAB_H + 2, GRF_W + 4, MAIN_H - 4, 4);
 
   // Formula
-  fill(40, 60, 180); noStroke(); textSize(11); textAlign(LEFT, TOP);
-  text(app.formula, GRF_X + 5, TAB_H + 7);
+  fill(40, 60, 180); noStroke(); textSize(14); textAlign(LEFT, TOP);
+  text(app.formula, GRF_X + 8, TAB_H + 9);
 
-  const gx = GRF_X + 6, gy = TAB_H + 25;
-  const gw = GRF_W - 10, gh = MAIN_H - 75;
+  // Left margin holds the tick labels and the rotated axis title
+  const gx = GRF_X + 48, gy = TAB_H + 34;
+  const gw = GRF_W - 48 - 16, gh = 128;
 
   switch (app.gType) {
     case "charge": drawExponentialGraph(gx, gy, gw, gh, cur, false, R, B); break;
@@ -470,12 +499,12 @@ function drawGraphPanel(app, R, B, cur) {
   }
 
   // Notes beneath graph
-  const ny = gy + gh + 5;
-  fill(80); noStroke(); textSize(8); textAlign(LEFT, TOP);
+  const ny = gy + gh + 35;   // below the tick labels and axis title
+  fill(70); noStroke(); textSize(11); textAlign(LEFT, TOP);
   for (let i = 0; i < app.notes.length; i++) {
-    const lineY = ny + i * 11;
+    const lineY = ny + i * 14.5;
     if (lineY > TAB_H + MAIN_H - 4) break;
-    text("• " + app.notes[i], GRF_X + 4, lineY);
+    text("• " + app.notes[i], GRF_X + 8, lineY);
   }
 }
 
@@ -494,21 +523,21 @@ function drawExponentialGraph(gx, gy, gw, gh, cur, isDecay, R, B) {
   line(gx, gy + gh, gx + gw, gy + gh);
 
   // y-axis label
-  push(); fill(80); noStroke(); textSize(8); textAlign(CENTER, CENTER);
-  translate(gx - 12, gy + gh / 2); rotate(-HALF_PI);
+  push(); fill(80); noStroke(); textSize(11); textAlign(CENTER, CENTER);
+  translate(gx - 42, gy + gh / 2); rotate(-HALF_PI);
   text(isDecay ? "I_L / I₀" : "V_C / Vs", 0, 0); pop();
 
   // x-axis label
-  fill(80); noStroke(); textSize(8); textAlign(CENTER, TOP);
-  text("Time (τ = " + fmtTime(tau) + ")", gx + gw / 2, gy + gh + 4);
+  fill(80); noStroke(); textSize(11); textAlign(CENTER, TOP);
+  text("Time (τ = " + fmtTime(tau) + ")", gx + gw / 2, gy + gh + 18);
 
   // Horizontal grid lines at 25%, 50%, 75%, 100%
   stroke(220); strokeWeight(0.8);
   for (let p = 1; p <= 4; p++) {
     const py = gy + gh - (p / 4) * gh;
     line(gx, py, gx + gw, py);
-    fill(150); noStroke(); textAlign(RIGHT, CENTER); textSize(7);
-    text((p * 25) + "%", gx - 2, py);
+    fill(100); noStroke(); textAlign(RIGHT, CENTER); textSize(11);
+    text((p * 25) + "%", gx - 5, py);
   }
 
   // Vertical τ tick marks
@@ -516,7 +545,7 @@ function drawExponentialGraph(gx, gy, gw, gh, cur, isDecay, R, B) {
     const tx = gx + (i / 5) * gw;
     stroke(200); strokeWeight(0.8);
     line(tx, gy, tx, gy + gh);
-    fill(150); noStroke(); textAlign(CENTER, TOP); textSize(7);
+    fill(100); noStroke(); textAlign(CENTER, TOP); textSize(11);
     text(i + "τ", tx, gy + gh + 4);
   }
 
@@ -532,12 +561,10 @@ function drawExponentialGraph(gx, gy, gw, gh, cur, isDecay, R, B) {
 
   // Animated dot
   if (isAnim) {
-    const tCur = (animT * 0.6) % (tMax * 1.3);
-    if (tCur <= tMax) {
-      const v = isDecay ? exp(-tCur / tau) : (1 - exp(-tCur / tau));
-      fill(215, 50, 50); noStroke();
-      circle(gx + (tCur / tMax) * gw, gy + gh - v * gh, 9);
-    }
+    const u = tauUnits();   // elapsed time in units of τ
+    const v = isDecay ? exp(-u) : (1 - exp(-u));
+    fill(215, 50, 50); noStroke();
+    circle(gx + (u / 5) * gw, gy + gh - v * gh, 9);
   }
 
   // τ reference lines
@@ -548,8 +575,9 @@ function drawExponentialGraph(gx, gy, gw, gh, cur, isDecay, R, B) {
   line(tauX, gy, tauX, gy + gh - vTau * gh);
   line(gx, gy + gh - vTau * gh, tauX, gy + gh - vTau * gh);
   setLineDash([]);
-  fill(200, 110, 0); noStroke(); textSize(8); textAlign(LEFT, BOTTOM);
-  text(isDecay ? "36.8%" : "63.2%", tauX + 2, gy + gh - vTau * gh - 1);
+  // label on the empty side of the curve
+  fill(180, 95, 0); noStroke(); textSize(11); textAlign(LEFT, isDecay ? BOTTOM : TOP);
+  text(isDecay ? "36.8%" : "63.2%", tauX + 6, gy + gh - vTau * gh + (isDecay ? -4 : 4));
 }
 
 // ── Pulse graph for 555 timer ──────────────────────────────
@@ -559,50 +587,48 @@ function drawPulseGraph(gx, gy, gw, gh, t_pulse) {
   line(gx, gy, gx, gy + gh);
   line(gx, gy + gh, gx + gw, gy + gh);
 
-  fill(80); noStroke(); textSize(8); textAlign(CENTER, TOP);
-  text("Time", gx + gw / 2, gy + gh + 4);
+  fill(80); noStroke(); textSize(11); textAlign(CENTER, TOP);
+  text("Time", gx + gw / 2, gy + gh + 18);
 
-  const rowH = gh / 2 - 5;
-  const r1y  = gy + 5;           // trigger row top
-  const r2y  = gy + gh / 2 + 5; // output row top
+  const r1y  = gy + 4;           // trigger row top
+  const r2y  = gy + gh / 2 + 10; // output row top
   const low  = 28, high = 6;    // y offsets within row
 
   // Row labels
-  fill(80); noStroke(); textAlign(RIGHT, CENTER); textSize(8);
-  text("TRG", gx - 2, r1y + (low + high) / 2);
-  text("OUT", gx - 2, r2y + (low + high) / 2);
+  fill(80); noStroke(); textAlign(RIGHT, CENTER); textSize(11);
+  text("TRIG", gx - 6, r1y + (low + high) / 2);
+  text("OUT", gx - 6, r2y + (low + high) / 2);
 
-  // Trigger: narrow negative pulse at t0
+  // Trigger: narrow negative (active-low) pulse at t0
   const t0 = gx + 22;
   stroke(60, 160, 60); strokeWeight(2);
-  line(gx, r1y + low, t0, r1y + low);
-  line(t0, r1y + low, t0, r1y + high);
-  line(t0, r1y + high, t0 + 7, r1y + high);
-  line(t0 + 7, r1y + high, t0 + 7, r1y + low);
-  line(t0 + 7, r1y + low, gx + gw, r1y + low);
+  line(gx, r1y + high, t0, r1y + high);
+  line(t0, r1y + high, t0, r1y + low);
+  line(t0, r1y + low, t0 + 7, r1y + low);
+  line(t0 + 7, r1y + low, t0 + 7, r1y + high);
+  line(t0 + 7, r1y + high, gx + gw, r1y + high);
 
-  // Output: HIGH pulse of width proportional to t_pulse
-  const pulseW = min(gw - t0 - 20, (gw * 0.7));
+  // Output: HIGH pulse that starts at the trigger's falling edge (time axis scaled to t_pulse)
+  const pulseW = gw * 0.7;
   stroke(55, 110, 210); strokeWeight(2);
-  line(gx, r2y + low, t0 + 7, r2y + low);
-  line(t0 + 7, r2y + low, t0 + 7, r2y + high);
-  line(t0 + 7, r2y + high, t0 + 7 + pulseW, r2y + high);
-  line(t0 + 7 + pulseW, r2y + high, t0 + 7 + pulseW, r2y + low);
-  line(t0 + 7 + pulseW, r2y + low, gx + gw, r2y + low);
+  line(gx, r2y + low, t0, r2y + low);
+  line(t0, r2y + low, t0, r2y + high);
+  line(t0, r2y + high, t0 + pulseW, r2y + high);
+  line(t0 + pulseW, r2y + high, t0 + pulseW, r2y + low);
+  line(t0 + pulseW, r2y + low, gx + gw, r2y + low);
 
   // Duration annotation
-  fill(55, 110, 210); noStroke(); textSize(8); textAlign(CENTER, BOTTOM);
-  text("t = 1.1RC = " + fmtTime(t_pulse), t0 + 7 + pulseW / 2, r2y + high - 1);
+  fill(55, 110, 210); noStroke(); textSize(11); textAlign(CENTER, BOTTOM);
+  text("t = 1.1RC = " + fmtTime(t_pulse), t0 + pulseW / 2, r2y + high - 5);
 
   stroke(55, 110, 210); strokeWeight(1);
-  line(t0 + 7, r2y + low + 6, t0 + 7 + pulseW, r2y + low + 6);
-  line(t0 + 7, r2y + low + 2, t0 + 7, r2y + low + 10);
-  line(t0 + 7 + pulseW, r2y + low + 2, t0 + 7 + pulseW, r2y + low + 10);
+  line(t0, r2y + low + 6, t0 + pulseW, r2y + low + 6);
+  line(t0, r2y + low + 2, t0, r2y + low + 10);
+  line(t0 + pulseW, r2y + low + 2, t0 + pulseW, r2y + low + 10);
 
   // Animated cursor line
   if (isAnim) {
-    const phase = animT % (t_pulse * 2.5);
-    const cx = t0 + 7 + constrain((phase / t_pulse) * pulseW, 0, pulseW);
+    const cx = t0 + min(1, cycle() * 1.5) * pulseW;
     stroke(215, 50, 50); strokeWeight(1.5);
     line(cx, r2y + high - 2, cx, r2y + low + 2);
     fill(215, 50, 50); noStroke(); circle(cx, r2y + high + (low - high) / 2, 7);
@@ -612,7 +638,7 @@ function drawPulseGraph(gx, gy, gw, gh, t_pulse) {
 // ── Bode plot ──────────────────────────────────────────────
 function drawBodeGraph(gx, gy, gw, gh, fc) {
   const fMin = 1, fMax = 1e5;
-  const dBlo = -30, dBhi = 3;
+  const dBlo = -30, dBhi = 6;
 
   // Axes
   stroke(120); strokeWeight(1.5);
@@ -620,10 +646,10 @@ function drawBodeGraph(gx, gy, gw, gh, fc) {
   line(gx, gy + gh, gx + gw, gy + gh);
 
   // axis labels
-  fill(80); noStroke(); textSize(8); textAlign(CENTER, TOP);
-  text("Frequency (Hz, log scale)", gx + gw / 2, gy + gh + 4);
-  push(); fill(80); noStroke(); textSize(8); textAlign(CENTER, CENTER);
-  translate(gx - 12, gy + gh / 2); rotate(-HALF_PI);
+  fill(80); noStroke(); textSize(11); textAlign(CENTER, TOP);
+  text("Frequency (Hz, log scale)", gx + gw / 2, gy + gh + 18);
+  push(); fill(80); noStroke(); textSize(11); textAlign(CENTER, CENTER);
+  translate(gx - 42, gy + gh / 2); rotate(-HALF_PI);
   text("Gain (dB)", 0, 0); pop();
 
   // Decade grid
@@ -633,7 +659,7 @@ function drawBodeGraph(gx, gy, gw, gh, fc) {
     const px = gx + (d / 5) * gw;
     stroke(210); strokeWeight(0.8);
     line(px, gy, px, gy + gh);
-    fill(150); noStroke(); textAlign(CENTER, TOP); textSize(7);
+    fill(100); noStroke(); textAlign(CENTER, TOP); textSize(11);
     text(lbls[d], px, gy + gh + 4);
   }
   // dB grid
@@ -641,8 +667,8 @@ function drawBodeGraph(gx, gy, gw, gh, fc) {
     const py = gy + (dBhi - db) / (dBhi - dBlo) * gh;
     stroke(210); strokeWeight(0.8);
     line(gx, py, gx + gw, py);
-    fill(150); noStroke(); textAlign(RIGHT, CENTER); textSize(7);
-    text(db + "dB", gx - 2, py);
+    fill(100); noStroke(); textAlign(RIGHT, CENTER); textSize(11);
+    text(db, gx - 5, py);
   }
 
   // Audio band shading (20 Hz – 20 kHz)
@@ -650,8 +676,8 @@ function drawBodeGraph(gx, gy, gw, gh, fc) {
   const af2 = gx + (Math.log10(20000) - lMin) / (lMax - lMin) * gw;
   fill(100, 200, 100, 25); noStroke();
   rect(af1, gy, af2 - af1, gh);
-  fill(50, 160, 50); noStroke(); textSize(7); textAlign(CENTER, TOP);
-  text("Audio band", (af1 + af2) / 2, gy + 2);
+  fill(50, 160, 50); noStroke(); textSize(11); textAlign(CENTER, TOP);
+  text("Audio band (20 Hz – 20 kHz)", (af1 + af2) / 2, gy + 3);
 
   // Gain curve
   stroke(55, 105, 210); strokeWeight(2.5); noFill();
@@ -670,15 +696,14 @@ function drawBodeGraph(gx, gy, gw, gh, fc) {
   const db3Py = gy + (dBhi - (-3)) / (dBhi - dBlo) * gh;
   stroke(215, 60, 60); strokeWeight(1.5);
   setLineDash([4, 3]);
-  if (fcPx >= gx && fcPx <= gx + gw) line(fcPx, gy, fcPx, gy + gh);
+  if (fc >= fMin) line(fcPx, gy, fcPx, gy + gh);
   line(gx, db3Py, gx + gw, db3Py);
   setLineDash([]);
-  fill(215, 60, 60); noStroke(); textSize(8);
-  if (fcPx >= gx && fcPx < gx + gw - 30) {
-    textAlign(LEFT, BOTTOM);
-    text("f_c=" + fmtHz(fc), fcPx + 2, db3Py - 1);
-  }
-  textAlign(LEFT, TOP); text("–3 dB", gx + 2, db3Py + 1);
+  fill(215, 60, 60); noStroke(); textSize(11);
+  // bottom right of the marker is always clear of the gain curve
+  textAlign(LEFT, BOTTOM);
+  text((fc < fMin ? "← " : "") + "f_c=" + fmtHz(fc), fcPx + 5, gy + gh - 5);
+  textAlign(LEFT, TOP); text("–3 dB", gx + 4, db3Py + 3);
 }
 
 // ══════════════════════════════════════════════════════════
@@ -690,9 +715,9 @@ function drawSliderPanel(app, R, B, tgt) {
   stroke(200); strokeWeight(1);
   line(0, SL_Y0, CW, SL_Y0);
 
-  const y1 = SL_Y0 + 26;
-  const y2 = SL_Y0 + 65;
-  const y3 = SL_Y0 + 100;
+  const y1 = SL_Y0 + 20;
+  const y2 = SL_Y0 + 49;
+  const y3 = SL_Y0 + 78;
 
   const rStr = fmtOhm(R);
   const bStr = app.bIsL ? fmtHenry(B) : fmtFarad(B);
@@ -704,8 +729,8 @@ function drawSliderPanel(app, R, B, tgt) {
 }
 
 function oneSlider(y, frac, label, which, col) {
-  fill(...col); noStroke(); textAlign(RIGHT, CENTER); textSize(10);
-  text(label, SL_X - 6, y);
+  fill(...col); noStroke(); textAlign(RIGHT, CENTER); textSize(12);
+  text(label, SL_X - 16, y);
 
   fill(200); stroke(175); strokeWeight(1.5);
   rect(SL_X, y - 5, SL_W, 10, 5);
@@ -732,17 +757,17 @@ function drawResultsPanel(app, R, B, cur, tgt) {
 
   // Current value
   fill(40); noStroke(); textSize(12); textAlign(LEFT, TOP);
-  text("Current " + app.tLabel + ":  ", 18, RES_Y + 10);
+  text("Current " + app.tLabel + ":  ", 18, RES_Y + 8);
   fill(55, 110, 210); textSize(13);
-  text(curStr, 18 + textWidth("Current " + app.tLabel + ":  "), RES_Y + 9);
+  text(curStr, 18 + textWidth("Current " + app.tLabel + ":  "), RES_Y + 7);
 
   // Divider
   stroke(215); strokeWeight(1);
-  line(10, RES_Y + 32, CW - 10, RES_Y + 32);
+  line(10, RES_Y + 30, CW - 10, RES_Y + 30);
 
   // Solve-for header
-  fill(185, 80, 40); noStroke(); textSize(10); textAlign(LEFT, TOP);
-  text("Target: " + tgtStr + "   →  Required components:", 18, RES_Y + 37);
+  fill(185, 80, 40); noStroke(); textSize(12); textAlign(LEFT, TOP);
+  text("Target: " + tgtStr + "   →  Required components:", 18, RES_Y + 35);
 
   const sR = app.solveR(tgt, B);
   const sB = app.solveB(tgt, R);
@@ -751,24 +776,25 @@ function drawResultsPanel(app, R, B, cur, tgt) {
   const bName = app.bIsL ? "L" : "C";
 
   fill(rOK ? color(20, 130, 20) : color(180, 45, 45));
-  noStroke(); textSize(10); textAlign(LEFT, TOP);
+  noStroke(); textSize(12); textAlign(LEFT, TOP);
   text("Set R = " + fmtOhm(sR) +
     "  (keep " + bName + " fixed)" +
-    (rOK ? "" : "  ✗ outside component range"), 36, RES_Y + 52);
+    (rOK ? "" : "  ✗ outside component range"), 36, RES_Y + 51);
 
   fill(bOK ? color(20, 130, 20) : color(180, 45, 45));
   text("Set " + bName + " = " +
     (app.bIsL ? fmtHenry(sB) : fmtFarad(sB)) +
     "  (keep R fixed)" +
-    (bOK ? "" : "  ✗ outside component range"), 36, RES_Y + 66);
+    (bOK ? "" : "  ✗ outside component range"), 36, RES_Y + 67);
 
   // Quick hint
   const tooHigh = cur > tgt;
-  fill(120); textSize(9); textAlign(LEFT, TOP);
-  const hint = app.tUnit === "Hz"
+  fill(90); textSize(11); textAlign(LEFT, TOP);
+  const onTarget = abs(cur / tgt - 1) < 0.01;
+  const hint = onTarget ? "current values meet the target" : app.tUnit === "Hz"
     ? (tooHigh ? "f_c too high → increase R or C" : "f_c too low → decrease R or C")
     : (tooHigh ? "Time too long → decrease R or " + bName : "Time too short → increase R or " + bName);
-  text("Hint: " + hint, 18, RES_Y + 81);
+  text("Hint: " + hint, 18, RES_Y + 84);
 }
 
 // ══════════════════════════════════════════════════════════
@@ -779,9 +805,9 @@ function drawBat(x, cy, hh, label) {
   line(x, cy - hh, x, cy - 6); line(x, cy + 6, x, cy + hh);
   line(x - 10, cy - 6, x + 10, cy - 6);  // + plate (long)
   line(x - 6,  cy + 6, x + 6,  cy + 6);  // – plate (short)
-  fill(80); noStroke(); textSize(8); textAlign(LEFT, CENTER);
-  text("+", x + 12, cy - 8); text("–", x + 12, cy + 8);
-  fill(100); textAlign(RIGHT, CENTER); text(label || "Vs", x - 14, cy);
+  fill(80); noStroke(); textSize(12); textAlign(LEFT, CENTER);
+  text("+", x + 13, cy - 8); text("–", x + 13, cy + 8);
+  fill(60); textAlign(RIGHT, CENTER); text(label || "Vs", x - 14, cy);
 }
 
 function drawSW(x1, y, x2, y2, closed) {
@@ -791,8 +817,8 @@ function drawSW(x1, y, x2, y2, closed) {
   stroke(40);
   if (closed) { line(x1, y, x2, y); }
   else        { line(x1, y, x2, y - 14); }
-  fill(100); noStroke(); textSize(8); textAlign(CENTER, TOP);
-  text("SW", (x1 + x2) / 2, y + 4);
+  fill(80); noStroke(); textSize(11); textAlign(CENTER, TOP);
+  text("SW", (x1 + x2) / 2, y + 6);
 }
 
 function drawResH(cx, y, hw, label) {
@@ -807,8 +833,8 @@ function drawResH(cx, y, hw, label) {
     line(xp + seg / 2, ny, xp + seg, y);
     xp += seg;
   }
-  fill(60); noStroke(); textAlign(CENTER, BOTTOM); textSize(8);
-  text(label, cx, y - 9);
+  fill(60); noStroke(); textAlign(CENTER, BOTTOM); textSize(11);
+  text(label, cx, y - 10);
 }
 
 function drawResV(cx, cy, hh, label) {
@@ -823,8 +849,8 @@ function drawResV(cx, cy, hh, label) {
     line(nx, yp + seg / 2, cx, yp + seg);
     yp += seg;
   }
-  fill(60); noStroke(); textAlign(LEFT, CENTER); textSize(8);
-  text(label, cx + 10, cy);
+  fill(60); noStroke(); textAlign(LEFT, CENTER); textSize(11);
+  text(label, cx + 12, cy);
 }
 
 function drawCapH(cx, y, hw, label) {
@@ -832,8 +858,8 @@ function drawCapH(cx, y, hw, label) {
   line(cx - hw, y, cx - 5, y); line(cx + 5, y, cx + hw, y);
   line(cx - 5, y - 11, cx - 5, y + 11);
   line(cx + 5, y - 11, cx + 5, y + 11);
-  fill(60); noStroke(); textAlign(CENTER, BOTTOM); textSize(8);
-  text(label, cx, y - 13);
+  fill(60); noStroke(); textAlign(CENTER, BOTTOM); textSize(11);
+  text(label, cx, y - 14);
 }
 
 function drawCapV(cx, cy, hh, label) {
@@ -841,8 +867,8 @@ function drawCapV(cx, cy, hh, label) {
   line(cx, cy - hh, cx, cy - 5); line(cx, cy + 5, cx, cy + hh);
   line(cx - 11, cy - 5, cx + 11, cy - 5);
   line(cx - 11, cy + 5, cx + 11, cy + 5);
-  fill(60); noStroke(); textAlign(LEFT, CENTER); textSize(8);
-  text(label, cx + 14, cy);
+  fill(60); noStroke(); textAlign(LEFT, CENTER); textSize(11);
+  text(label, cx + 15, cy);
 }
 
 function drawIndV(cx, cy, hh, label) {
@@ -852,22 +878,22 @@ function drawIndV(cx, cy, hh, label) {
   const n = 4, arcH = (hh * 2 - 8) / n;
   let ay = cy - hh + 4;
   for (let i = 0; i < n; i++) {
-    noFill(); arc(cx, ay + arcH / 2, 18, arcH * 1.35, PI, 0);
+    noFill(); arc(cx, ay + arcH / 2, 18, arcH, -HALF_PI, HALF_PI);
     ay += arcH;
   }
-  fill(60); noStroke(); textAlign(LEFT, CENTER); textSize(8);
-  text(label, cx + 12, cy);
+  fill(60); noStroke(); textAlign(LEFT, CENTER); textSize(11);
+  text(label, cx + 14, cy);
 }
 
 function drawDiodeV(cx, cy) {
   stroke(200, 60, 60); strokeWeight(2);
-  // anode at top, cathode at bottom (freewheeling direction: top to bottom)
-  line(cx, cy - 14, cx, cy - 2);
+  // anode at bottom, cathode at top (freewheeling direction: bottom to top)
   fill(200, 60, 60); noStroke();
-  triangle(cx - 8, cy - 2, cx + 8, cy - 2, cx, cy + 12);
+  triangle(cx - 8, cy + 7, cx + 8, cy + 7, cx, cy - 7);
   stroke(200, 60, 60); strokeWeight(2); noFill();
-  line(cx - 8, cy + 12, cx + 8, cy + 12);
-  line(cx, cy + 12, cx, cy + 20);
+  line(cx - 8, cy - 7, cx + 8, cy - 7);
+  line(cx, cy - 12, cx, cy - 7);
+  line(cx, cy + 7, cx, cy + 12);
 }
 
 function drawGnd(x, y) {
@@ -904,30 +930,35 @@ function drawLED(cx, cy, on) {
 // ══════════════════════════════════════════════════════════
 // FORMAT HELPERS
 // ══════════════════════════════════════════════════════════
+// 3 significant digits, never exponent notation (999.7 → "1000")
+function sig3(v) {
+  const s = v.toPrecision(3);
+  return s.includes('e') ? Number(s).toString() : s;
+}
 function fmtOhm(r) {
-  if (r >= 1e6)  return (r / 1e6).toPrecision(3) + " MΩ";
-  if (r >= 1000) return (r / 1000).toPrecision(3) + " kΩ";
-  return r.toPrecision(3) + " Ω";
+  if (r >= 0.9995e6)  return sig3(r / 1e6) + " MΩ";
+  if (r >= 999.5) return sig3(r / 1000) + " kΩ";
+  return sig3(r) + " Ω";
 }
 function fmtFarad(c) {
-  if (c >= 1e-3) return (c * 1e3).toPrecision(3) + " mF";
-  if (c >= 1e-6) return (c * 1e6).toPrecision(3) + " µF";
-  if (c >= 1e-9) return (c * 1e9).toPrecision(3) + " nF";
-  return (c * 1e12).toPrecision(3) + " pF";
+  if (c >= 0.9995e-3) return sig3(c * 1e3) + " mF";
+  if (c >= 0.9995e-6) return sig3(c * 1e6) + " µF";
+  if (c >= 0.9995e-9) return sig3(c * 1e9) + " nF";
+  return sig3(c * 1e12) + " pF";
 }
 function fmtHenry(l) {
-  if (l >= 1)    return l.toPrecision(3) + " H";
-  if (l >= 1e-3) return (l * 1e3).toPrecision(3) + " mH";
-  return (l * 1e6).toPrecision(3) + " µH";
+  if (l >= 0.9995)    return sig3(l) + " H";
+  if (l >= 0.9995e-3) return sig3(l * 1e3) + " mH";
+  return sig3(l * 1e6) + " µH";
 }
 function fmtHz(f) {
-  if (f >= 1000) return (f / 1000).toPrecision(3) + " kHz";
-  return f.toPrecision(3) + " Hz";
+  if (f >= 999.5) return sig3(f / 1000) + " kHz";
+  return sig3(f) + " Hz";
 }
 function fmtTime(t) {
-  if (t >= 1)    return t.toPrecision(3) + " s";
-  if (t >= 1e-3) return (t * 1e3).toPrecision(3) + " ms";
-  return (t * 1e6).toPrecision(3) + " µs";
+  if (t >= 0.9995)    return sig3(t) + " s";
+  if (t >= 0.9995e-3) return sig3(t * 1e3) + " ms";
+  return sig3(t * 1e6) + " µs";
 }
 function formatTiming(val, app) {
   if (app.tUnit === "Hz")  return fmtHz(val);
@@ -960,7 +991,7 @@ function mousePressed() {
   }
 
   // Sliders
-  const ys     = [SL_Y0 + 26, SL_Y0 + 65, SL_Y0 + 100];
+  const ys     = [SL_Y0 + 20, SL_Y0 + 49, SL_Y0 + 78];
   const ids    = ['r', 'b', 't'];
   for (let i = 0; i < 3; i++) {
     if (abs(mouseY - ys[i]) < 14 && mouseX >= SL_X - 12 && mouseX <= SL_X + SL_W + 12) {

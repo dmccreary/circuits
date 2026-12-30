@@ -1,4 +1,5 @@
 // Delta-Wye Transform MicroSim
+// CANVAS_HEIGHT: 520
 //
 // Interactive visualization of Delta (triangle) to Wye (Y) and
 // Wye to Delta resistor network transformations.
@@ -211,44 +212,26 @@ function drawDeltaDiagram() {
     textAlign(LEFT, CENTER);
     text('C', cxp + 10, cyp);
 
-    // Resistor labels
+    // Resistor labels, outside the triangle and clear of the zigzags.
+    // Inputs show the slider values; outputs show the calculated values.
+    let vals = isInput ? sliderVals : shownOutputs();
     textSize(12);
-    textStyle(NORMAL);
-    let raCol = isInput ? RES_DELTA : [180, 180, 180];
-    fill(raCol);
+    textStyle(BOLD);
+    fill((isInput || vals) ? RES_DELTA : [150, 150, 150]);
     textAlign(RIGHT, CENTER);
-    let raMx = (ax + bx) / 2 - 10, raMy = (ay + by) / 2;
-    text(getInputLabel(0) + '=' + nf(sliderVals[0], 0, 0) + (isInput ? 'Ω' : ''), raMx - 2, raMy);
-
+    text(resistorLabel('Ra', vals, 0), (ax + bx) / 2 - 14, (ay + by) / 2 - 10);
     textAlign(CENTER, TOP);
-    let rbMx = (bx + cxp) / 2, rbMy = (by + cyp) / 2 + 10;
-    text(getInputLabel(1) + '=' + nf(sliderVals[1], 0, 0) + (isInput ? 'Ω' : ''), rbMx, rbMy);
-
+    text(resistorLabel('Rb', vals, 1), (bx + cxp) / 2, (by + cyp) / 2 + 12);
     textAlign(LEFT, CENTER);
-    let rcMx = (cxp + ax) / 2 + 10, rcMy = (cyp + ay) / 2;
-    text(getInputLabel(2) + '=' + nf(sliderVals[2], 0, 0) + (isInput ? 'Ω' : ''), rcMx + 2, rcMy);
+    text(resistorLabel('Rc', vals, 2), (cxp + ax) / 2 + 14, (cyp + ay) / 2 - 10);
 
     // Delta label
     textSize(13);
     textAlign(CENTER, CENTER);
     fill(labelCol);
     textStyle(BOLD);
-    text('Delta (Δ)', cx, cy + s * 0.55 + 32);
+    text('Delta (Δ)', cx, cy + s * 0.55 + 38);
     textStyle(NORMAL);
-
-    // Show output values on delta side if Y->Delta
-    if (!deltaToWye && outputVals[0] !== null && (animState === 'result' || animState === 'idle')) {
-        fill(RES_DELTA);
-        textSize(11);
-        textStyle(BOLD);
-        textAlign(RIGHT, CENTER);
-        text('Ra=' + nf(outputVals[0], 0, 1) + 'Ω', raMx - 2, raMy + 14);
-        textAlign(CENTER, TOP);
-        text('Rb=' + nf(outputVals[1], 0, 1) + 'Ω', rbMx, rbMy + 14);
-        textAlign(LEFT, CENTER);
-        text('Rc=' + nf(outputVals[2], 0, 1) + 'Ω', rcMx + 2, rcMy + 14);
-        textStyle(NORMAL);
-    }
 }
 
 // -- Wye diagram --
@@ -298,58 +281,43 @@ function drawWyeDiagram() {
     textAlign(LEFT, CENTER);
     text('C', cxp + 10, cyp);
     textAlign(CENTER, CENTER);
-    textSize(10);
-    text('N', nx + 12, ny - 10);
-
-    // Resistor labels
     textSize(12);
-    textStyle(NORMAL);
-    let rCol = isInput ? RES_WYE : [180, 180, 180];
-    fill(rCol);
+    text('N', nx + 13, ny - 9);
 
+    // Resistor labels, beside the branches and clear of the zigzags
+    let vals = isInput ? sliderVals : shownOutputs();
+    textSize(12);
+    textStyle(BOLD);
+    fill((isInput || vals) ? RES_WYE : [150, 150, 150]);
     textAlign(LEFT, CENTER);
-    let r1Mx = (nx + ax) / 2 + 8, r1My = (ny + ay) / 2;
-    text(getOutputLabel(0) + (isInput ? '=' + nf(sliderVals[0], 0, 0) + 'Ω' : ''), r1Mx, r1My);
-
+    text(resistorLabel('R1', vals, 0), (nx + ax) / 2 + 13, (ny + ay) / 2);
     textAlign(RIGHT, CENTER);
-    let r2Mx = (nx + bx) / 2 - 8, r2My = (ny + by) / 2;
-    text(getOutputLabel(1) + (isInput ? '=' + nf(sliderVals[1], 0, 0) + 'Ω' : ''), r2Mx, r2My);
-
+    text(resistorLabel('R2', vals, 1), (nx + bx) / 2 - 9, (ny + by) / 2 - 14);
     textAlign(LEFT, CENTER);
-    let r3Mx = (nx + cxp) / 2 + 8, r3My = (ny + cyp) / 2;
-    text(getOutputLabel(2) + (isInput ? '=' + nf(sliderVals[2], 0, 0) + 'Ω' : ''), r3Mx, r3My);
+    text(resistorLabel('R3', vals, 2), (nx + cxp) / 2 + 9, (ny + cyp) / 2 - 14);
 
     // Wye label
     textSize(13);
     textAlign(CENTER, CENTER);
     fill(labelCol);
     textStyle(BOLD);
-    text('Wye (Y)', cx, max(by, cyp) + 32);
+    text('Wye (Y)', cx, max(by, cyp) + 34);
     textStyle(NORMAL);
-
-    // Show output values on wye side if Delta->Wye
-    if (deltaToWye && outputVals[0] !== null && (animState === 'result' || animState === 'idle')) {
-        fill(RES_WYE);
-        textSize(11);
-        textStyle(BOLD);
-        textAlign(LEFT, CENTER);
-        text('R1=' + nf(outputVals[0], 0, 1) + 'Ω', r1Mx, r1My + 14);
-        textAlign(RIGHT, CENTER);
-        text('R2=' + nf(outputVals[1], 0, 1) + 'Ω', r2Mx, r2My + 14);
-        textAlign(LEFT, CENTER);
-        text('R3=' + nf(outputVals[2], 0, 1) + 'Ω', r3Mx, r3My + 14);
-        textStyle(NORMAL);
-    }
 }
 
-function getInputLabel(i) {
-    if (deltaToWye) return ['Ra', 'Rb', 'Rc'][i];
-    return ['R1', 'R2', 'R3'][i];
+// Calculated values, once the animation has reached them (null before that)
+function shownOutputs() {
+    let ready = outputVals[0] !== null && (animState === 'result' || animState === 'idle');
+    return ready ? outputVals : null;
 }
 
-function getOutputLabel(i) {
-    if (deltaToWye) return ['R1', 'R2', 'R3'][i];
-    return ['Ra', 'Rb', 'Rc'][i];
+function resistorLabel(name, vals, i) {
+    return vals ? name + '=' + formatOhms(vals[i]) : name;
+}
+
+function formatOhms(v) {
+    if (Number.isInteger(v)) return v + 'Ω';
+    return nf(v, 0, v >= 1000 ? 0 : (v >= 10 ? 1 : 2)) + 'Ω';
 }
 
 // -- Draw a resistor zigzag along a line --
@@ -483,7 +451,7 @@ function drawSliders() {
         fill(60);
         textSize(12);
         textAlign(LEFT, CENTER);
-        text(nf(s.val, 0, 0) + 'Ω', s.x + s.w + 10, trackY);
+        text(nf(s.val, 0, 0) + 'Ω', s.x + s.w + 16, trackY);
     }
 }
 
@@ -507,12 +475,12 @@ function drawTransformButton() {
 
 // -- Formulas --
 function drawFormulas() {
-    let y0 = 486;
+    let y0 = 482;
     let showFormula = (animState === 'formula' || animState === 'result' || (animState === 'idle' && outputVals[0] !== null));
 
     fill(80);
     noStroke();
-    textSize(11);
+    textSize(12);
     textAlign(CENTER, TOP);
 
     if (deltaToWye) {
@@ -520,12 +488,12 @@ function drawFormulas() {
             fill(60);
             textStyle(NORMAL);
             text(
-                'R1 = Ra*Rb/(Ra+Rb+Rc)    R2 = Rb*Rc/(Ra+Rb+Rc)    R3 = Ra*Rc/(Ra+Rb+Rc)',
+                'R1 = Ra*Rc/(Ra+Rb+Rc)    R2 = Ra*Rb/(Ra+Rb+Rc)    R3 = Rb*Rc/(Ra+Rb+Rc)',
                 containerWidth / 2, y0
             );
             let sum = sliderVals[0] + sliderVals[1] + sliderVals[2];
             fill(100);
-            textSize(10);
+            textSize(12);
             text(
                 'Sum = ' + nf(sum, 0, 0) + 'Ω',
                 containerWidth / 2, y0 + 16
@@ -536,12 +504,12 @@ function drawFormulas() {
             fill(60);
             textStyle(NORMAL);
             text(
-                'Ra = (R1*R2+R2*R3+R3*R1)/R2    Rb = .../R3    Rc = .../R1',
+                'Ra = (R1*R2+R2*R3+R3*R1)/R3    Rb = .../R1    Rc = .../R2',
                 containerWidth / 2, y0
             );
             let p = sliderVals[0] * sliderVals[1] + sliderVals[1] * sliderVals[2] + sliderVals[2] * sliderVals[0];
             fill(100);
-            textSize(10);
+            textSize(12);
             text(
                 'Product sum = ' + nf(p, 0, 0),
                 containerWidth / 2, y0 + 16
@@ -565,17 +533,18 @@ function calculateOutput() {
     let a = sliderVals[0], b = sliderVals[1], c = sliderVals[2];
 
     if (deltaToWye) {
-        // Delta to Wye: Ra, Rb, Rc -> R1, R2, R3
+        // Delta to Wye: each wye resistor = product of the two delta resistors
+        // touching its terminal / sum.  Ra is A-B, Rb is B-C, Rc is C-A.
         let sum = a + b + c;
-        outputVals[0] = (a * b) / sum;  // R1 = Ra*Rb / (Ra+Rb+Rc)
-        outputVals[1] = (b * c) / sum;  // R2 = Rb*Rc / (Ra+Rb+Rc)
-        outputVals[2] = (a * c) / sum;  // R3 = Ra*Rc / (Ra+Rb+Rc)
+        outputVals[0] = (a * c) / sum;  // R1 (terminal A) = Ra*Rc / (Ra+Rb+Rc)
+        outputVals[1] = (a * b) / sum;  // R2 (terminal B) = Ra*Rb / (Ra+Rb+Rc)
+        outputVals[2] = (b * c) / sum;  // R3 (terminal C) = Rb*Rc / (Ra+Rb+Rc)
     } else {
-        // Wye to Delta: R1, R2, R3 -> Ra, Rb, Rc
+        // Wye to Delta: each delta resistor = product sum / wye resistor at the opposite terminal
         let prod = a * b + b * c + c * a;
-        outputVals[0] = prod / b;  // Ra = prod / R2
-        outputVals[1] = prod / c;  // Rb = prod / R3
-        outputVals[2] = prod / a;  // Rc = prod / R1
+        outputVals[0] = prod / c;  // Ra (A-B, opposite C) = prod / R3
+        outputVals[1] = prod / a;  // Rb (B-C, opposite A) = prod / R1
+        outputVals[2] = prod / b;  // Rc (C-A, opposite B) = prod / R2
     }
 }
 

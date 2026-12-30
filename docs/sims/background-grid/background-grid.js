@@ -1,4 +1,5 @@
 // Standard sizes for Smartboard with controls at the bottom
+// CANVAS_HEIGHT: 600
 let canvasWidth = 600;
 let canvasHeight = 600;
 
@@ -54,8 +55,8 @@ function draw() {
   noStroke();
   textSize(16);
   textAlign(LEFT, CENTER);
-  text("Grid Thickness: " + gridThickness, 10, plotHeight + 30);
-  text("Grid Spacing: " + gridSpacing, 10, plotHeight + 60);
+  text("Grid Thickness: " + gridThickness, 10, plotHeight + 31);
+  text("Grid Spacing: " + gridSpacing, 10, plotHeight + 61);
 }
 
 function drawGrid() {

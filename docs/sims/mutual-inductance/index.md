@@ -5,14 +5,14 @@ description: Visualize magnetic field coupling between two inductors with animat
 
 # Mutual Inductance
 
-<iframe src="main.html" width="100%" height="470px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="434px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 
 - **Current slider** — set the peak current in Coil 1 (0–1 A).
 - **Separation slider** — move the coils apart; coupling decreases with distance.
 - **Alignment slider** — misalign the coils vertically; coupling drops as coils shift off-axis.
-- **Iron Core toggle** — switch between air core and iron core; iron dramatically increases coupling.
+- **Iron Core toggle** — switch between air core and iron core; iron increases coupling.
 - **Start / Stop** — pause the animation to inspect a moment in time.
 
 ## What to Observe

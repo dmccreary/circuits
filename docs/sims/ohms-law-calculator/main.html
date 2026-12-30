@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 470 (design 720 x 470, scaled to the frame by CSS) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -30,15 +31,16 @@ new p5(function(p) {
   };
 
   let dragging = null;  // 'V', 'I', or 'R'
-  let panelW = 240;
-  let panelH = 200;
-  let panelY = 100;
-  let panelGap = 15;
+  const CW = 720, CH = 470;  // design size
+  let panelW = 222;
+  let panelH = 180;
+  let panelY = 88;
+  let panelGap = 12;
   let firstPanelX;
 
   p.setup = function() {
-    p.createCanvas(820, 500);
-    firstPanelX = (820 - 3 * panelW - 2 * panelGap) / 2;
+    p.createCanvas(CW, CH);
+    firstPanelX = (CW - 3 * panelW - 2 * panelGap) / 2;
     updateSliderPositions();
     recalculate();
   };
@@ -90,17 +92,17 @@ new p5(function(p) {
     p.textSize(22);
     p.textAlign(p.CENTER, p.TOP);
     p.textStyle(p.BOLD);
-    p.text("Ohm's Law Interactive Calculator", 410, 10);
+    p.text("Ohm's Law Interactive Calculator", CW / 2, 10);
     p.textStyle(p.NORMAL);
   }
 
   function drawFormula() {
     p.fill(40);
     p.noStroke();
-    p.textSize(28);
+    p.textSize(26);
     p.textAlign(p.CENTER, p.CENTER);
     p.textStyle(p.BOLD);
-    p.text('V  =  I  ×  R', 410, 70);
+    p.text('V  =  I  ×  R', CW / 2, 60);
     p.textStyle(p.NORMAL);
   }
 
@@ -108,7 +110,6 @@ new p5(function(p) {
     let keys    = ['V', 'I', 'R'];
     let labels  = ['Voltage (V)', 'Current (I)', 'Resistance (R)'];
     let colors  = [[50, 100, 200], [200, 100, 20], [30, 140, 60]];
-    let units   = ['V', 'mA', 'Ω'];
 
     for (let i = 0; i < 3; i++) {
       let px = firstPanelX + i * (panelW + panelGap);
@@ -128,77 +129,81 @@ new p5(function(p) {
       p.noStroke();
       p.rect(px, py, panelW, 36, 10, 10, 0, 0);
       p.fill(255);
-      p.textSize(14);
+      p.textSize(15);
       p.textAlign(p.CENTER, p.CENTER);
       p.textStyle(p.BOLD);
       p.text(labels[i], px + panelW / 2, py + 18);
       p.textStyle(p.NORMAL);
 
       // Value display
-      let displayVal = getDisplayVal(key);
       let dispColor = isCalc ? p.color(180, 0, 0) : p.color(20, 20, 20);
       p.fill(dispColor);
       p.textSize(30);
       p.textAlign(p.CENTER, p.CENTER);
       p.textStyle(p.BOLD);
-      p.text(formatVal(key) + ' ' + units[i], px + panelW / 2, py + 80);
+      p.text(formatVal(key), px + panelW / 2, py + 94);
       p.textStyle(p.NORMAL);
 
       // Calculated badge
       if (isCalc) {
         p.fill(220, 0, 0, 200);
         p.noStroke();
-        p.rect(px + panelW - 85, py + 44, 78, 22, 4);
+        p.rect(px + panelW / 2 - 48, py + 46, 96, 20, 4);
         p.fill(255);
-        p.textSize(11);
+        p.textSize(12);
         p.textAlign(p.CENTER, p.CENTER);
-        p.text('CALCULATED', px + panelW - 46, py + 55);
+        p.text('CALCULATED', px + panelW / 2, py + 57);
       }
 
       // Slider (only if locked)
       if (isLocked) {
         drawSlider(key, px, py);
       } else {
-        p.fill(160);
-        p.textSize(12);
+        p.fill(100);
+        p.textSize(13);
         p.textAlign(p.CENTER, p.CENTER);
-        p.text('(unlock to adjust)', px + panelW / 2, py + panelH - 35);
+        p.text('(set by the other two values)', px + panelW / 2, py + panelH - 38);
       }
 
       // Lock button
-      drawLockButton(i, px + panelW / 2, py + panelH + 12);
+      drawLockButton(i, px + panelW / 2, py + panelH + 26);
     }
+
+    p.noStroke();
+    p.fill(60);
+    p.textSize(13);
+    p.textAlign(p.CENTER, p.CENTER);
+    p.text('Click a Locked button to unlock that value and calculate it from the other two.', CW / 2, panelY + panelH + 56);
   }
 
-  function getDisplayVal(key) {
-    if (key === 'V') return vals.V;
-    if (key === 'I') return vals.I * 1000;
-    if (key === 'R') return vals.R;
-  }
-
+  // Value with its unit, in the prefix that keeps the number readable
   function formatVal(key) {
     if (key === 'V') {
-      return vals.V.toFixed(vals.V < 10 ? 2 : 1);
+      if (vals.V >= 1000) return (vals.V / 1000).toFixed(2) + ' kV';
+      if (vals.V < 0.1)   return (vals.V * 1000).toFixed(2) + ' mV';
+      return vals.V.toFixed(vals.V < 10 ? 2 : 1) + ' V';
     }
     if (key === 'I') {
       let mA = vals.I * 1000;
-      return mA.toFixed(mA < 10 ? 2 : 1);
+      if (mA >= 1000) return (mA / 1000).toFixed(2) + ' A';
+      if (mA < 0.1)   return (mA * 1000).toFixed(2) + ' μA';
+      return mA.toFixed(mA < 10 ? 2 : 1) + ' mA';
     }
     if (key === 'R') {
-      if (vals.R >= 1000) return (vals.R / 1000).toFixed(vals.R < 10000 ? 2 : 1) + ' k';
-      return vals.R.toFixed(0);
+      if (vals.R >= 1000) return (vals.R / 1000).toFixed(vals.R < 10000 ? 2 : 1) + ' kΩ';
+      return vals.R.toFixed(vals.R < 10 ? 2 : 0) + ' Ω';
     }
   }
 
   // lockBtnY is below panel
   let lockBtns = [];
   function drawLockButton(idx, cx, cy) {
-    lockBtns[idx] = { cx, cy, w: 80, h: 26 };
+    lockBtns[idx] = { cx, cy, w: 104, h: 28 };
     let isLocked = locked[idx];
-    p.fill(isLocked ? [60, 60, 200] : [180, 180, 180]);
-    p.stroke(isLocked ? [30, 30, 150] : [120, 120, 120]);
+    p.fill(isLocked ? [60, 60, 200] : [110, 110, 110]);
+    p.stroke(isLocked ? [30, 30, 150] : [80, 80, 80]);
     p.strokeWeight(1.5);
-    p.rect(cx - 40, cy - 13, 80, 26, 6);
+    p.rect(cx - 52, cy - 14, 104, 28, 6);
     p.fill(255);
     p.noStroke();
     p.textSize(13);
@@ -209,7 +214,7 @@ new p5(function(p) {
   function drawSlider(key, px, py) {
     let sl = sliders[key];
     let sx = px + 20;
-    let sy = py + panelH - 40;
+    let sy = py + panelH - 38;
     let sw = panelW - 40;
 
     // Track
@@ -234,10 +239,10 @@ new p5(function(p) {
   }
 
   function drawTriangle() {
-    let tx = 310;
-    let ty = 370;
+    let tx = 130;
+    let ty = 344;
     let tw = 200;
-    let th = 80;
+    let th = 72;
 
     // Triangle outline
     p.stroke(80);
@@ -245,44 +250,50 @@ new p5(function(p) {
     p.fill(255, 255, 220);
     p.triangle(tx + tw / 2, ty, tx, ty + th, tx + tw, ty + th);
 
-    // Dividing line
+    // Dividing lines: V above, I and R below
     p.stroke(80);
     p.strokeWeight(1.5);
-    p.line(tx + tw / 2, ty + th, tx + tw / 2, ty + 30);
+    p.line(tx + tw / 4, ty + th / 2, tx + 3 * tw / 4, ty + th / 2);
+    p.line(tx + tw / 2, ty + th, tx + tw / 2, ty + th / 2);
 
     // V label
     p.fill(50, 100, 200);
     p.noStroke();
-    p.textSize(20);
+    p.textSize(18);
     p.textStyle(p.BOLD);
     p.textAlign(p.CENTER, p.CENTER);
-    p.text('V', tx + tw / 2, ty + 30);
+    p.text('V', tx + tw / 2, ty + 24);
 
     // I label
     p.fill(200, 100, 20);
-    p.text('I', tx + tw / 4, ty + th - 18);
+    p.text('I', tx + tw / 3, ty + th - 17);
 
     // R label
     p.fill(30, 140, 60);
-    p.text('R', tx + 3 * tw / 4, ty + th - 18);
+    p.text('R', tx + 2 * tw / 3, ty + th - 17);
 
     p.textStyle(p.NORMAL);
 
     // Highlight calculated
     let calcIdx = locked.indexOf(false);
-    if (calcIdx === 0) {
-      // V is calculated — highlight top
-      p.noFill();
-      p.stroke(180, 0, 0);
-      p.strokeWeight(3);
-      p.triangle(tx + tw / 2, ty + 2, tx + 4, ty + th - 2, tx + tw - 4, ty + th - 2);
-    }
+    p.noFill();
+    p.stroke(180, 0, 0);
+    p.strokeWeight(3);
+    let my = ty + th / 2, mx = tx + tw / 2, by = ty + th;
+    if (calcIdx === 0) p.triangle(mx, ty, tx + tw / 4, my, tx + 3 * tw / 4, my);
+    if (calcIdx === 1) p.quad(tx + tw / 4, my, mx, my, mx, by, tx, by);
+    if (calcIdx === 2) p.quad(mx, my, tx + 3 * tw / 4, my, tx + tw, by, mx, by);
 
     p.noStroke();
     p.fill(60);
-    p.textSize(13);
+    p.textSize(14);
     p.textAlign(p.LEFT, p.CENTER);
-    p.text('Ohm\'s Law Triangle: cover the unknown, read the formula', 530, ty + th / 2);
+    p.text('Ohm\'s Law Triangle:', tx + tw + 30, ty + 18);
+    p.text('cover the unknown, read the formula', tx + tw + 30, ty + 38);
+    p.fill(180, 0, 0);
+    p.textStyle(p.BOLD);
+    p.text(['V = I × R', 'I = V / R', 'R = V / I'][calcIdx], tx + tw + 30, ty + 60);
+    p.textStyle(p.NORMAL);
   }
 
   function drawPowerDisplay() {
@@ -293,7 +304,7 @@ new p5(function(p) {
     else if (pw < 1000)  pwStr = pw.toFixed(3) + ' W';
     else                 pwStr = (pw / 1000).toFixed(3) + ' kW';
 
-    let bx = 180, by = 455, bw = 460, bh = 34;
+    let bw = 470, bh = 34, bx = (CW - bw) / 2, by = 426;
     p.fill(50, 50, 50, 220);
     p.noStroke();
     p.rect(bx, by, bw, bh, 8);
@@ -301,8 +312,8 @@ new p5(function(p) {
     p.textSize(15);
     p.textAlign(p.CENTER, p.CENTER);
     p.textStyle(p.BOLD);
-    p.text('Power: P = V × I = ' + formatVal('V') + ' V × ' +
-      formatVal('I') + ' mA = ' + pwStr, bx + bw / 2, by + bh / 2);
+    p.text('Power: P = V × I = ' + formatVal('V') + ' × ' +
+      formatVal('I') + ' = ' + pwStr, bx + bw / 2, by + bh / 2);
     p.textStyle(p.NORMAL);
   }
 
@@ -313,8 +324,8 @@ new p5(function(p) {
     for (let i = 0; i < 3; i++) {
       let b = lockBtns[i];
       if (!b) continue;
-      if (p.mouseX >= b.cx - 40 && p.mouseX <= b.cx + 40 &&
-          p.mouseY >= b.cy - 13 && p.mouseY <= b.cy + 13) {
+      if (p.mouseX >= b.cx - b.w / 2 && p.mouseX <= b.cx + b.w / 2 &&
+          p.mouseY >= b.cy - b.h / 2 && p.mouseY <= b.cy + b.h / 2) {
         // Toggle lock — but always keep exactly one unlocked
         let numLocked = locked.filter(Boolean).length;
         if (locked[i] && numLocked <= 2) {

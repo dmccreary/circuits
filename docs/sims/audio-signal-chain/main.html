@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 391 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -9,9 +10,10 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; margin: 0; padding: 8px; background: #fff; }
-        .sim-container { max-width: 720px; margin: 0 auto; }
+        .sim-container { max-width: 632px; margin: 0 auto; }
         h3 { text-align: center; margin: 0 0 6px; font-size: 1.05em; color: #222; }
-        #p5-canvas-container canvas { display: block; }
+        /* Native width in a chapter; scaled down only on a phone */
+        #p5-canvas-container canvas { display: block; max-width: 100% !important; height: auto !important; }
         .controls {
             background: #f0f0f0;
             border-radius: 6px;
@@ -21,30 +23,33 @@
         .ctrl-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 4px 16px;
+            gap: 2px 14px;
         }
         .slider-row {
             display: flex;
             align-items: center;
-            margin: 4px 0;
+            margin: 3px 0;
+            min-width: 0;
         }
         .slider-label {
-            min-width: 175px;
+            min-width: 172px;
             text-align: right;
-            padding-right: 8px;
+            padding-right: 10px;
             font-size: 0.82em;
             font-family: 'Courier New', monospace;
             color: #333;
         }
         .slider-row input[type=range] {
             flex: 1;
+            min-width: 0;
+            margin: 0;
             accent-color: #424242;
             cursor: pointer;
         }
         .btn-row {
             display: flex;
             gap: 8px;
-            margin-top: 6px;
+            margin-top: 4px;
         }
         .action-btn {
             padding: 4px 14px;
@@ -55,6 +60,11 @@
             font-weight: bold;
             background: #78909C;
             color: white;
+        }
+        @media (max-width: 500px) {   /* phone: label above its slider */
+            .slider-row { flex-wrap: wrap; }
+            .slider-label { flex: 1 0 100%; min-width: 0; text-align: left; }
+            .ctrl-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -106,7 +116,7 @@ let state = {
 };
 
 // Computed levels at each tap (dBV), updated by computeLevels()
-let levels = { mic: 0, preamp: 0, bass: 0, mid: 0, treble: 0, amp: 0 };
+let levels = { mic: 0, preamp: 0, bass: 0, mid: 0, treble: 0, amp: 0, ampBass: 0, ampTreble: 0 };
 
 const CLIP_THRESHOLD = 10;   // dBV — anything above this clips
 const METER_MIN      = -70;  // dBV at bottom of meter
@@ -126,7 +136,10 @@ function computeLevels() {
         bass:   afterBass,
         mid:    afterMid,
         treble: afterTreble,
-        amp:    afterAmp
+        amp:    afterAmp,
+        // the tone control settings carry through the power amplifier
+        ampBass:   afterAmp + state.bassAdj,
+        ampTreble: afterAmp + state.trebleAdj
     };
 }
 
@@ -166,8 +179,8 @@ updateControls();
 // =====================================================
 const sketch = function (p) {
     // Canvas dimensions
-    const CW = 700;
-    const CH = 300;
+    const CW = 632;
+    const CH = 240;
 
     // Stage definitions
     const STAGES = [
@@ -179,11 +192,11 @@ const sketch = function (p) {
     ];
 
     // Layout
-    const MARGIN_L = 30;
-    const MARGIN_R = 20;
-    const BOX_W  = 85;
-    const BOX_H  = 60;
-    const BOX_Y  = CH / 2 - BOX_H / 2 - 10;
+    const MARGIN_L = 100;   // centre of the first box: leaves room for the dBV scale
+    const MARGIN_R = 50;
+    const BOX_W  = 90;
+    const BOX_H  = 46;
+    const BOX_Y  = 4;
     const N = STAGES.length;
     const totalWidth = CW - MARGIN_L - MARGIN_R;
     const spacing    = totalWidth / (N - 1);
@@ -191,25 +204,34 @@ const sketch = function (p) {
 
     // Meter dimensions
     const METER_W = 18;
-    const METER_H = 140;
-    const METER_Y = BOX_Y + BOX_H + 14;
+    const METER_H = 130;
+    const METER_Y = BOX_Y + BOX_H + 20;
 
     // Level tap positions (between/after stages) — 5 taps: after each stage
     // We show meters ABOVE or below each stage box
     // Actually show meter INSIDE / next to each stage for current level
 
     // Level reference lines
+    // (consumer line level is -10 dBV, professional line level +4 dBV)
     const LEVEL_REFS = [
-        { dbv: 0,    label: '0 dBV (consumer line)', col: [0, 150, 200] },
-        { dbv: -10,  label: '−10 dBV',               col: [100, 100, 100] },
-        { dbv: 4,    label: '+4 dBV (pro line)',      col: [200, 130, 0] },
-        { dbv: CLIP_THRESHOLD, label: 'Clip',         col: [200, 0, 0] }
+        { dbv: CLIP_THRESHOLD, label: 'Clip +10', col: [200, 0, 0] },
+        { dbv: 4,    label: 'Pro +4',   col: [170, 100, 0] },
+        { dbv: -10,  label: 'Line \u221210', col: [0, 110, 160] },
+        { dbv: -40,  label: '\u221240',      col: [100, 100, 100] },
+        { dbv: -70,  label: '\u221270 dBV',  col: [100, 100, 100] }
     ];
 
     function dbvToY(dbv) {
         // Map METER_MIN..METER_MAX to METER_Y+METER_H..METER_Y
         const frac = p.constrain((dbv - METER_MIN) / (METER_MAX - METER_MIN), 0, 1);
         return METER_Y + METER_H - frac * METER_H;
+    }
+
+    function formatPower(w) {
+        if (w >= 1000) return (w / 1000).toFixed(1) + ' kW';
+        if (w >= 1)    return w.toFixed(1) + ' W';
+        if (w >= 1e-3) return (w * 1e3).toFixed(w >= 1e-2 ? 0 : 1) + ' mW';
+        return (w * 1e6).toFixed(w >= 1e-5 ? 0 : 1) + ' \u00B5W';
     }
 
     function drawMeter(x, dbvMid, dbvBass, dbvTreble, isSpk) {
@@ -238,8 +260,8 @@ const sketch = function (p) {
             // Label
             p.fill(50);
             p.textAlign(p.CENTER, p.BOTTOM);
-            p.textSize(9);
-            p.text(watts < 1 ? (watts * 1000).toFixed(0) + 'mW' : watts.toFixed(1) + 'W', x, METER_Y + METER_H + 14);
+            p.textSize(11);
+            p.text(formatPower(watts), x, METER_Y + METER_H + 16);
             return;
         }
 
@@ -257,7 +279,7 @@ const sketch = function (p) {
             p.fill(clipping ? 220 : bar.col[0], clipping ? 50 : bar.col[1], clipping ? 50 : bar.col[2]);
             p.rect(mx + bar.xOff + 1, barY, METER_W - 2, barH, 1);
 
-            // Clipping flash indicator
+            // Clipping indicator
             if (clipping) {
                 p.fill(255, 0, 0, 180);
                 p.rect(mx + bar.xOff + 1, METER_Y, METER_W - 2, 6, 1);
@@ -267,8 +289,8 @@ const sketch = function (p) {
         // dBV label
         p.fill(50);
         p.textAlign(p.CENTER, p.BOTTOM);
-        p.textSize(9);
-        p.text(dbvMid.toFixed(0) + ' dBV', x, METER_Y + METER_H + 14);
+        p.textSize(11);
+        p.text((dbvMid > 0 ? '+' : dbvMid < 0 ? '\u2212' : '') + Math.abs(dbvMid).toFixed(0) + ' dBV', x, METER_Y + METER_H + 16);
     }
 
     function drawStageBox(x, stage, isHighlighted) {
@@ -288,29 +310,29 @@ const sketch = function (p) {
         p.fill(255);
         p.textAlign(p.CENTER, p.CENTER);
         p.textStyle(p.BOLD);
-        p.textSize(11);
-        p.text(stage.label, x, BOX_Y + BOX_H * 0.38);
+        p.textSize(12);
+        p.text(stage.label, x, BOX_Y + BOX_H * 0.34);
         p.textStyle(p.NORMAL);
-        p.textSize(8.5);
-        p.fill(220, 220, 220);
-        p.text(stage.sub, x, BOX_Y + BOX_H * 0.68);
+        p.textSize(11);
+        p.fill(235);
+        p.text(stage.sub, x, BOX_Y + BOX_H * 0.72);
     }
 
     function drawArrow(x1, x2) {
         const y = BOX_Y + BOX_H / 2;
         p.stroke(100);
         p.strokeWeight(1.5);
-        p.line(x1 + BOX_W / 2, y, x2 - BOX_W / 2, y);
+        p.line(x1 + BOX_W / 2 + 3, y, x2 - BOX_W / 2 - 9, y);
         // Arrowhead
         const ax = x2 - BOX_W / 2;
         p.fill(100);
         p.noStroke();
-        p.triangle(ax, y - 5, ax, y + 5, ax + 8, y);
+        p.triangle(ax - 10, y - 5, ax - 10, y + 5, ax - 1, y);
     }
 
     function drawScale() {
         // Vertical dBV scale on left
-        const sx = 22;
+        const sx = 58;
         p.stroke(160);
         p.strokeWeight(1);
         p.line(sx, METER_Y, sx, METER_Y + METER_H);
@@ -321,31 +343,30 @@ const sketch = function (p) {
             if (ry >= METER_Y && ry <= METER_Y + METER_H) {
                 p.stroke(ref.col[0], ref.col[1], ref.col[2], 150);
                 p.strokeWeight(1);
-                p.setLineDash ? p.setLineDash([3, 3]) : null;
                 p.fill(ref.col[0], ref.col[1], ref.col[2]);
                 p.noStroke();
                 p.textAlign(p.RIGHT, p.CENTER);
-                p.textSize(8);
-                p.text(ref.dbv + ' dBV', sx - 2, ry);
+                p.textSize(10);
+                p.text(ref.label, sx - 5, ry);
                 // Tick
                 p.stroke(ref.col[0], ref.col[1], ref.col[2], 120);
                 p.strokeWeight(1);
-                p.line(sx - 3, ry, sx, ry);
+                p.line(sx - 3, ry, sx + 3, ry);
             }
         });
 
         // Legend: bass/mid/treble
-        const lx = CW - 90, ly = METER_Y + METER_H + 22;
-        [[41, 98, 255, 'Bass (100Hz)'],
-         [50, 150, 50, 'Mid (1kHz)'],
-         [220, 120, 0, 'Treble (10kHz)']].forEach((item, i) => {
+        const lx = 185, ly = CH - 17;   // one centred row below the readouts
+        [[41, 98, 255, 'Bass (100 Hz)'],
+         [50, 150, 50, 'Mid (1 kHz)'],
+         [220, 120, 0, 'Treble (10 kHz)']].forEach((item, i) => {
             p.noStroke();
             p.fill(item[0], item[1], item[2]);
-            p.rect(lx, ly + i * 13, 10, 10, 2);
+            p.rect(lx + i * 105, ly, 10, 10, 2);
             p.fill(60);
             p.textAlign(p.LEFT, p.CENTER);
-            p.textSize(8.5);
-            p.text(item[3], lx + 13, ly + i * 13 + 5);
+            p.textSize(11);
+            p.text(item[3], lx + 14 + i * 105, ly + 5);
         });
     }
 
@@ -376,7 +397,7 @@ const sketch = function (p) {
             { x: stageX[0], mid: levels.mic,    bass: levels.mic,    treble: levels.mic,    spk: false },
             { x: stageX[1], mid: levels.mid,     bass: levels.mid,    treble: levels.mid,    spk: false },
             { x: stageX[2], mid: levels.mid,     bass: levels.bass,   treble: levels.treble, spk: false },
-            { x: stageX[3], mid: levels.amp,     bass: levels.amp,    treble: levels.amp,    spk: false },
+            { x: stageX[3], mid: levels.amp,     bass: levels.ampBass, treble: levels.ampTreble, spk: false },
             { x: stageX[4], mid: levels.amp,     bass: levels.amp,    treble: levels.amp,    spk: true  }
         ];
 
@@ -386,7 +407,7 @@ const sketch = function (p) {
         p.noStroke();
         p.fill(80);
         p.textAlign(p.CENTER, p.BOTTOM);
-        p.textSize(8.5);
+        p.textSize(11);
         p.textStyle(p.NORMAL);
         const tapLabels = ['Output', 'Output', 'Output', 'Output', 'Power'];
         taps.forEach((tap, i) => p.text(tapLabels[i], tap.x, METER_Y - 3));

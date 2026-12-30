@@ -6,7 +6,7 @@ quality_score: 92
 
 # Thévenin Equivalent Circuit
 
-<iframe src="main.html" height="542px" scrolling="no" style="width:100%; border:none;"></iframe>
+<iframe src="main.html" height="532px" scrolling="no" style="width:100%; border:none;"></iframe>
 
 [Run the Thévenin Equivalent MicroSim Fullscreen](./main.html){ .md-button .md-button--primary }
 
@@ -73,6 +73,6 @@ Students will **explain** how any linear circuit seen from two terminals can be 
 ## Embed This MicroSim
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/thevenin-equivalent/main.html"
-        height="542px" scrolling="no" style="width:100%; border:none;"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/thevenin-concept/main.html"
+        height="532px" scrolling="no" style="width:100%; border:none;"></iframe>
 ```

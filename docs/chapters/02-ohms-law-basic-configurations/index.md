@@ -51,7 +51,7 @@ Real resistors come in various forms, but the most common type you'll encounter 
 #### Diagram: Resistor Physical Structure
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/resistor-physical-structure/main.html" width="100%" height="450px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:820px; height:auto; aspect-ratio:820/450;"></iframe>
+<iframe src="/circuits/sims/resistor-physical-structure/main.html" width="100%" height="360px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/360;"></iframe>
 </div>
 
 ---
@@ -94,7 +94,7 @@ Many students find the "Ohm's Law Triangle" helpful for remembering the three fo
 #### Diagram: Ohm's Law Triangle
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/ohms-triangle/main.html" width="100%" height="565px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden; height:min(565px, calc(118vw - 70px));"></iframe>
+<iframe src="/circuits/sims/ohms-triangle/main.html" width="100%" height="444px" scrolling="no" style="border:none; border-radius:8px; overflow:hidden;"></iframe>
 </div>
 
 ### Applying Ohm's Law: A Simple Example
@@ -113,7 +113,7 @@ Nine milliamps. That's enough current to light an LED, run a small sensor, or po
 #### Diagram: Ohm's Law Calculator
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/ohms-law-calculator/main.html" width="100%" height="500px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:820px; height:auto; aspect-ratio:820/500;"></iframe>
+<iframe src="/circuits/sims/ohms-law-calculator/main.html" width="100%" height="470px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/470;"></iframe>
 </div>
 
 ---
@@ -175,7 +175,7 @@ Those colored bands on resistors aren't decorative — they encode the resistanc
 #### Diagram: Resistor Color Code Reader
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/resistor-color-code/main.html" width="100%" height="480px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:820px; height:auto; aspect-ratio:820/480;"></iframe>
+<iframe src="/circuits/sims/resistor-color-code/main.html" width="100%" height="370px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/370;"></iframe>
 </div>
 
 No resistor is perfect. A "1kΩ resistor" with ±5% tolerance (gold band) will actually be somewhere between 950Ω and 1050Ω. For precision circuits (measurement equipment, audio filters), specify ±1% (brown band) or better. For most applications, ±5% is fine — and often preferred because it's cheaper.
@@ -321,7 +321,7 @@ Here's a trap that catches beginners: voltage dividers work perfectly when nothi
 #### Diagram: Voltage Divider Calculator
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/voltage-divider/main.html" width="100%" height="620px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/620;"></iframe>
+<iframe src="/circuits/sims/voltage-divider/main.html" width="100%" height="504px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/504;"></iframe>
 </div>
 
 ---
@@ -368,7 +368,7 @@ The three terminals are: End terminal 1, Wiper (the moving contact), and End ter
 #### Diagram: Potentiometer as Voltage Divider
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/potentiometer/main.html" width="100%" height="495px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:820px; height:auto; aspect-ratio:820/495;"></iframe>
+<iframe src="/circuits/sims/potentiometer/main.html" width="100%" height="440px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/440;"></iframe>
 </div>
 
 ---
@@ -414,7 +414,7 @@ Not all components are linear (diodes and transistors aren't), but resistive cir
 #### Diagram: Linear vs Nonlinear I-V Characteristics
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/linear-vs-nonlinear/main.html" width="100%" height="520px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:820px; height:auto; aspect-ratio:820/520;"></iframe>
+<iframe src="/circuits/sims/linear-vs-nonlinear/main.html" width="100%" height="420px" scrolling="no" style="display:block; margin:0 auto; border:none; border-radius:8px; overflow:hidden; max-width:720px; height:auto; aspect-ratio:720/420;"></iframe>
 </div>
 
 ---

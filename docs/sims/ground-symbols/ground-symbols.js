@@ -1,4 +1,5 @@
 // Ground Symbol Reference Guide MicroSim
+// CANVAS_HEIGHT: 420
 // Helps students identify and distinguish between different ground symbols
 // used in circuit schematics
 // MicroSim template version 2026.02
@@ -234,29 +235,29 @@ function drawGroundSymbol(index, cx, cy) {
 
         case 2: // Signal Ground - triangle pointing down
             noFill();
-            triangle(cx - size/2, cy, cx + size/2, cy, cx, cy + size/2);
+            triangle(cx - size/2, cy, cx + size/2, cy, cx, cy + size * 0.75);
             break;
 
         case 3: // Digital Ground - triangle with D
             noFill();
-            triangle(cx - size/2, cy, cx + size/2, cy, cx, cy + size/2);
+            triangle(cx - size/2, cy, cx + size/2, cy, cx, cy + size * 0.75);
             noStroke();
             fill(0);
             textAlign(CENTER, CENTER);
             textSize(12);
-            text("D", cx, cy + 12);
+            text("D", cx, cy + 9);
             stroke(0);
             strokeWeight(2);
             break;
 
         case 4: // Analog Ground - triangle with A
             noFill();
-            triangle(cx - size/2, cy, cx + size/2, cy, cx, cy + size/2);
+            triangle(cx - size/2, cy, cx + size/2, cy, cx, cy + size * 0.75);
             noStroke();
             fill(0);
             textAlign(CENTER, CENTER);
             textSize(12);
-            text("A", cx, cy + 12);
+            text("A", cx, cy + 9);
             stroke(0);
             strokeWeight(2);
             break;

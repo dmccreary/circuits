@@ -5,7 +5,7 @@ description: A square wave passes through a first-order RC low-pass filter, comp
 
 # Square Wave Through an RC Filter
 
-<iframe src="main.html" height="532px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="534px" width="100%" scrolling="no"></iframe>
 
 [Run the Square Wave Through an RC Filter MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 

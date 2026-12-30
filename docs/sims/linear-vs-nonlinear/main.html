@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 420 (design 720 x 420, scaled to the frame by CSS) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -17,25 +18,27 @@
 <script>
 new p5(function(p) {
   // Shared voltage slider (canvas-based)
-  let vSlider = { x: 200, y: 488, w: 420, val: 1.0, min: -2.0, max: 2.0 };
+  let vSlider = { x: 236, y: 390, w: 460, val: 1.0, min: -2.0, max: 2.0 };
   let draggingSlider = false;
 
   // Resistor value slider
-  let rSlider = { x: 60, y: 430, w: 180, val: 100, min: 10, max: 10000 };
+  let rSlider = { x: 236, y: 350, w: 460, val: 100, min: 10, max: 10000 };
   let draggingR = false;
 
   // Panel geometry
-  let leftPanelX  = 20,  leftPanelW  = 380;
-  let rightPanelX = 420, rightPanelW = 380;
-  let panelY = 55, panelH = 340;
-  let marginL = 60, marginR = 20, marginT = 40, marginB = 50;
+  const CW = 720, CH = 420;
+  let leftPanelX  = 8,   leftPanelW  = 344;
+  let rightPanelX = 368, rightPanelW = 344;
+  let panelY = 38, panelH = 288;
+  let headH = 28;
+  let marginL = 58, marginR = 16, marginT = 14, marginB = 66;
 
   // Diode constants
   const IS = 1e-12;
-  const VT = 0.02585;  // thermal voltage at 25°C
+  const VT = 0.02585;  // thermal voltage at 300 K
 
   p.setup = function() {
-    p.createCanvas(820, 520);
+    p.createCanvas(CW, CH);
   };
 
   p.draw = function() {
@@ -53,7 +56,7 @@ new p5(function(p) {
     p.textSize(18);
     p.textAlign(p.CENTER, p.TOP);
     p.textStyle(p.BOLD);
-    p.text('Linear vs Nonlinear I-V Characteristics', 410, 8);
+    p.text('Linear vs Nonlinear I-V Characteristics', CW / 2, 9);
     p.textStyle(p.NORMAL);
   }
 
@@ -72,18 +75,18 @@ new p5(function(p) {
     // Panel title
     p.fill(50, 80, 180);
     p.noStroke();
-    p.rect(px, py, pw, 30, 8, 8, 0, 0);
+    p.rect(px, py, pw, headH, 8, 8, 0, 0);
     p.fill(255);
     p.textSize(14);
     p.textAlign(p.CENTER, p.CENTER);
     p.textStyle(p.BOLD);
-    p.text('Linear Element (Resistor)', px + pw / 2, py + 15);
+    p.text('Linear Element (Resistor)', px + pw / 2, py + headH / 2);
     p.textStyle(p.NORMAL);
 
     // Graph area
-    let gx = px + marginL, gy = py + marginT + 30;
+    let gx = px + marginL, gy = py + marginT + headH;
     let gw = pw - marginL - marginR;
-    let gh = ph - marginT - marginB - 30;
+    let gh = ph - marginT - marginB - headH;
 
     drawAxes(gx, gy, gw, gh, 'Voltage (V)', 'Current (mA)',
              -12, 12, -120, 120);
@@ -92,50 +95,41 @@ new p5(function(p) {
     let R = rSlider.val;
     p.stroke(50, 100, 220);
     p.strokeWeight(2.5);
-    p.noFill();
-    p.beginShape();
-    for (let v = -12; v <= 12; v += 0.2) {
-      let I_mA = (v / R) * 1000;
-      if (I_mA < -120 || I_mA > 120) continue;
-      let sx = mapV(v, -12, 12, gx, gx + gw);
-      let sy = mapI(I_mA, -120, 120, gy, gy + gh);
-      p.vertex(sx, sy);
-    }
-    p.endShape();
+    let vEnd = Math.min(12, 0.120 * R);  // stop at the edge of the graph
+    let iEnd = (vEnd / R) * 1000;
+    p.line(mapV(-vEnd, -12, 12, gx, gx + gw), mapI(-iEnd, -120, 120, gy, gy + gh),
+           mapV(vEnd, -12, 12, gx, gx + gw), mapI(iEnd, -120, 120, gy, gy + gh));
 
     // Moving dot at current voltage
     let Vapp = vSlider.val;
     let Ires_mA = (Vapp / R) * 1000;
-    Ires_mA = p.constrain(Ires_mA, -120, 120);
+    let offScale = Math.abs(Ires_mA) > 120;
     let dotX = mapV(Vapp, -12, 12, gx, gx + gw);
-    let dotY = mapI(Ires_mA, -120, 120, gy, gy + gh);
-    p.fill(220, 50, 50);
-    p.noStroke();
-    p.circle(dotX, dotY, 12);
+    let dotY = mapI(p.constrain(Ires_mA, -120, 120), -120, 120, gy, gy + gh);
+    drawDot(dotX, dotY, offScale);
 
     // Readout
-    p.fill(50, 80, 180);
-    p.textSize(12);
-    p.textAlign(p.LEFT, p.TOP);
-    p.text('V = ' + Vapp.toFixed(2) + ' V', gx + 4, gy + 4);
-    p.text('I = ' + Ires_mA.toFixed(1) + ' mA', gx + 4, gy + 18);
-    p.text('R = ' + formatR(R), gx + 4, gy + 32);
-
-    // Labels
+    drawReadout(gx, gy, [245, 248, 255], [50, 80, 180], [
+      'V = ' + Vapp.toFixed(2) + ' V',
+      'I = ' + Ires_mA.toFixed(Math.abs(Ires_mA) < 10 ? 2 : 1) + ' mA',
+      'R = ' + formatR(R)
+    ].concat(offScale ? ['(off scale)'] : []));
+    // Labels, in the empty lower-right quadrant
+    clearPatch(gx + gw - 104, gy + gh - 41, 101, 37, [245, 248, 255]);
     p.fill(60, 100, 200);
-    p.textSize(12);
-    p.textAlign(p.LEFT, p.BOTTOM);
+    p.textSize(13);
+    p.textAlign(p.RIGHT, p.CENTER);
     p.textStyle(p.ITALIC);
-    p.text('Ohmic behavior', gx + gw - 110, gy + gh - 8);
-    p.text('I = V / R', gx + gw - 70, gy + gh + 10);
+    p.text('Ohmic behavior', gx + gw - 6, gy + gh - 32);
+    p.text('I = V / R', gx + gw - 6, gy + gh - 14);
     p.textStyle(p.NORMAL);
 
     // Slope annotation
     let slopeStr = 'Slope = 1/R = ' + (1000 / R).toFixed(1) + ' mA/V';
-    p.fill(100);
-    p.textSize(11);
-    p.textAlign(p.CENTER, p.BOTTOM);
-    p.text(slopeStr, px + pw / 2, py + ph - 6);
+    p.fill(80);
+    p.textSize(12);
+    p.textAlign(p.CENTER, p.CENTER);
+    p.text(slopeStr, px + pw / 2, py + ph - 14);
   }
 
   // ── RIGHT PANEL: Nonlinear (Diode) ───────────────────────────────────
@@ -153,18 +147,18 @@ new p5(function(p) {
     // Panel title
     p.fill(30, 130, 60);
     p.noStroke();
-    p.rect(px, py, pw, 30, 8, 8, 0, 0);
+    p.rect(px, py, pw, headH, 8, 8, 0, 0);
     p.fill(255);
     p.textSize(14);
     p.textAlign(p.CENTER, p.CENTER);
     p.textStyle(p.BOLD);
-    p.text('Nonlinear Element (Diode)', px + pw / 2, py + 15);
+    p.text('Nonlinear Element (Diode)', px + pw / 2, py + headH / 2);
     p.textStyle(p.NORMAL);
 
     // Graph area
-    let gx = px + marginL, gy = py + marginT + 30;
+    let gx = px + marginL, gy = py + marginT + headH;
     let gw = pw - marginL - marginR;
-    let gh = ph - marginT - marginB - 30;
+    let gh = ph - marginT - marginB - headH;
 
     drawAxes(gx, gy, gw, gh, 'Voltage (V)', 'Current (mA)', -2, 2, 0, 120);
 
@@ -175,11 +169,11 @@ new p5(function(p) {
     p.beginShape();
     for (let v = -2; v <= 2; v += 0.01) {
       let I = IS * (Math.exp(v / VT) - 1);
-      let I_mA = I * 1000;
-      I_mA = p.constrain(I_mA, 0, 120);
+      let I_mA = p.constrain(I * 1000, 0, 120);
       let sx = mapV(v, -2, 2, gx, gx + gw);
       let sy = mapI(I_mA, 0, 120, gy, gy + gh);
       p.vertex(sx, sy);
+      if (I_mA >= 120) break;  // the curve leaves the top of the graph here
     }
     p.endShape();
 
@@ -189,18 +183,13 @@ new p5(function(p) {
     let Idiode_mA = p.constrain(Idiode * 1000, 0, 120);
     let dotX = mapV(Vapp, -2, 2, gx, gx + gw);
     let dotY = mapI(Idiode_mA, 0, 120, gy, gy + gh);
-    p.fill(220, 50, 50);
-    p.noStroke();
-    p.circle(dotX, dotY, 12);
+    let offScale = Idiode * 1000 > 120;
+    drawDot(dotX, dotY, offScale);
 
-    // Readout
-    p.fill(30, 130, 60);
-    p.textSize(12);
-    p.textAlign(p.LEFT, p.TOP);
-    p.text('V = ' + Vapp.toFixed(2) + ' V', gx + 4, gy + 4);
-    let dStr = Idiode_mA < 0.01 ? '≈ 0 mA' : Idiode_mA.toFixed(2) + ' mA';
-    p.text('I = ' + dStr, gx + 4, gy + 18);
-    p.text('Is = 1 pA', gx + 4, gy + 32);
+    // Readout. Above the top of the graph the ideal equation has no practical meaning
+    let dStr = offScale ? 'I > 120 mA (off scale)'
+             : Idiode_mA < 0.01 ? 'I ≈ 0 mA' : 'I = ' + Idiode_mA.toFixed(2) + ' mA';
+    drawReadout(gx, gy, [245, 255, 248], [30, 120, 55], ['V = ' + Vapp.toFixed(2) + ' V', dStr, 'Is = 1 pA']);
 
     // Forward voltage annotation
     p.stroke(180, 50, 50, 160);
@@ -211,22 +200,47 @@ new p5(function(p) {
     p.setLineDash([]);
     p.fill(180, 50, 50);
     p.noStroke();
-    p.textSize(10);
+    p.textSize(12);
     p.textAlign(p.LEFT, p.CENTER);
-    p.text('Vf ≈ 0.6V', vf_x + 3, gy + 20);
+    p.text('Vf ≈ 0.6 V', vf_x + 12, gy + gh * 0.62);
 
     // Labels
-    p.fill(30, 140, 60);
-    p.textSize(12);
-    p.textAlign(p.LEFT, p.BOTTOM);
+    clearPatch(gx + 3, gy + gh - 43, 127, 37, [245, 255, 248]);
+    p.fill(30, 120, 55);
+    p.textSize(13);
+    p.textAlign(p.LEFT, p.CENTER);
     p.textStyle(p.ITALIC);
-    p.text('Exponential behavior', gx + gw - 150, gy + gh - 8);
-    p.text('I = Is(e^(V/Vt)−1)', gx + gw - 140, gy + gh + 10);
+    p.text('Exponential behavior', gx + 6, gy + gh - 34);
+    p.text('I = Is(e^(V/Vt) − 1)', gx + 6, gy + gh - 16);
     p.textStyle(p.NORMAL);
-    p.fill(100);
-    p.textSize(11);
-    p.textAlign(p.CENTER, p.BOTTOM);
-    p.text('Vt = 25.85 mV (thermal voltage)', px + pw / 2, py + ph - 6);
+    p.fill(80);
+    p.textSize(12);
+    p.textAlign(p.CENTER, p.CENTER);
+    p.text('Vt = 25.85 mV (thermal voltage at 300 K)', px + pw / 2, py + ph - 14);
+  }
+
+  // Dot at the operating point; hollow when the current is off the graph
+  function drawDot(x, y, offScale) {
+    p.fill(offScale ? 255 : [220, 50, 50]);
+    p.stroke(220, 50, 50);
+    p.strokeWeight(2);
+    p.circle(x, y, 11);
+  }
+
+  // Panel-colored patch that keeps grid lines from running through text
+  function clearPatch(x, y, w, h, bg) {
+    p.noStroke();
+    p.fill(...bg);
+    p.rect(x, y, w, h);
+  }
+
+  // Lines of text in the top-left of a graph
+  function drawReadout(gx, gy, bg, col, lines) {
+    clearPatch(gx + 3, gy + 3, 122, 6 + lines.length * 16, bg);
+    p.fill(...col);
+    p.textSize(12);
+    p.textAlign(p.LEFT, p.TOP);
+    lines.forEach((t, i) => p.text(t, gx + 6, gy + 6 + i * 16));
   }
 
   // ── Axes ─────────────────────────────────────────────────────────────
@@ -255,13 +269,13 @@ new p5(function(p) {
     // Tick labels x
     p.fill(60);
     p.noStroke();
-    p.textSize(10);
+    p.textSize(12);
     p.textAlign(p.CENTER, p.TOP);
     let vStep = (vMax - vMin) / 4;
     for (let i = 0; i <= 4; i++) {
       let v = vMin + i * vStep;
       let x = gx + (i / 4) * gw;
-      p.text(v.toFixed(v === Math.round(v) ? 0 : 1), x, zeroY + 4);
+      p.text(v.toFixed(v === Math.round(v) ? 0 : 1), x, gy + gh + 6);
     }
 
     // Tick labels y
@@ -270,16 +284,16 @@ new p5(function(p) {
     for (let i = 0; i <= 4; i++) {
       let iv = iMin + i * iStep;
       let y = gy + gh - (i / 4) * gh;
-      p.text(iv.toFixed(0), gx - 4, y);
+      p.text(iv.toFixed(0), gx - 6, y);
     }
 
     // Axis labels
     p.fill(40);
-    p.textSize(12);
-    p.textAlign(p.CENTER, p.BOTTOM);
-    p.text(xLabel, gx + gw / 2, gy + gh + 36);
+    p.textSize(13);
+    p.textAlign(p.CENTER, p.CENTER);
+    p.text(xLabel, gx + gw / 2, gy + gh + 30);
     p.push();
-    p.translate(gx - 44, gy + gh / 2);
+    p.translate(gx - 43, gy + gh / 2);
     p.rotate(-p.HALF_PI);
     p.textAlign(p.CENTER, p.CENTER);
     p.text(yLabel, 0, 0);
@@ -290,76 +304,40 @@ new p5(function(p) {
 
   function drawVoltageSlider() {
     let sl = vSlider;
-
-    p.fill(240);
-    p.stroke(160);
-    p.strokeWeight(1);
-    p.rect(sl.x - 10, sl.y - 20, sl.w + 20, 40, 6);
-
-    // Track
-    p.stroke(180);
-    p.strokeWeight(5);
-    p.line(sl.x, sl.y, sl.x + sl.w, sl.y);
-
-    // Fill
     let t = (sl.val - sl.min) / (sl.max - sl.min);
-    let tx = sl.x + t * sl.w;
-    p.stroke(180, 60, 60);
-    p.strokeWeight(5);
-    p.line(sl.x, sl.y, tx, sl.y);
-
-    // Thumb
-    p.fill(200, 60, 60);
-    p.noStroke();
-    p.circle(tx, sl.y, 18);
-
-    // Label
-    p.fill(30);
-    p.noStroke();
-    p.textSize(14);
-    p.textAlign(p.RIGHT, p.CENTER);
-    p.textStyle(p.BOLD);
-    p.text('Applied Voltage: ' + sl.val.toFixed(2) + ' V', sl.x - 15, sl.y);
-    p.textStyle(p.NORMAL);
-
-    // Min/max labels
-    p.fill(80);
-    p.textSize(11);
-    p.textAlign(p.CENTER, p.TOP);
-    p.text(sl.min + ' V', sl.x, sl.y + 12);
-    p.text(sl.max + ' V', sl.x + sl.w, sl.y + 12);
+    drawSlider(sl, t, 'Applied voltage: ' + sl.val.toFixed(2) + ' V', '−2 V', '2 V', [200, 60, 60]);
   }
 
   function drawRSlider() {
     let sl = rSlider;
-    let sy = sl.y;
-
-    // Track
-    p.stroke(180);
-    p.strokeWeight(4);
-    p.line(sl.x, sy, sl.x + sl.w, sy);
-
     let t = (Math.log10(sl.val) - Math.log10(sl.min)) /
             (Math.log10(sl.max) - Math.log10(sl.min));
+    drawSlider(sl, t, 'Resistor R (linear): ' + formatR(sl.val), '10 Ω', '10 kΩ', [60, 90, 200]);
+  }
+
+  // One row: label with value, then the track with its end values underneath
+  function drawSlider(sl, t, label, minLabel, maxLabel, col) {
     let tx = sl.x + t * sl.w;
-
-    p.stroke(80, 120, 200);
-    p.strokeWeight(4);
-    p.line(sl.x, sy, tx, sy);
-
-    p.fill(60, 80, 200);
+    p.stroke(180);
+    p.strokeWeight(5);
+    p.line(sl.x, sl.y, sl.x + sl.w, sl.y);
+    p.stroke(...col);
+    p.line(sl.x, sl.y, tx, sl.y);
+    p.fill(...col);
     p.noStroke();
-    p.circle(tx, sy, 14);
+    p.circle(tx, sl.y, 18);
 
     p.fill(30);
-    p.textSize(12);
-    p.textAlign(p.LEFT, p.CENTER);
-    p.text('R (linear): ' + formatR(sl.val), sl.x, sy - 14);
+    p.textSize(14);
+    p.textStyle(p.BOLD);
+    p.textAlign(p.RIGHT, p.CENTER);
+    p.text(label, sl.x - 18, sl.y);
+    p.textStyle(p.NORMAL);
     p.fill(80);
-    p.textSize(10);
+    p.textSize(12);
     p.textAlign(p.CENTER, p.TOP);
-    p.text('10Ω', sl.x, sy + 8);
-    p.text('10kΩ', sl.x + sl.w, sy + 8);
+    p.text(minLabel, sl.x, sl.y + 11);
+    p.text(maxLabel, sl.x + sl.w, sl.y + 11);
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────
@@ -392,7 +370,7 @@ new p5(function(p) {
       return;
     }
     let rs = rSlider;
-    if (p.mouseY >= rs.y - 10 && p.mouseY <= rs.y + 10 &&
+    if (p.mouseY >= rs.y - 12 && p.mouseY <= rs.y + 12 &&
         p.mouseX >= rs.x - 10 && p.mouseX <= rs.x + rs.w + 10) {
       draggingR = true;
       updateRSlider();

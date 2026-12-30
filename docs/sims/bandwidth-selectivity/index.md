@@ -5,7 +5,7 @@ description: Explore how the Q factor controls bandwidth and frequency selectivi
 
 # Bandwidth and Selectivity
 
-<iframe src="main.html" width="100%" height="450px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="454px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

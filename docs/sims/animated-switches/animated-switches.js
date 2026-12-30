@@ -1,4 +1,5 @@
 // Animated Wire Circuit Simulation with Horizontal and Vertical Switches
+// CANVAS_HEIGHT: 520
 // This simulation draws a square wire circuit with animated circles moving along 
 // the wires simulating the flow of electric current by representing electron flow.
 // The speed and spacing of the circles can be controlled with sliders, 
@@ -49,12 +50,12 @@ function setup() {
   
   // Create speed control slider
   speedSlider = createSlider(0.02, 0.5, 0.25, 0.03);
-  speedSlider.position(sliderLeftMargin, drawHeight + 35);
+  speedSlider.position(sliderLeftMargin, drawHeight + 42);
   speedSlider.size(containerWidth - sliderLeftMargin - 25);
   
   // Create spacing control slider  
   spacingSlider = createSlider(0.15, 1.5, 1.0, 0.05);
-  spacingSlider.position(sliderLeftMargin, drawHeight + 55);
+  spacingSlider.position(sliderLeftMargin, drawHeight + 67);
   spacingSlider.size(containerWidth - sliderLeftMargin - 25);
   
   // Create start/pause button
@@ -186,60 +187,56 @@ function drawAnimatedWire(x1, y1, x2, y2, speed, spacing, currentFlowing) {
   }
 }
 
-// Draw an on/off switch at (x,y) of length len
-// Orientation parameter "HORIZ" or "VERT"
-// From switch.js file
+// Draw an on/off switch at (x,y) of length len.
+// The label sits clear of both the blade and the wire in each state.
 function drawSwitch(x, y, len, isClosed, orientation) {
-  circle(x, y, 4);
-  if (orientation == "HORIZ") {
-    circle(x+len, y, 4);
-    stroke(0);
-    strokeWeight(3);
-    fill('black');
-    if(isClosed) {
-      line(x, y, x + len, y);
-      strokeWeight(0);
-      text('on', x+15, y-10);
-    } else {
-      line(x, y, x + len * .8, y - len * .6);
-      strokeWeight(0);
-      text('off', x + 20, y);
-    }
+  const isHorizontal = orientation === "HORIZ";
+  push();
+  // blade
+  stroke('black');
+  strokeWeight(3);
+  if (isHorizontal) {
+    line(x, y, isClosed ? x + len : x + len * 0.8, isClosed ? y : y - len * 0.6);
   } else {
-    circle(x, y+len, 4);
-    stroke(0);
-    strokeWeight(2);
-    fill('black');
-    if(isClosed) {
-      line(x, y, x, y + len);
-      strokeWeight(0);
-      text('on', x+7, y+29);
-    } else { 
-      line(x, y, x + len*.8, y + len * .6);
-      strokeWeight(0);
-      text('off', x, y+29);
-    }
+    line(x, y, isClosed ? x : x + len * 0.8, isClosed ? y + len : y + len * 0.6);
   }
+  // contacts
+  strokeWeight(1);
+  fill('white');
+  circle(x, y, 8);
+  if (isHorizontal) circle(x + len, y, 8);
+  else circle(x, y + len, 8);
+  // label
+  noStroke();
+  fill('black');
+  textSize(16);
+  if (isHorizontal) {
+    textAlign(CENTER, CENTER);
+    text(isClosed ? 'on' : 'off', x + len / 2, y + 20);
+  } else {
+    textAlign(RIGHT, CENTER);
+    text(isClosed ? 'on' : 'off', x - 12, y + len / 2);
+  }
+  pop();
 }
 
 function drawControlLabels() {
   push();
-  translate(0, 30);
   fill('black');
   noStroke();
   textSize(defaultTextSize);
   textAlign(LEFT, CENTER);
 
   // Speed label and value
-  text('Speed: ' + speedSlider.value().toFixed(3), 10, drawHeight + 15);
+  text('Speed: ' + speedSlider.value().toFixed(3), 10, drawHeight + 52);
 
   // Spacing label and value  
-  text('Spacing: ' + spacingSlider.value().toFixed(2), 10, drawHeight + 35);
+  text('Spacing: ' + spacingSlider.value().toFixed(2), 10, drawHeight + 77);
   
   // Current status
   let currentStatus = (horizSwitchClosed && vertSwitchClosed) ? "FLOWING" : "BLOCKED";
   fill(currentStatus === "FLOWING" ? 'green' : 'red');
-  text('Current: ' + currentStatus, 10, drawHeight + 95);
+  text('Current: ' + currentStatus, 10, drawHeight + 102);
   
   pop();
 }
@@ -333,8 +330,8 @@ function windowResized() {
   redraw();
   
   // Resize sliders to match new width
-  speedSlider.size(containerWidth - sliderLeftMargin - 15);
-  spacingSlider.size(containerWidth - sliderLeftMargin - 15);
+  speedSlider.size(containerWidth - sliderLeftMargin - 25);
+  spacingSlider.size(containerWidth - sliderLeftMargin - 25);
 }
 
 function updateCanvasSize() {

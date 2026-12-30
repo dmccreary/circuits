@@ -5,7 +5,7 @@ description: Work through a two-mesh circuit in six steps, from assigning mesh c
 
 # Mesh Analysis Step-Through
 
-<iframe src="main.html" title="Mesh Analysis Step-Through" height="595px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" title="Mesh Analysis Step-Through" height="532px" width="100%" scrolling="no"></iframe>
 
 [Run the Mesh Analysis Step-Through MicroSim Fullscreen](main.html){ .md-button .md-button--primary }
 

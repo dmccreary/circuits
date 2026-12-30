@@ -5,13 +5,13 @@ description: Step-by-step animated resistor network reduction tool that highligh
 
 # Circuit Simplification Steps
 
-<iframe src="main.html" width="100%" height="585px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="569px" scrolling="no"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 
 ## Description
 
-This MicroSim guides students through a multi-step resistor network reduction. At each step, the next pair of series or parallel resistors to be combined is highlighted in orange, the formula is shown, and the result is drawn into the simplified network. Clicking "Next Step" advances through the full reduction sequence. Students can also enter custom resistor values to practice with different networks.
+This MicroSim guides students through a multi-step resistor network reduction. It starts from a bridge circuit that has no series or parallel pair, converts one delta to a wye, and then combines series and parallel resistors. At each step the affected part is highlighted, the result is drawn into the simplified network, and the calculation is added to the log. Clicking "Next Step" advances through the full reduction sequence.
 
 ## Key Concepts
 

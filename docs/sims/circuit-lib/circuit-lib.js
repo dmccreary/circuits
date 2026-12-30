@@ -262,41 +262,37 @@ function drawInductor(x, y, iwidth, iheight, lineWidth, orientation, label) {
   pop(); // Restore drawing state
 }
 
-// draw an on/off switch at (x,y) of length l
-// Orientation parameter HORIZONTAL or VERTICAL
+// Draw an on/off switch at (x,y) of length len.
+// The label sits clear of both the blade and the wire in each state.
 function drawSwitch(x, y, len, isClosed, orientation) {
-  circle(x, y, 4);
-  // Draw the switch based on orientation
-  if (orientation === HORIZONTAL) {
-    circle(x+len, y, 4)
-    stroke(0);
-    strokeWeight(3);
-    fill('black');
-    if(isClosed) {
-      line(x, y, x + len, y);
-      strokeWeight(0);
-      text('on', x+15, y-10)
-    } else {
-      line(x, y, x + len * .8, y - len * .6);
-      strokeWeight(0);
-      text('off', x + 20, y);
-    }
-    // Draw the vertical switch
+  const isHorizontal = orientation === HORIZONTAL;
+  push();
+  // blade
+  stroke('black');
+  strokeWeight(3);
+  if (isHorizontal) {
+    line(x, y, isClosed ? x + len : x + len * 0.8, isClosed ? y : y - len * 0.6);
   } else {
-    circle(x, y+len, 4)
-    stroke(0);
-    strokeWeight(2);
-    fill('black');
-    if(isClosed) {
-      line(x, y, x, y + len);
-      strokeWeight(0);
-      text('on',x+7,y+29);
-    } else { 
-      line(x, y, x + len*.8, y + len * .6);
-      strokeWeight(0);
-      text('off', x , y+29);
-    }
+    line(x, y, isClosed ? x : x + len * 0.8, isClosed ? y + len : y + len * 0.6);
   }
+  // contacts
+  strokeWeight(1);
+  fill('white');
+  circle(x, y, 8);
+  if (isHorizontal) circle(x + len, y, 8);
+  else circle(x, y + len, 8);
+  // label
+  noStroke();
+  fill('black');
+  textSize(16);
+  if (isHorizontal) {
+    textAlign(CENTER, CENTER);
+    text(isClosed ? 'on' : 'off', x + len / 2, y + 20);
+  } else {
+    textAlign(RIGHT, CENTER);
+    text(isClosed ? 'on' : 'off', x - 12, y + len / 2);
+  }
+  pop();
 }
 
 function drawResistor(x, y, rwidth, rheight, lineWidth, orientation, label, labelPosition) {

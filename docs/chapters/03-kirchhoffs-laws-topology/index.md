@@ -43,7 +43,7 @@ The word *algebraic* means each current carries a sign. Before writing an equati
 #### Diagram: KCL Node Visualization
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/kcl-node-viz/main.html" title="KCL node visualization" width="100%" height="500px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/kcl-node-viz/main.html" title="KCL node visualization" width="100%" height="504px" scrolling="no"></iframe>
 </div>
 
 ### Applying KCL
@@ -119,7 +119,7 @@ The traversal direction and the current reference direction are separate choices
 #### Diagram: KVL Loop Walkthrough
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/kvl-loop-walkthrough/main.html" title="KVL loop walkthrough" width="100%" height="520px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/kvl-loop-walkthrough/main.html" title="KVL loop walkthrough" width="100%" height="504px" scrolling="no"></iframe>
 </div>
 
 ### KVL Example: Single Loop Circuit
@@ -247,7 +247,7 @@ For our circuit, \(b = 5\) and \(n = 4\), so \(m = 5 - 4 + 1 = 2\), matching the
 #### Diagram: Circuit Topology Explorer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/circuit-topology-explorer/main.html" title="Circuit topology explorer" width="100%" height="550px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/circuit-topology-explorer/main.html" title="Circuit topology explorer" width="100%" height="504px" scrolling="no"></iframe>
 </div>
 
 ## 3.4 The Node Voltage Method
@@ -290,7 +290,7 @@ For example, a 6 mA current source feeds node 1. A 2 kΩ resistor runs from node
 #### Diagram: Supernode Analysis
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/supernode-analysis/main.html" title="Supernode analysis" width="100%" height="480px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/supernode-analysis/main.html" title="Supernode analysis" width="100%" height="489px" scrolling="no"></iframe>
 </div>
 
 ## 3.5 The Mesh Current Method
@@ -352,7 +352,7 @@ For example, the left mesh has a 20 V source and 2 kΩ, the right mesh has 3 kΩ
 #### Diagram: Mesh vs. Supermesh Comparison
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/mesh-supermesh-compare/main.html" title="Mesh and supermesh comparison" width="100%" height="520px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/mesh-supermesh-compare/main.html" title="Mesh and supermesh comparison" width="100%" height="468px" scrolling="no"></iframe>
 </div>
 
 ## 3.6 The Superposition Principle
@@ -376,7 +376,7 @@ Superposition relies on linearity, so it does not apply to circuits containing n
 #### Diagram: Superposition Principle Demonstrator
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/superposition-demo/main.html" title="Superposition principle demonstrator" width="100%" height="650px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/superposition-demo/main.html" title="Superposition principle demonstrator" width="100%" height="556px" scrolling="no"></iframe>
 </div>
 
 ## 3.7 Load Resistance and Equivalent Resistance
@@ -469,7 +469,7 @@ With the wye values above, \(P = 300\,\Omega^2\), which returns 30 Ω, 20 Ω and
 #### Diagram: Delta-Wye Transformation Calculator
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/delta-wye-transform/main.html" title="Delta-wye transformation calculator" width="100%" height="520px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/delta-wye-transform/main.html" title="Delta-wye transformation calculator" width="100%" height="524px" scrolling="no"></iframe>
 </div>
 
 ## 3.9 Circuit Simplification
@@ -505,7 +505,7 @@ The upper triangle T, L, R is the delta just converted, giving 15 Ω to T, 6 Ω 
 #### Diagram: Circuit Simplification Step-by-Step
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/circuit-simplification/main.html" title="Step-by-step circuit simplification" width="100%" height="580px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/circuit-simplification/main.html" title="Step-by-step circuit simplification" width="100%" height="569px" scrolling="no"></iframe>
 </div>
 
 ## 3.10 Choosing an Analysis Method
@@ -552,7 +552,7 @@ For resistive circuits with independent sources of the matching kind (current so
 #### Diagram: Matrix Equation Builder
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/matrix-equation-builder/main.html" title="Matrix equation builder" width="100%" height="550px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/matrix-equation-builder/main.html" title="Matrix equation builder" width="100%" height="469px" scrolling="no"></iframe>
 </div>
 
 ## Chapter Summary

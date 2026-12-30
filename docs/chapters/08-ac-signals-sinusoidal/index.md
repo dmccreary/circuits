@@ -99,7 +99,7 @@ The same wave can be written with a cosine, because a sine is a cosine delayed b
 #### Diagram: Sinusoidal Waveform Anatomy
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/sinusoid-anatomy/main.html" width="100%" height="577px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/sinusoid-anatomy/main.html" width="100%" height="579px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -234,7 +234,7 @@ At 60 Hz, a 90° lead is a quarter of 16.67 ms, or 4.17 ms.
 #### Diagram: Phase Relationship Visualizer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/phase-relationship/main.html" width="100%" height="517px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/phase-relationship/main.html" width="100%" height="519px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -381,7 +381,7 @@ For a sinusoid on an offset, \(v(t) = V_{DC} + V_m\sin(\omega t)\). Electronics 
 #### Diagram: DC and AC Component Separator
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/dc-ac-separator/main.html" width="100%" height="622px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/dc-ac-separator/main.html" width="100%" height="624px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -451,7 +451,7 @@ A musical chord is a good analogy. The time-domain view is the complicated press
 #### Diagram: Time Domain vs Frequency Domain
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/time-to-frequency/main.html" width="100%" height="600px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/time-to-frequency/main.html" width="100%" height="460px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -644,7 +644,7 @@ A polar magnitude may be a peak or an RMS value. Either works if you use one con
 #### Diagram: Complex Number Visualizer
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/complex-number-viz/main.html" width="100%" height="562px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/complex-number-viz/main.html" width="100%" height="564px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -764,7 +764,7 @@ Setting \(\theta = \pi\) gives **Euler's identity**, which links five fundamenta
 #### Diagram: Euler's Formula on the Unit Circle
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/euler-circle/main.html" width="100%" height="532px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/euler-circle/main.html" width="100%" height="534px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">
@@ -931,7 +931,7 @@ The voltage gain is 40 dB, the current gain 80 dB and the power gain 60 dB. Chec
 #### Diagram: Gain and Decibel Converter
 
 <div class="microsim-frame">
-<iframe src="/circuits/sims/gain-db-converter/main.html" width="100%" height="512px" scrolling="no"></iframe>
+<iframe src="/circuits/sims/gain-db-converter/main.html" width="100%" height="514px" scrolling="no"></iframe>
 </div>
 
 <details markdown="1">

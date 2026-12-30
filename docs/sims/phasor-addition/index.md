@@ -5,7 +5,7 @@ description: Add two sinusoidal signals graphically using phasor head-to-tail co
 
 # Phasor Addition Visualizer
 
-<iframe src="main.html" width="100%" height="500px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
+<iframe src="main.html" width="100%" height="504px" scrolling="no" style="border:1px solid #ccc; border-radius:6px;"></iframe>
 
 ## How to Use
 

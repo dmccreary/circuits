@@ -8,7 +8,7 @@ bloom_verb: examine
 
 # Exponential Properties
 
-<iframe src="main.html" width="660" height="525" scrolling="no" frameborder="0"></iframe>
+<iframe src="main.html" width="660" height="498px" scrolling="no" frameborder="0"></iframe>
 
 ## How to Use
 

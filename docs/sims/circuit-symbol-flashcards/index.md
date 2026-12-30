@@ -11,7 +11,7 @@ social:
 
 # Circuit Symbol Flashcards
 
-<iframe src="main.html" height="482px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="484px" width="100%" scrolling="no"></iframe>
 
 [Run the Circuit Symbol Flashcards Fullscreen](./main.html){ .md-button .md-button--primary }
 
@@ -45,7 +45,7 @@ You can include this MicroSim on your website using the following iframe:
 
 ```html
 <iframe src="https://dmccreary.github.io/circuits/sims/circuit-symbol-flashcards/main.html"
-        height="482px"
+        height="484px"
         width="100%"
         scrolling="no">
 </iframe>

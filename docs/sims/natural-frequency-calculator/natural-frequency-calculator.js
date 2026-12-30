@@ -1,4 +1,5 @@
 // Natural Frequency Calculator MicroSim
+// CANVAS_HEIGHT: 480
 // Students calculate natural frequency from inductance and capacitance values
 // and observe the inverse square root relationship f0 = 1 / (2*PI*sqrt(LC))
 // Bloom Level: Apply (L3) - calculate
@@ -47,11 +48,11 @@ function setup() {
 
   // Create logarithmic sliders (linear 0-1000, mapped to log scale)
   inductanceSlider = createSlider(0, sliderSteps, defaultL, 1);
-  inductanceSlider.position(sliderLeftMargin, drawHeight + 5);
+  inductanceSlider.position(sliderLeftMargin, drawHeight + 12);
   inductanceSlider.size(canvasWidth - sliderLeftMargin - margin);
 
   capacitanceSlider = createSlider(0, sliderSteps, defaultC, 1);
-  capacitanceSlider.position(sliderLeftMargin, drawHeight + 40);
+  capacitanceSlider.position(sliderLeftMargin, drawHeight + 44);
   capacitanceSlider.size(canvasWidth - sliderLeftMargin - margin);
 
   describe('Interactive calculator showing natural frequency of an LC circuit. Adjust inductance and capacitance sliders to see how natural frequency changes.', LABEL);
@@ -122,7 +123,8 @@ function draw() {
   lineY += lineSpacing;
 
   // LC product
-  text('LC = ' + formatEngineering(LC, 's\u00B2'), col1, lineY);
+  // Shown in s\u00B2 with a power of ten: a prefix on a squared unit (ns\u00B2) would mean (ns)\u00B2
+  text('LC = ' + LC.toExponential(3) + ' s\u00B2', col1, lineY);
   lineY += lineSpacing + 2;
 
   // Separator line
@@ -244,8 +246,8 @@ function draw() {
   noStroke();
   textAlign(LEFT, CENTER);
   textSize(defaultTextSize);
-  text('L: ' + L_display, 10, drawHeight + 15);
-  text('C: ' + C_display, 10, drawHeight + 50);
+  text('L: ' + L_display, 10, drawHeight + 22);
+  text('C: ' + C_display, 10, drawHeight + 54);
 }
 
 // Map a linear slider value (0-1000) to a logarithmic scale

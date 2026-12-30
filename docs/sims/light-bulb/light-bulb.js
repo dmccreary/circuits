@@ -1,4 +1,5 @@
 // Animated Wire Circuit Simulation with Vertical Switch and Light Bulb
+// CANVAS_HEIGHT: 520
 // This simulation draws a square wire circuit with animated circles moving along 
 // the wires simulating the flow of electric current by representing electron flow.
 // The speed and spacing of the circles can be controlled with sliders, 
@@ -9,7 +10,7 @@
 // Canvas dimensions following standard MicroSim layout
 let canvasWidth = 400;                      // Initial width that will be updated responsively
 let drawHeight = 400;                       // Height of simulation/drawing area
-let controlHeight = 80;                    // Height of controls region
+let controlHeight = 120;                    // Height of controls region
 let canvasHeight = drawHeight + controlHeight; // Total canvas height
 let margin = 40;                            // Margin for visual elements
 let sliderLeftMargin = 115;                 // Left margin for slider positioning
@@ -55,12 +56,12 @@ function setup() {
   
   // Create speed control slider
   speedSlider = createSlider(0.02, 0.5, 0.25, 0.03);
-  speedSlider.position(sliderLeftMargin, drawHeight + 35);
+  speedSlider.position(sliderLeftMargin, drawHeight + 42);
   speedSlider.size(containerWidth - sliderLeftMargin - 25);
   
   // Create spacing control slider  
   spacingSlider = createSlider(0.15, 1.5, 1.0, 0.05);
-  spacingSlider.position(sliderLeftMargin, drawHeight + 55);
+  spacingSlider.position(sliderLeftMargin, drawHeight + 67);
   spacingSlider.size(containerWidth - sliderLeftMargin - 25);
   
   // Create start/pause button
@@ -130,7 +131,7 @@ function draw() {
   let vertSwitchTop = vertSwitchY;
   let vertSwitchBottom = vertSwitchY + switchLength;
   let lightBulbTop = lightBulbY - bulbHeight/2;
-  let lightBulbBottom = lightBulbY + bulbHeight/2;
+  let lightBulbBottom = lightBulbY + bulbHeight * 0.4;  // bottom of the screw base
   
   // Top portion of right wire (top to switch)
   drawAnimatedWire(rightEdge, circuitMargin, rightEdge, vertSwitchTop, currentSpeed, currentSpacing, currentFlowing);
@@ -241,63 +242,60 @@ function drawLightBulb(x, y, width, height, brightness) {
   pop();
 }
 
-// Draw an on/off switch at (x,y) of length len
-// Orientation parameter "HORIZ" or "VERT"
+// Draw an on/off switch at (x,y) of length len.
+// The label sits clear of both the blade and the wire in each state.
 function drawSwitch(x, y, len, isClosed, orientation) {
-  circle(x, y, 4);
-  if (orientation === HORIZONTAL) {
-    circle(x+len, y, 4);
-    stroke(0);
-    strokeWeight(3);
-    fill('black');
-    if(isClosed) {
-      line(x, y, x + len, y);
-      strokeWeight(0);
-      text('on', x+15, y-10);
-    } else {
-      line(x, y, x + len * .8, y - len * .6);
-      strokeWeight(0);
-      text('off', x + 20, y);
-    }
+  const isHorizontal = orientation === HORIZONTAL;
+  push();
+  // blade
+  stroke('black');
+  strokeWeight(3);
+  if (isHorizontal) {
+    line(x, y, isClosed ? x + len : x + len * 0.8, isClosed ? y : y - len * 0.6);
   } else {
-    circle(x, y+len, 4);
-    stroke(0);
-    strokeWeight(2);
-    fill('black');
-    if(isClosed) {
-      line(x, y, x, y + len);
-      strokeWeight(0);
-      text('on', x+7, y+29);
-    } else { 
-      line(x, y, x + len*.8, y + len * .6);
-      strokeWeight(0);
-      text('off', x, y+29);
-    }
+    line(x, y, isClosed ? x : x + len * 0.8, isClosed ? y + len : y + len * 0.6);
   }
+  // contacts
+  strokeWeight(1);
+  fill('white');
+  circle(x, y, 8);
+  if (isHorizontal) circle(x + len, y, 8);
+  else circle(x, y + len, 8);
+  // label
+  noStroke();
+  fill('black');
+  textSize(16);
+  if (isHorizontal) {
+    textAlign(CENTER, CENTER);
+    text(isClosed ? 'on' : 'off', x + len / 2, y + 20);
+  } else {
+    textAlign(RIGHT, CENTER);
+    text(isClosed ? 'on' : 'off', x - 12, y + len / 2);
+  }
+  pop();
 }
 
 function drawControlLabels() {
   push();
-  translate(0, 30);
   fill('black');
   noStroke();
   textSize(defaultTextSize);
   textAlign(LEFT, CENTER);
 
   // Speed label and value
-  text('Speed: ' + speedSlider.value().toFixed(3), 10, drawHeight + 15);
+  text('Speed: ' + speedSlider.value().toFixed(3), 10, drawHeight + 52);
 
   // Spacing label and value  
-  text('Spacing: ' + spacingSlider.value().toFixed(2), 10, drawHeight + 35);
+  text('Spacing: ' + spacingSlider.value().toFixed(2), 10, drawHeight + 77);
   
   // Current and bulb status
   let currentStatus = vertSwitchClosed ? "FLOWING" : "BLOCKED";
   fill(currentStatus === "FLOWING" ? 'green' : 'red');
-  text('Current: ' + currentStatus, 10, drawHeight + 75);
+  text('Current: ' + currentStatus, 10, drawHeight + 102);
   
   let bulbStatus = (vertSwitchClosed && isRunning) ? "BRIGHT" : "OFF";
-  fill(bulbStatus === "BRIGHT" ? 'yellow' : 'gray');
-  text('Bulb: ' + bulbStatus, 150, drawHeight + 75);
+  fill(bulbStatus === "BRIGHT" ? 'darkgoldenrod' : 'dimgray');
+  text('Bulb: ' + bulbStatus, 180, drawHeight + 102);
   
   pop();
 }
@@ -379,8 +377,8 @@ function windowResized() {
   redraw();
   
   // Resize sliders to match new width
-  speedSlider.size(containerWidth - sliderLeftMargin - 15);
-  spacingSlider.size(containerWidth - sliderLeftMargin - 15);
+  speedSlider.size(containerWidth - sliderLeftMargin - 25);
+  spacingSlider.size(containerWidth - sliderLeftMargin - 25);
 }
 
 function updateCanvasSize() {

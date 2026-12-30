@@ -10,7 +10,7 @@ social:
 ---
 # Power Triangle Visualization
 
-<iframe src="main.html" height="452px" width="100%" scrolling="no"></iframe>
+<iframe src="main.html" height="454px" width="100%" scrolling="no"></iframe>
 
 [Run the Power Triangle MicroSim Fullscreen](./main.html){ .md-button .md-button--primary }
 
@@ -21,7 +21,7 @@ social:
 Place the following line in your website to include this MicroSim in your course:
 
 ```html
-<iframe src="https://dmccreary.github.io/circuits/sims/power-triangle/main.html" height="452px" width="100%" scrolling="no"></iframe>
+<iframe src="https://dmccreary.github.io/circuits/sims/power-triangle/main.html" height="454px" width="100%" scrolling="no"></iframe>
 ```
 
 ## Description

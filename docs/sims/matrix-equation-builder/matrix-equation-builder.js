@@ -1,9 +1,13 @@
 // Matrix Equation Builder MicroSim
+// CANVAS_HEIGHT: 465
 // Interactive visualization of Node Voltage and Mesh Current methods
 
 let canvasWidth;
-const canvasHeight = 550;
+const canvasHeight = 465;
 const margin = 20;
+
+// Matrix layout (shared by the matrix and the link lines)
+const EQ_Y = 320, CELL_W = 100, CELL_H = 44;
 
 // Circuit parameters
 let Vs = 12;
@@ -62,24 +66,25 @@ function initControls() {
 
     let sliderX = canvasWidth - 195;
     let sliderW = 160;
-    let sy = 15;
+    let sy = 20;
+    let gap = 52;
 
     sliders.push({ x: sliderX, y: sy, w: sliderW, label: 'Vs', min: 1, max: 20, val: Vs, unit: 'V', step: 1 });
-    sliders.push({ x: sliderX, y: sy + 40, w: sliderW, label: 'R1', min: 100, max: 10000, val: R1, unit: '\u03A9', step: 100 });
-    sliders.push({ x: sliderX, y: sy + 80, w: sliderW, label: 'R2', min: 100, max: 10000, val: R2, unit: '\u03A9', step: 100 });
-    sliders.push({ x: sliderX, y: sy + 120, w: sliderW, label: 'R3', min: 100, max: 10000, val: R3, unit: '\u03A9', step: 100 });
+    sliders.push({ x: sliderX, y: sy + gap, w: sliderW, label: 'R1', min: 100, max: 10000, val: R1, unit: '\u03A9', step: 100 });
+    sliders.push({ x: sliderX, y: sy + gap * 2, w: sliderW, label: 'R2', min: 100, max: 10000, val: R2, unit: '\u03A9', step: 100 });
+    sliders.push({ x: sliderX, y: sy + gap * 3, w: sliderW, label: 'R3', min: 100, max: 10000, val: R3, unit: '\u03A9', step: 100 });
 
     // Buttons
-    let btnY = sy + 165;
-    toggleBtn = { x: sliderX, y: btnY, w: sliderW, h: 28, label: method === 'node' ? 'Node Voltage' : 'Mesh Current', active: true };
+    let btnY = sy + gap * 4 + 10;
+    toggleBtn = { x: sliderX, y: btnY, w: sliderW, h: 32, label: method === 'node' ? 'Node Voltage' : 'Mesh Current', active: true };
     buttons.push(toggleBtn);
 
-    let buildBtn = { x: sliderX, y: btnY + 36, w: 75, h: 28, label: 'Build', action: 'build' };
-    let solveBtn = { x: sliderX + 83, y: btnY + 36, w: 77, h: 28, label: 'Solve', action: 'solve' };
+    let buildBtn = { x: sliderX, y: btnY + 44, w: 75, h: 32, label: 'Build', action: 'build' };
+    let solveBtn = { x: sliderX + 83, y: btnY + 44, w: 77, h: 32, label: 'Solve', action: 'solve' };
     buttons.push(buildBtn);
     buttons.push(solveBtn);
 
-    corrToggle = { x: sliderX, y: btnY + 72, w: sliderW, h: 28, label: 'Show Links', action: 'corr', toggled: showCorrespondence };
+    corrToggle = { x: sliderX, y: btnY + 88, w: sliderW, h: 32, label: showCorrespondence ? 'Hide Links' : 'Show Links', action: 'corr', toggled: showCorrespondence };
     buttons.push(corrToggle);
 }
 
@@ -94,7 +99,7 @@ function draw() {
     textStyle(BOLD);
     text('Matrix Equation Builder', margin, 12);
     textStyle(NORMAL);
-    textSize(11);
+    textSize(12);
     fill(100);
     text(method === 'node' ? 'Node Voltage Method' : 'Mesh Current Method', margin, 32);
 
@@ -102,7 +107,7 @@ function draw() {
     drawCircuit();
     drawMatrixEquation();
 
-    if (showCorrespondence && buildStep >= 0) {
+    if (showCorrespondence) {
         drawCorrespondenceLines();
     }
 
@@ -121,7 +126,7 @@ function drawControls() {
     let panelX = canvasWidth - 205;
     let panelY = 5;
     let panelW = 200;
-    let panelH = 268;
+    let panelH = canvasHeight - 15;
 
     // Panel background
     fill(PANEL_BG);
@@ -141,11 +146,11 @@ function drawControls() {
 }
 
 function drawSlider(s) {
-    let trackY = s.y + 20;
+    let trackY = s.y + 24;
     // Label
     fill(DARK);
     noStroke();
-    textSize(11);
+    textSize(12);
     textAlign(LEFT, TOP);
     textStyle(BOLD);
     text(s.label, s.x, s.y);
@@ -192,7 +197,7 @@ function drawButton(b) {
     rect(b.x, b.y, b.w, b.h, 5);
     fill(255);
     textAlign(CENTER, CENTER);
-    textSize(11);
+    textSize(12);
     textStyle(BOLD);
     text(b.label, b.x + b.w / 2, b.y + b.h / 2);
     textStyle(NORMAL);
@@ -208,51 +213,66 @@ function formatValue(val, unit) {
 
 // ---- Circuit Drawing ----
 
+// Node positions and component centres for the current method.
+// Node method: Vs-R1-R2-R3 around one loop, two unknown node voltages.
+// Mesh method: R2 moves to the shared middle branch, which is the circuit that
+// [R1+R2, -R2; -R2, R2+R3] describes (a single loop has no second mesh).
+function circuitGeometry() {
+    let cx = margin + (canvasWidth - 225) / 2;   // centre of the circuit panel
+    let cy = 170;
+    let isMesh = (method === 'mesh');
+    let hw = isMesh ? 130 : 110;
+    let g = {
+        cx: cx, cy: cy, left: cx - hw, right: cx + hw,
+        top: cy - 55, bot: cy + 70
+    };
+    g.midL = cy + 10;   // junction between Vs and R1 on the left branch (node method)
+    g.r1 = isMesh ? { x: (g.left + cx) / 2, y: g.top } : { x: g.left, y: (g.midL + g.top) / 2 };
+    g.r2 = isMesh ? { x: cx, y: (g.top + g.bot) / 2 } : { x: cx, y: g.top };
+    g.r3 = { x: g.right, y: (g.top + g.bot) / 2 };
+    return g;
+}
+
 function drawCircuit() {
-    let cx = 200; // center of circuit area
-    let cy = 165;
+    let g = circuitGeometry();
 
     // Circuit panel
     fill(PANEL_BG);
     stroke(BORDER);
     strokeWeight(1);
-    rect(margin, 50, canvasWidth - 225, 220, 8);
+    rect(margin, 50, canvasWidth - 225 - 8, 220, 8);
+
+    // What this circuit shows
+    noStroke();
+    fill(100);
+    textSize(12);
+    textAlign(CENTER, TOP);
+    text(method === 'node' ? 'One loop, two unknown node voltages' : 'Two meshes sharing R2',
+        g.cx, 58);
 
     push();
-    // Layout: left branch = Vs (bottom) + R1 (top), top = R2, right = R3
-    let nA = { x: cx - 80, y: cy - 55 }; // Node 1 (top-left)
-    let nB = { x: cx + 100, y: cy - 55 }; // Node 2 (top-right)
-    let gndL = { x: cx - 80, y: cy + 75 }; // Ground left
-    let gndR = { x: cx + 100, y: cy + 75 }; // Ground right
-    let midL = cy + 10; // junction between Vs and R1 on left branch
-
     // Wires - draw segments that components will overlay
     stroke(WIRE_COLOR);
     strokeWeight(2.5);
-    // Top wire from nA to nB (R2 will overlay center)
-    line(nA.x, nA.y, nB.x, nB.y);
-    // Left branch: Node1 down to ground
-    line(nA.x, nA.y, nA.x, gndL.y);
-    // Right branch: Node2 down to ground
-    line(nB.x, nB.y, nB.x, gndR.y);
-    // Bottom wire connecting grounds
-    line(gndL.x, gndL.y, gndR.x, gndR.y);
+    line(g.left, g.top, g.right, g.top);
+    line(g.left, g.top, g.left, g.bot);
+    line(g.right, g.top, g.right, g.bot);
+    line(g.left, g.bot, g.right, g.bot);
 
-    // Voltage source on left branch (bottom half: gndL.y to midL)
-    drawVoltageSource(nA.x, gndL.y, nA.x, midL);
-
-    // R1 on left branch (top half: midL to nA.y)
-    drawResistor(nA.x, midL, nA.x, nA.y, 'R1');
-
-    // R2 horizontal between nodes
-    drawResistorH(nA.x + 12, nA.y, nB.x - 12, nB.y, 'R2');
-
-    // R3 on right side
-    drawResistor(nB.x, nB.y, nB.x, gndR.y, 'R3');
+    if (method === 'node') {
+        // Left branch: Vs (bottom) and R1 (top)
+        drawVoltageSource(g.left, g.bot, g.left, g.midL);
+        drawResistor(g.left, g.midL, g.left, g.top, 'R1');
+        drawResistorH(g.left + 12, g.top, g.right - 12, g.top, 'R2');
+    } else {
+        drawVoltageSource(g.left, g.bot, g.left, g.top);
+        drawResistorH(g.left, g.top, g.cx, g.top, 'R1');
+        drawResistor(g.cx, g.top, g.cx, g.bot, 'R2');
+    }
+    drawResistor(g.right, g.top, g.right, g.bot, 'R3');
 
     // Ground symbol
-    let gndMid = (gndL.x + gndR.x) / 2;
-    drawGround(gndMid, gndR.y);
+    drawGround(g.cx, g.bot);
 
     // Voltage source label
     fill(RED);
@@ -260,35 +280,21 @@ function drawCircuit() {
     textSize(12);
     textAlign(RIGHT, CENTER);
     textStyle(BOLD);
-    text('Vs=' + Vs + 'V', nA.x - 20, (gndL.y + midL) / 2);
+    text('Vs=' + Vs + 'V', g.left - 20, method === 'node' ? (g.bot + g.midL) / 2 : (g.bot + g.top) / 2);
     textStyle(NORMAL);
 
-    // Node labels
-    drawNodeDot(nA.x, nA.y, 'V\u2081', method === 'node' && solved);
-    drawNodeDot(nB.x, nB.y, 'V\u2082', method === 'node' && solved);
-
-    // Show solved values on circuit
-    if (solved) {
-        textSize(11);
-        textStyle(BOLD);
-        if (method === 'node') {
-            fill(GREEN);
-            textAlign(CENTER, BOTTOM);
-            text('V\u2081 = ' + solutionV1.toFixed(2) + 'V', nA.x, nA.y - 16);
-            text('V\u2082 = ' + solutionV2.toFixed(2) + 'V', nB.x, nB.y - 16);
-        } else {
-            fill([180, 70, 160]);
-            textAlign(CENTER, TOP);
-            drawMeshArrow((nA.x + nB.x) / 2 - 30, cy + 10, 'I\u2081=' + (solutionI1 * 1000).toFixed(2) + 'mA');
-            drawMeshArrow((nA.x + nB.x) / 2 + 60, cy + 10, 'I\u2082=' + (solutionI2 * 1000).toFixed(2) + 'mA');
+    if (method === 'node') {
+        // Node labels sit above the nodes, clear of the wires; solved values replace them
+        drawNodeDot(g.left, g.top, solved ? 'V\u2081 = ' + solutionV1.toFixed(2) + 'V' : 'V\u2081', solved);
+        drawNodeDot(g.right, g.top, solved ? 'V\u2082 = ' + solutionV2.toFixed(2) + 'V' : 'V\u2082', solved);
+    } else {
+        let i1 = 'I\u2081', i2 = 'I\u2082';
+        if (solved) {
+            i1 += '=' + (solutionI1 * 1000).toFixed(2) + 'mA';
+            i2 += '=' + (solutionI2 * 1000).toFixed(2) + 'mA';
         }
-        textStyle(NORMAL);
-    }
-
-    // Mesh current labels (always show in mesh mode)
-    if (method === 'mesh' && !solved) {
-        drawMeshArrow((nA.x + nB.x) / 2 - 30, cy + 10, 'I\u2081');
-        drawMeshArrow((nA.x + nB.x) / 2 + 60, cy + 10, 'I\u2082');
+        drawMeshArrow((g.left + g.cx) / 2, g.cy, i1);
+        drawMeshArrow((g.cx + g.right) / 2, g.cy, i2);
     }
 
     pop();
@@ -299,12 +305,12 @@ function drawNodeDot(x, y, label, highlight) {
     stroke(highlight ? [20, 130, 50] : NODE_STROKE);
     strokeWeight(2);
     ellipse(x, y, 14, 14);
-    fill(DARK);
+    fill(highlight ? GREEN : DARK);
     noStroke();
-    textSize(11);
-    textAlign(CENTER, TOP);
+    textSize(13);
+    textAlign(CENTER, BOTTOM);
     textStyle(BOLD);
-    text(label, x, y + 9);
+    text(label, x, y - 11);
     textStyle(NORMAL);
 }
 
@@ -320,8 +326,8 @@ function drawVoltageSource(x, yBot, x2, yTop) {
     line(x, yBot, mx, my + r);
     line(mx, my - r, x2, yTop);
 
-    // Circle
-    noFill();
+    // Circle, filled so the wire does not run through it
+    fill(PANEL_BG);
     stroke([210, 60, 60]);
     strokeWeight(2);
     ellipse(mx, my, r * 2, r * 2);
@@ -358,10 +364,10 @@ function drawResistor(x1, y1, x2, y2, label) {
     // Label
     fill(DARK);
     noStroke();
-    textSize(11);
+    textSize(12);
     textAlign(LEFT, CENTER);
     textStyle(BOLD);
-    text(label, mx + 12, my);
+    text(label, mx + 13, my);
     textStyle(NORMAL);
 }
 
@@ -384,10 +390,10 @@ function drawResistorH(x1, y1, x2, y2, label) {
 
     fill(DARK);
     noStroke();
-    textSize(11);
+    textSize(12);
     textAlign(CENTER, TOP);
     textStyle(BOLD);
-    text(label, mx, my + 11);
+    text(label, mx, my + 12);
     textStyle(NORMAL);
 }
 
@@ -399,7 +405,7 @@ function drawGround(x, y) {
     line(x - 4, y + 10, x + 4, y + 10);
     noStroke();
     fill(GROUND_COLOR);
-    textSize(10);
+    textSize(11);
     textAlign(CENTER, TOP);
     text('GND', x, y + 13);
 }
@@ -410,18 +416,18 @@ function drawMeshArrow(x, y, label) {
     stroke([180, 70, 160, 180]);
     strokeWeight(1.5);
     arc(x, y, 30, 30, PI * 0.2, PI * 1.5);
-    // Arrowhead
-    let ax = x + 15 * cos(PI * 1.5);
-    let ay = y + 15 * sin(PI * 1.5);
+    // Arrowhead at the top, pointing right: clockwise mesh current
+    let ax = x;
+    let ay = y - 15;
     fill([180, 70, 160, 180]);
     noStroke();
-    triangle(ax - 4, ay - 2, ax + 2, ay - 6, ax + 2, ay + 2);
+    triangle(ax + 8, ay, ax - 1, ay - 5, ax - 1, ay + 5);
     // Label
     fill([180, 70, 160]);
-    textSize(10);
+    textSize(12);
     textAlign(CENTER, TOP);
     textStyle(BOLD);
-    text(label, x, y + 18);
+    text(label, x, y + 21);
     textStyle(NORMAL);
     pop();
 }
@@ -436,24 +442,25 @@ function drawMatrixEquation() {
     fill(PANEL_BG);
     stroke(BORDER);
     strokeWeight(1);
-    rect(margin, 278, canvasWidth - 225, 260, 8);
+    rect(margin, 278, canvasWidth - 225 - 8, canvasHeight - 278 - 10, 8);
 
     // Title
     fill(DARK);
     noStroke();
     textSize(13);
-    textAlign(LEFT, TOP);
+    textAlign(RIGHT, TOP);          // right side, clear of the link lines
     textStyle(BOLD);
+    let headX = canvasWidth - 225 - 8;
     if (method === 'node') {
-        text('[G] \u00B7 [V] = [I]', mxStart, myStart);
+        text('[G] \u00B7 [V] = [I]', headX + margin - 12, myStart);
     } else {
-        text('[R] \u00B7 [I] = [V]', mxStart, myStart);
+        text('[R] \u00B7 [I] = [V]', headX + margin - 12, myStart);
     }
     textStyle(NORMAL);
 
-    let eqY = myStart + 30;
-    let cellW = 100;
-    let cellH = 36;
+    let eqY = EQ_Y;
+    let cellW = CELL_W;
+    let cellH = CELL_H;
     let matX = mxStart + 15;
     let vecXvar = matX + cellW * 2 + 50;
     let eqSignX = vecXvar - 16;
@@ -537,14 +544,14 @@ function drawMatrixEquation() {
             textSize(13);
             textAlign(CENTER, CENTER);
             textStyle(BOLD);
-            text(e.val, ex + cellW / 2 - 2, ey + cellH / 2);
+            text(e.val, ex + cellW / 2 - 2, ey + cellH / 2 - 8);
             textStyle(NORMAL);
 
             // Small description
-            fill(e.color[0], e.color[1], e.color[2], alpha * 0.6);
-            textSize(8);
+            fill(e.color[0], e.color[1], e.color[2], alpha * 0.85);
+            textSize(11);
             textAlign(CENTER, BOTTOM);
-            text(e.desc, ex + cellW / 2 - 2, ey + cellH - 2);
+            text(e.desc, ex + cellW / 2 - 2, ey + cellH - 6);
         }
     }
 
@@ -617,7 +624,7 @@ function drawMatrixEquation() {
 
     // Solution display
     if (solved) {
-        let solY = eqY + cellH * 2 + 20;
+        let solY = eqY + cellH * 2 + 17;
         fill(DARK);
         textSize(13);
         textAlign(LEFT, TOP);
@@ -646,24 +653,10 @@ function drawMatrixEquation() {
 // ---- Correspondence Lines ----
 
 function drawCorrespondenceLines() {
-    // Circuit element positions (must match drawCircuit)
-    let cx = 200;
-    let cy = 165;
-    let nA = { x: cx - 80, y: cy - 55 };
-    let nB = { x: cx + 100, y: cy - 55 };
-    let midL = cy + 10;
-
-    // R1 center (between midL and nA.y)
-    let r1Pos = { x: nA.x, y: (midL + nA.y) / 2 };
-    // R2 center (horizontal)
-    let r2Pos = { x: (nA.x + nB.x) / 2, y: nA.y };
-    // R3 center
-    let r3Pos = { x: nB.x, y: (nB.y + cy + 75) / 2 };
+    let g = circuitGeometry();
+    let r1Pos = g.r1, r2Pos = g.r2, r3Pos = g.r3;
 
     let mxStart = margin + 10;
-    let eqY = 320;
-    let cellW = 100;
-    let cellH = 36;
     let matX = mxStart + 15;
 
     // Map: matrix cell -> circuit elements
@@ -672,24 +665,21 @@ function drawCorrespondenceLines() {
     // m21 (1,0) -> R2
     // m22 (1,1) -> R2, R3
 
-    let connections = [];
-    if (buildStep >= 0) {
-        connections.push({ from: { x: matX + cellW / 2, y: eqY }, to: r1Pos, color: BLUE, step: 0 });
-        connections.push({ from: { x: matX + cellW / 2, y: eqY }, to: r2Pos, color: BLUE, step: 0 });
-    }
-    if (buildStep >= 1) {
-        connections.push({ from: { x: matX + cellW + cellW / 2, y: eqY + cellH / 2 }, to: r2Pos, color: RED, step: 1 });
-    }
-    if (buildStep >= 2) {
-        connections.push({ from: { x: matX + cellW / 2, y: eqY + cellH + cellH / 2 }, to: r2Pos, color: RED, step: 2 });
-    }
-    if (buildStep >= 3) {
-        connections.push({ from: { x: matX + cellW + cellW / 2, y: eqY + cellH }, to: r2Pos, color: BLUE, step: 3 });
-        connections.push({ from: { x: matX + cellW + cellW / 2, y: eqY + cellH }, to: r3Pos, color: BLUE, step: 3 });
-    }
+    // Links leave each cell near its outer edge, clear of the centred numbers
+    let leftX = matX + 10, rightX = matX + CELL_W * 2 - 16;
+    let row1 = EQ_Y, row2 = EQ_Y + CELL_H + 4;
+    let shown = buildStep < 0 ? 3 : buildStep;   // before Build, every entry is visible
+    let connections = [
+        { from: { x: leftX, y: row1 }, to: r1Pos, color: BLUE, step: 0 },
+        { from: { x: leftX, y: row1 }, to: r2Pos, color: BLUE, step: 0 },
+        { from: { x: rightX, y: row1 }, to: r2Pos, color: RED, step: 1 },
+        { from: { x: matX + 2, y: row2 }, to: r2Pos, color: RED, step: 2 },
+        { from: { x: rightX, y: row2 }, to: r2Pos, color: BLUE, step: 3 },
+        { from: { x: rightX, y: row2 }, to: r3Pos, color: BLUE, step: 3 }
+    ];
 
     for (let c of connections) {
-        if (c.step <= buildStep) {
+        if (c.step <= shown) {
             stroke(c.color[0], c.color[1], c.color[2], 100);
             strokeWeight(1.5);
             drawingContext.setLineDash([4, 4]);
@@ -715,7 +705,7 @@ function fmtG(val) {
 function fmtI(val) {
     // Format current in mA
     let ma = val * 1000;
-    return ma.toFixed(2) + ' mA';
+    return ma.toFixed(ma >= 100 ? 1 : 2) + ' mA';
 }
 
 function fmtR(val) {
@@ -755,7 +745,7 @@ let draggingSlider = null;
 function mousePressed() {
     // Check sliders
     for (let s of sliders) {
-        let trackY = s.y + 20;
+        let trackY = s.y + 24;
         let frac = (s.val - s.min) / (s.max - s.min);
         let thumbX = s.x + frac * s.w;
         if (dist(mouseX, mouseY, thumbX, trackY) < 14) {

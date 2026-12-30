@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 466 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -8,15 +9,15 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; margin: 0; padding: 10px; background: #fff; }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 8px; background: #fff; }
         .sim-container { max-width: 720px; margin: 0 auto; }
-        h3 { text-align: center; margin: 0 0 8px; font-size: 1.1em; color: #222; }
+        h3 { text-align: center; margin: 0 0 6px; font-size: 1.1em; color: #222; }
 
         .toggle-row {
             display: flex;
             justify-content: center;
-            gap: 6px;
-            margin-bottom: 8px;
+            gap: 8px;
+            margin-bottom: 4px;
         }
         .filter-btn {
             padding: 4px 18px;
@@ -31,20 +32,20 @@
         }
         .filter-btn.active { background: #4527A0; color: white; }
 
-        .chart-wrapper { position: relative; height: 280px; margin-bottom: 8px; }
+        .chart-wrapper { position: relative; height: 255px; margin-bottom: 4px; }
 
         .controls {
             background: #f0f0f0;
             border-radius: 6px;
-            padding: 10px 14px;
+            padding: 6px 14px 8px;
         }
         .slider-row {
             display: flex;
             align-items: center;
-            margin: 5px 0;
+            margin: 3px 0;
         }
         .slider-label {
-            min-width: 200px;
+            min-width: 236px;
             text-align: right;
             padding-right: 10px;
             font-size: 0.85em;
@@ -57,17 +58,19 @@
             cursor: pointer;
         }
 
+        /* Subscripts must not make their line taller than its neighbours */
+        sub { line-height: 0; font-size: 0.78em; }
         /* Info grid */
         .info-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            margin-top: 8px;
+            margin-top: 5px;
         }
         .info-cell {
             background: white;
             border-radius: 4px;
-            padding: 6px 8px;
+            padding: 3px 8px;
             text-align: center;
             border: 1px solid #ddd;
         }
@@ -78,20 +81,20 @@
             font-family: 'Courier New', monospace;
         }
         .info-cell .lbl {
-            font-size: 0.75em;
-            color: #666;
+            font-size: 0.8em;
+            color: #555;
         }
 
         .comp-row {
             display: flex;
+            flex: 1;
             justify-content: space-around;
-            margin-top: 6px;
-            font-size: 0.82em;
+            font-size: 0.85em;
             color: #444;
             font-family: 'Courier New', monospace;
         }
 
-        .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+        .btn-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
         .action-btn {
             padding: 5px 14px;
             border: none;
@@ -101,6 +104,11 @@
             font-weight: bold;
             background: #78909C;
             color: white;
+        }
+        @media (max-width: 500px) {   /* phone: label above its slider */
+            .slider-row { flex-wrap: wrap; }
+            .slider-label { flex: 1 0 100%; min-width: 0; text-align: left; }
+            .toggle-row, .comp-row { flex-wrap: wrap; gap: 4px 12px; }
         }
     </style>
 </head>
@@ -121,19 +129,19 @@
 
     <div class="controls">
         <div class="slider-row">
-            <span class="slider-label" id="f0Label">f&#x2080;: 1.00 kHz</span>
-            <input type="range" id="f0Slider" min="0" max="100" value="33" oninput="updateParams()">
+            <span class="slider-label" id="f0Label">f<sub>0</sub>: 1 kHz</span>
+            <input type="range" id="f0Slider" min="0" max="100" step="any" value="33.3333" oninput="updateParams()">
         </div>
         <div class="slider-row">
             <span class="slider-label" id="qLabel">Q: 1.0 (slight peak)</span>
-            <input type="range" id="qSlider" min="0" max="100" value="22" oninput="updateParams()">
+            <input type="range" id="qSlider" min="0" max="100" step="any" value="43.46" oninput="updateParams()">
         </div>
 
         <!-- Key metrics -->
         <div class="info-grid">
             <div class="info-cell">
                 <div class="val" id="bwDisplay">1.00 kHz</div>
-                <div class="lbl">Bandwidth (BW = f&#x2080;/Q)</div>
+                <div class="lbl">Bandwidth (BW = f<sub>0</sub>/Q)</div>
             </div>
             <div class="info-cell">
                 <div class="val" id="peakDisplay">0.0 dB</div>
@@ -145,13 +153,10 @@
             </div>
         </div>
 
-        <!-- Component values (series RLC, L fixed at 10 mH) -->
-        <div class="comp-row" id="compRow">
-            L = 10 mH &nbsp;&nbsp; C = 2.53 &#956;F &nbsp;&nbsp; R = 6.28 &#937;
-        </div>
-
         <div class="btn-row">
             <button class="action-btn" onclick="resetSim()">&#8635; Reset</button>
+            <!-- Component values (series RLC, L fixed at 10 mH) -->
+            <div class="comp-row" id="compRow"></div>
         </div>
     </div>
 </div>
@@ -213,19 +218,21 @@ function magnitudeDB(f, f0, Q, type) {
 function peakGainDB(Q, type) {
     if (type === 'bp' || type === 'br') return 0;  // BP peaks at 0 dB at f0; BR passband is 0 dB
     if (Q <= 1 / Math.sqrt(2)) return 0;
-    // LP peak at u = sqrt(1 - 1/(2Q²))
-    const u2 = 1 - 1 / (2 * Q * Q);
-    const denom = Math.sqrt(Math.pow(1 - u2, 2) + u2 / (Q * Q));
-    const mag = (type === 'lp') ? (1 / denom) : (u2 / denom);
+    // LP peaks at u = sqrt(1 - 1/(2Q²)) and HP at the reciprocal frequency.
+    // The two curves are mirror images, so both reach the same height.
+    const mag = Q / Math.sqrt(1 - 1 / (4 * Q * Q));
     return 20 * Math.log10(mag);
 }
 
 // =====================================================
 // Formatting
 // =====================================================
+/** Three significant figures without trailing zeros: 1 MHz, 1.63 kHz, 10 Hz */
 function formatFreq(f) {
-    if (f >= 1e3) return (f / 1e3).toFixed(f >= 1e4 ? 1 : 2) + ' kHz';
-    return f.toFixed(0) + ' Hz';
+    const n = v => String(parseFloat(v.toPrecision(3)));
+    if (f >= 999500) return n(f / 1e6) + ' MHz';
+    if (f >= 999.5)  return n(f / 1e3) + ' kHz';
+    return n(f) + ' Hz';
 }
 
 function formatR(r) {
@@ -314,20 +321,20 @@ const chart = new Chart(ctx, {
                         return '';
                     },
                     maxRotation: 0,
-                    font: { size: 10 }
+                    font: { size: 11 }
                 },
                 grid: { color: 'rgba(0,0,0,0.08)' }
             },
             y: {
-                min: -65,
-                max: 20,
+                min: -60,
+                max: 30,     // Q = 20 peaks at 26 dB
                 title: { display: true, text: 'Magnitude (dB)', font: { size: 11 } },
-                ticks: { stepSize: 10, callback: v => v + ' dB', font: { size: 10 } },
+                ticks: { stepSize: 10, autoSkip: false, callback: v => v + ' dB', font: { size: 11 } },
                 grid: { color: 'rgba(0,0,0,0.08)' }
             }
         },
         plugins: {
-            legend: { display: true, position: 'top', labels: { font: { size: 10 }, boxWidth: 18 } },
+            legend: { display: true, position: 'top', labels: { font: { size: 11 }, boxWidth: 24, boxHeight: 1, padding: 8 } },
             tooltip: {
                 callbacks: {
                     title: items => 'f = ' + formatFreq(items[0].parsed.x),
@@ -378,20 +385,21 @@ function updateParams() {
 
     // Q description
     let qDesc = '';
-    if (Q < 0.5)       qDesc = '(overdamped)';
-    else if (Q < 0.71) qDesc = '(critically damped)';
+    if (Q < 0.49)      qDesc = '(overdamped)';
+    else if (Q < 0.51) qDesc = '(critically damped)';
+    else if (Q < 0.70) qDesc = '(no peak)';
     else if (Q < 0.72) qDesc = '(Butterworth)';
     else if (Q < 2)    qDesc = '(slight peak)';
     else if (Q < 5)    qDesc = '(resonant peak)';
     else               qDesc = '(sharp resonance)';
 
-    document.getElementById('f0Label').textContent = 'f\u2080: ' + formatFreq(f0);
-    document.getElementById('qLabel').textContent  = 'Q: ' + Q.toFixed(Q < 1 ? 2 : 1) + ' ' + qDesc;
+    document.getElementById('f0Label').innerHTML = 'f<sub>0</sub>: ' + formatFreq(f0);
+    document.getElementById('qLabel').textContent  = 'Q: ' + Q.toFixed(Q < 0.995 ? 2 : 1) + ' ' + qDesc;
     document.getElementById('bwDisplay').textContent  = formatFreq(bw);
     document.getElementById('peakDisplay').textContent = peak.toFixed(1) + ' dB';
     document.getElementById('dampDisplay').textContent = zeta.toFixed(3);
     document.getElementById('compRow').innerHTML =
-        'L = 10 mH &nbsp;&nbsp; C = ' + formatC(C) + ' &nbsp;&nbsp; R = ' + formatR(Rval);
+        '<span>L = 10 mH</span><span>C = ' + formatC(C) + '</span><span>R = ' + formatR(Rval) + '</span>';
 
     updateChart();
 }
@@ -405,10 +413,10 @@ function setFilter(type) {
 }
 
 function resetSim() {
-    document.getElementById('f0Slider').value = 33;
-    document.getElementById('qSlider').value  = 22;
+    document.getElementById('f0Slider').value = 33.3333;   // 1 kHz
+    document.getElementById('qSlider').value  = 43.46;      // Q = 1
     filterType = 'lp';
-    ['LP', 'HP', 'BP'].forEach(id => {
+    ['LP', 'HP', 'BP', 'BR'].forEach(id => {
         document.getElementById('btn' + id).classList.toggle('active', id === 'LP');
     });
     updateParams();

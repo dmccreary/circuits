@@ -5,13 +5,13 @@ description: Animated step-by-step walkthrough of Kirchhoff's Voltage Law, traci
 
 # KVL Loop Walkthrough
 
-<iframe src="main.html" width="100%" height="525px" scrolling="no"></iframe>
+<iframe src="main.html" width="100%" height="504px" scrolling="no"></iframe>
 
 [Run in fullscreen](main.html){ .md-button .md-button--primary }
 
 ## Description
 
-This MicroSim traces a highlighted path around a circuit loop, step by step. At each component the sim shows whether the traversal encounters a voltage rise (+) or voltage drop (−), building a running sum displayed on the right. At the end of the loop the sum is shown to be zero, confirming KVL. Multiple loop paths can be selected to practice with different circuit topologies.
+This MicroSim traces a highlighted path around a circuit loop, step by step. At each component the sim shows whether the traversal encounters a voltage rise (+) or voltage drop (−), building a running sum below the circuit. At the end of the loop the sum is zero, confirming KVL.
 
 ## Key Concepts
 

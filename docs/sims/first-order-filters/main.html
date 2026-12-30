@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CANVAS_HEIGHT: 515 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -8,15 +9,15 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; margin: 0; padding: 10px; background: #fff; }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 8px; background: #fff; }
         .sim-container { max-width: 720px; margin: 0 auto; }
-        h3 { text-align: center; margin: 0 0 8px; font-size: 1.1em; color: #222; }
+        h3 { text-align: center; margin: 0 0 6px; font-size: 1.1em; color: #222; }
 
         .toggle-row {
             display: flex;
             justify-content: center;
-            gap: 6px;
-            margin-bottom: 8px;
+            gap: 8px;
+            margin-bottom: 4px;
         }
         .toggle-btn {
             padding: 4px 16px;
@@ -31,20 +32,21 @@
         }
         .toggle-btn.active { background: #555; color: white; }
 
-        .chart-wrapper { position: relative; height: 300px; margin-bottom: 8px; }
+        .chart-wrapper { position: relative; height: 255px; margin-bottom: 4px; }
 
         .controls {
             background: #f0f0f0;
             border-radius: 6px;
-            padding: 10px 14px;
+            padding: 6px 14px 8px;
         }
         .slider-row {
             display: flex;
             align-items: center;
-            margin: 5px 0;
+            margin: 3px 0;
+            flex: 1 1 260px;
         }
         .slider-label {
-            min-width: 180px;
+            min-width: 104px;
             text-align: right;
             padding-right: 10px;
             font-size: 0.85em;
@@ -53,18 +55,23 @@
         }
         .slider-row input[type=range] {
             flex: 1;
+            min-width: 0;
             accent-color: #1565C0;
             cursor: pointer;
         }
+        /* Subscripts must not make their line taller than its neighbours */
+        sub { line-height: 0; font-size: 0.78em; }
+        /* Both sliders share one row; they stack on a phone */
+        .slider-pair { display: flex; flex-wrap: wrap; gap: 0 16px; }
         .comp-table {
             width: 100%;
-            margin-top: 8px;
+            margin-top: 4px;
             border-collapse: collapse;
             font-size: 0.82em;
         }
         .comp-table th {
             background: #ddd;
-            padding: 4px 8px;
+            padding: 3px 8px;
             text-align: center;
         }
         .comp-table td {
@@ -78,14 +85,13 @@
         .color-rl-hp { color: #B71C1C; font-style: italic; }
 
         .info-note {
-            margin-top: 6px;
             font-size: 0.80em;
-            color: #555;
-            text-align: center;
+            color: #444;
             font-style: italic;
         }
-        .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+        .btn-row { display: flex; align-items: center; gap: 12px; margin-top: 7px; }
         .action-btn {
+            flex-shrink: 0;
             padding: 5px 14px;
             border: none;
             border-radius: 4px;
@@ -112,13 +118,15 @@
     </div>
 
     <div class="controls">
+        <div class="slider-pair">
         <div class="slider-row">
-            <span class="slider-label" id="fcLabel">f&#x2093;: 1.00 kHz</span>
+            <span class="slider-label" id="fcLabel">f<sub>c</sub>: 1 kHz</span>
             <input type="range" id="fcSlider" min="0" max="100" value="50" oninput="updateParams()">
         </div>
         <div class="slider-row">
             <span class="slider-label" id="rLabel">R: 1.00 k&#937;</span>
-            <input type="range" id="rSlider" min="0" max="100" value="33" oninput="updateParams()">
+            <input type="range" id="rSlider" min="0" max="100" value="50" oninput="updateParams()">
+        </div>
         </div>
 
         <table class="comp-table">
@@ -128,7 +136,7 @@
                     <th>Type</th>
                     <th>R</th>
                     <th>C or L</th>
-                    <th>f&#x2093; Formula</th>
+                    <th>f<sub>c</sub> Formula</th>
                 </tr>
             </thead>
             <tbody>
@@ -163,11 +171,11 @@
             </tbody>
         </table>
 
-        <div class="info-note" id="infoNote">
-            RC and RL filters with the same f&#x2093; have identical frequency response shapes &mdash; only the component type differs.
-        </div>
         <div class="btn-row">
             <button class="action-btn" onclick="resetSim()">&#8635; Reset</button>
+            <div class="info-note" id="infoNote">
+                RC and RL filters with the same f<sub>c</sub> have identical frequency response shapes &mdash; only the component type differs.
+            </div>
         </div>
     </div>
 </div>
@@ -226,7 +234,7 @@ function hpDB(f, cutoff) {
 // =====================================================
 function formatR(r) {
     if (r >= 1e4) return (r / 1000).toFixed(1) + ' k\u03A9';
-    if (r >= 1e3) return (r / 1000).toFixed(2) + ' k\u03A9';
+    if (r >= 999.5) return (r / 1000).toFixed(2) + ' k\u03A9';
     return Math.round(r) + ' \u03A9';
 }
 
@@ -243,9 +251,12 @@ function formatL(l) {
     return (l * 1e6).toFixed(0) + ' \u03BCH';
 }
 
+/** Three significant figures without trailing zeros: 1 MHz, 1.63 kHz, 10 Hz */
 function formatFreq(f) {
-    if (f >= 1e3) return (f / 1e3).toFixed(f >= 1e4 ? 1 : 2) + ' kHz';
-    return f.toFixed(0) + ' Hz';
+    const n = v => String(parseFloat(v.toPrecision(3)));
+    if (f >= 999500) return n(f / 1e6) + ' MHz';
+    if (f >= 999.5)  return n(f / 1e3) + ' kHz';
+    return n(f) + ' Hz';
 }
 
 // =====================================================
@@ -285,7 +296,8 @@ const chart = new Chart(ctx, {
                 data: [],
                 borderColor: '#1565C0',
                 backgroundColor: 'transparent',
-                borderWidth: 1.5,
+                borderWidth: 2,
+                order: -1,          // on top of the RC curve
                 pointRadius: 0,
                 tension: 0,
                 borderDash: [8, 4]
@@ -296,21 +308,23 @@ const chart = new Chart(ctx, {
                 data: [],
                 borderColor: '#B71C1C',
                 backgroundColor: 'transparent',
-                borderWidth: 1.5,
+                borderWidth: 2,
+                order: -1,          // on top of the RC curve
                 pointRadius: 0,
                 tension: 0,
                 borderDash: [8, 4]
             },
             {
                 // 4: fc vertical marker
-                label: 'f\u2093',
+                label: 'Cutoff fc',
                 data: [],
                 borderColor: 'rgba(100,100,100,0.5)',
                 backgroundColor: 'transparent',
                 borderWidth: 1.5,
                 pointRadius: 0,
                 tension: 0,
-                borderDash: [4, 4]
+                borderDash: [4, 4],
+                borderDashOffset: 6   // keeps the legend sample dashed (a 28 px box drawn as a line)
             }
         ]
     },
@@ -331,15 +345,15 @@ const chart = new Chart(ctx, {
                         return '';
                     },
                     maxRotation: 0,
-                    font: { size: 10 }
+                    font: { size: 11 }
                 },
                 grid: { color: 'rgba(0,0,0,0.08)' }
             },
             y: {
-                min: -65,
-                max: 5,
+                min: -60,
+                max: 10,
                 title: { display: true, text: 'Magnitude (dB)', font: { size: 11 } },
-                ticks: { stepSize: 10, callback: v => v + ' dB', font: { size: 10 } },
+                ticks: { stepSize: 10, callback: v => v + ' dB', font: { size: 11 } },
                 grid: { color: 'rgba(0,0,0,0.08)' }
             }
         },
@@ -347,7 +361,10 @@ const chart = new Chart(ctx, {
             legend: {
                 display: true,
                 position: 'top',
-                labels: { font: { size: 10 }, boxWidth: 20, padding: 10 }
+                labels: {
+                    font: { size: 11 }, boxWidth: 28, boxHeight: 0, padding: 10,
+                    sort: (a, b) => a.datasetIndex - b.datasetIndex   // draw order differs from legend order
+                }
             },
             tooltip: {
                 callbacks: {
@@ -366,6 +383,14 @@ function updateChart() {
     const showRC = (view === 'all' || view === 'rc');
     const showRL = (view === 'all' || view === 'rl');
 
+    // The RL curves lie exactly on the RC curves. In the "all" view the RC curves become
+    // wide, pale bands so the dashed RL curves stay visible on top of them.
+    const both = view === 'all';
+    ['#1565C0', '#B71C1C'].forEach((c, i) => {
+        chart.data.datasets[i].borderColor = both ? c + '55' : c;
+        chart.data.datasets[i].borderWidth = both ? 7 : 2.5;
+    });
+
     // RC LP
     chart.data.datasets[0].data = FREQUENCIES.map(f => ({ x: f, y: lpDB(f, fc) }));
     chart.data.datasets[0].hidden = !showRC;
@@ -379,7 +404,7 @@ function updateChart() {
     chart.data.datasets[3].data = FREQUENCIES.map(f => ({ x: f, y: hpDB(f, fc) }));
     chart.data.datasets[3].hidden = !showRL;
     // fc marker
-    chart.data.datasets[4].data = [{ x: fc, y: -65 }, { x: fc, y: 5 }];
+    chart.data.datasets[4].data = [{ x: fc, y: -60 }, { x: fc, y: 10 }];
 
     chart.update('none');
 }
@@ -391,7 +416,7 @@ function updateParams() {
     const C = 1 / (2 * Math.PI * fc * R);
     const L = R / (2 * Math.PI * fc);
 
-    document.getElementById('fcLabel').textContent = 'f\u2093: ' + formatFreq(fc);
+    document.getElementById('fcLabel').innerHTML = 'f<sub>c</sub>: ' + formatFreq(fc);
     document.getElementById('rLabel').textContent  = 'R: ' + formatR(R);
 
     // Component table
@@ -421,7 +446,7 @@ function setView(v) {
 
 function resetSim() {
     document.getElementById('fcSlider').value = 50;
-    document.getElementById('rSlider').value  = 33;
+    document.getElementById('rSlider').value  = 50;
     view = 'all';
     ['All', 'RC', 'RL'].forEach(id => {
         document.getElementById('btn' + id).classList.toggle('active', id === 'All');
