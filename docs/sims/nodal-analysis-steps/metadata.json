@@ -1,0 +1,35 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "Nodal Analysis Steps",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Circuit Analysis"
+      ],
+      "description": "Work through a circuit with two unknown node voltages in six steps, from choosing a reference node to finding branch currents.",
+      "date": "2026-04-15",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/nodal-analysis-steps/",
+      "language": "en",
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Write and solve the KCL equations for a circuit with two unknown node voltages, and check the result with branch currents."
+      ]
+    }
+  }
+}

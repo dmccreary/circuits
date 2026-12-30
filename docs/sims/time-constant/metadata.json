@@ -1,0 +1,35 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "Time Constant Explorer",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Transient Analysis"
+      ],
+      "description": "Change R and C and see that the charging curve keeps its shape while its time scale changes.",
+      "date": "2026-04-15",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/time-constant/",
+      "language": "en",
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Calculate the time constant of an RC circuit, and use it to predict how long the capacitor takes to charge."
+      ]
+    }
+  }
+}

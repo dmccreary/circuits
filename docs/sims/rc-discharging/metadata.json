@@ -1,0 +1,35 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "RC Discharging Circuit",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Transient Analysis"
+      ],
+      "description": "Discharge a capacitor through a resistor and follow its voltage, current and stored energy over five time constants.",
+      "date": "2026-04-15",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/rc-discharging/",
+      "language": "en",
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Calculate the voltage and stored energy of a discharging capacitor at a given time, and explain why energy falls faster than voltage."
+      ]
+    }
+  }
+}

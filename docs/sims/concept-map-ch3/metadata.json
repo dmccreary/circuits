@@ -1,0 +1,35 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "Chapter 3 Concept Map",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Circuit Analysis"
+      ],
+      "description": "An interactive map of how Kirchhoff's laws, node and mesh analysis, superposition and circuit simplification connect.",
+      "date": "2026-04-15",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/concept-map-ch3/",
+      "language": "en",
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Explain how the analysis methods in Chapter 3 build on Kirchhoff's laws and circuit topology."
+      ]
+    }
+  }
+}

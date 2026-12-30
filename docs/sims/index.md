@@ -23,6 +23,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Interactive simulation showing electron flow through a wire circuit with adjustable speed and spacing.
 
+-   **[Audio Amplifier Chain](./audio-amp-chain/index.md)**
+
+    ![Audio Amplifier Chain](./audio-amp-chain/audio-amp-chain.png)
+
+    Follow a microphone signal through a preamp, mixer and power amplifier, and find where it clips.
+
 -   **[Audio Signal Chain](./audio-signal-chain/index.md)**
 
     ![Audio Signal Chain](./audio-signal-chain/audio-signal-chain.png)
@@ -70,6 +76,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Capacitor Combinations](./capacitor-combinations/capacitor-combinations.png)
 
     Compare series and parallel capacitor combinations side-by-side with real-time equivalent capacitance calculation.
+
+-   **[Chapter 3 Concept Map](./concept-map-ch3/index.md)**
+
+    ![Chapter 3 Concept Map](./concept-map-ch3/concept-map-ch3.png)
+
+    See how Kirchhoff's laws lead to node and mesh analysis, superposition and circuit simplification.
 
 -   **[Circuit Component Library](./circuit-lib/index.md)**
 
@@ -135,6 +147,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Demonstration of diode schematic symbol drawing in a circuit context.
 
+-   **[Distortion Types Visualizer](./distortion-types/index.md)**
+
+    ![Distortion Types Visualizer](./distortion-types/distortion-types.png)
+
+    Compare soft, hard and asymmetric clipping, and see how each changes the harmonics and THD.
+
 -   **[Euler's Formula on the Unit Circle](./euler-circle/index.md)**
 
     ![Euler's Formula on the Unit Circle](./euler-circle/euler-circle.png)
@@ -170,6 +188,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Ground Symbols](./ground-symbols/ground-symbols.png)
 
     Interactive reference guide for identifying and distinguishing between different ground symbols used in circuit schematics.
+
+-   **[Harmonic Content Explorer](./harmonic-explorer/index.md)**
+
+    ![Harmonic Content Explorer](./harmonic-explorer/harmonic-explorer.png)
+
+    Build square, triangle and sawtooth waves from up to seven harmonics, one at a time.
 
 -   **[I-V Characteristics](./iv-characteristics/index.md)**
 
@@ -247,6 +271,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Build the matrix equation for a resistor circuit and see how each entry relates to the components.
 
+-   **[Mesh Analysis Step-Through](./mesh-analysis/index.md)**
+
+    ![Mesh Analysis Step-Through](./mesh-analysis/mesh-analysis.png)
+
+    Solve a two-mesh circuit in six steps, from assigning mesh currents to finding each resistor current.
+
 -   **[Mesh vs Supermesh](./mesh-supermesh-compare/index.md)**
 
     ![Mesh vs Supermesh](./mesh-supermesh-compare/mesh-supermesh-compare.png)
@@ -264,6 +294,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Natural Frequency Calculator](./natural-frequency-calculator/natural-frequency-calculator.png)
 
     Interactive calculator for the natural frequency of an LC circuit, showing the inverse square root relationship on a log-log plot.
+
+-   **[Nodal Analysis Steps](./nodal-analysis-steps/index.md)**
+
+    ![Nodal Analysis Steps](./nodal-analysis-steps/nodal-analysis-steps.png)
+
+    Solve for two unknown node voltages in six steps, from the reference node to the branch currents.
 
 -   **[Node and Branch Identifier](./node-branch-trainer/index.md)**
 
@@ -360,6 +396,12 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![RC Charging](./rc-charging/rc-charging.png)
 
     Interactive simulation of an RC charging circuit with animated electron flow and real-time voltage and current graphs.
+
+-   **[RC Discharging Circuit](./rc-discharging/index.md)**
+
+    ![RC Discharging Circuit](./rc-discharging/rc-discharging.png)
+
+    Discharge a capacitor through a resistor and follow its voltage, current and stored energy.
 
 -   **[RC/RL Applications](./rc-rl-applications/index.md)**
 
@@ -480,6 +522,18 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![Thévenin Equivalent Circuit](./thevenin-concept/thevenin-concept.png)
 
     A 5-stage interactive MicroSim demonstrating how any linear circuit can be replaced by a Thévenin equivalent voltage source in series with resistance.
+
+-   **[Time Constant Explorer](./time-constant/index.md)**
+
+    ![Time Constant Explorer](./time-constant/time-constant.png)
+
+    Change R and C and see that the charging curve keeps its shape while its time scale changes.
+
+-   **[Time Domain to Frequency Domain](./time-to-frequency/index.md)**
+
+    ![Time Domain to Frequency Domain](./time-to-frequency/time-to-frequency.png)
+
+    Compare sine, square, triangle, sawtooth and pulse waves with their spectra, side by side.
 
 -   **[Voltage Divider Calculator](./voltage-divider/index.md)**
 

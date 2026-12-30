@@ -35,7 +35,7 @@ The book combines concise written explanations, AI-generated worked examples, an
 Explore the book:
 
 - **[Chapters](chapters/index.md)** — the core 16-chapter sequence, from electric charge through op-amp audio circuits
-- **[MicroSims](sims/)** — 65+ interactive simulations for hands-on exploration
+- **[MicroSims](sims/)** — 70+ interactive simulations for hands-on exploration
 - **[Learning Graph](learning-graph/)** — an interactive visualization of the 300 concepts in the book and how they connect
 - **[Prompts](prompts/)** — AI prompt examples for generating circuit diagrams, worked examples, and more
 - **[FAQ](faq-general.md)** — common questions about the course and the toolkit

@@ -1,0 +1,35 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "Mesh Analysis Step-Through",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Circuit Analysis"
+      ],
+      "description": "Work through a two-mesh circuit in six steps, from assigning mesh currents to finding the current in each resistor.",
+      "date": "2026-04-15",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/mesh-analysis/",
+      "language": "en",
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Write and solve the KVL equations for a two-mesh circuit, and find the current in a shared resistor."
+      ]
+    }
+  }
+}

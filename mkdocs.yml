@@ -98,19 +98,23 @@ nav:
 
   - MicroSims:
     - Introduction: sims/index.md
+    - Audio Amplifier Chain: sims/audio-amp-chain/index.md
     - Audio Signal Chain: sims/audio-signal-chain/index.md
     - Background Grid: sims/background-grid/index.md
     - Bandwidth and Selectivity: sims/bandwidth-selectivity/index.md
     - Capacitor Charging: sims/capacitor-charging/index.md
     - Capacitor Combinations: sims/capacitor-combinations/index.md
+    - Chapter 3 Concept Map: sims/concept-map-ch3/index.md
     - Circuit Symbol Flashcards: sims/circuit-symbol-flashcards/index.md
     - Current Meter: sims/current-meter/index.md
     - DC Circuit V2: sims/dc-circuit/circuits-v2.md
     - Decibel Scale: sims/decibel-scale/index.md
+    - Distortion Types: sims/distortion-types/index.md
     - Exponential Properties: sims/exponential-properties/index.md
     - Filter Frequency Response: sims/filter-frequency-response/index.md
     - First-Order Filters: sims/first-order-filters/index.md
     - Ground Symbols: sims/ground-symbols/index.md
+    - Harmonic Explorer: sims/harmonic-explorer/index.md
     - I-V Characteristics: sims/iv-characteristics/index.md
     - Impedance Triangle: sims/impedance-triangle/index.md
     - Initial and Final Conditions: sims/initial-final-conditions/index.md
@@ -118,8 +122,10 @@ nav:
     - Kirchhoff's Laws: sims/kirchhoffs-law/index.md
     - Learning Graph: sims/learning-graph/index.md
     - Learning Graph Viewer: sims/graph-viewer/index.md
+    - Mesh Analysis: sims/mesh-analysis/index.md
     - Mutual Inductance: sims/mutual-inductance/index.md
     - Natural Frequency Calculator: sims/natural-frequency-calculator/index.md
+    - Nodal Analysis Steps: sims/nodal-analysis-steps/index.md
     - Ohm's Law Triangle: sims/ohms-triangle/index.md
     - Op-Amp Configurations: sims/opamp-configurations/index.md
     - Op-Amp Golden Rules: sims/opamp-golden-rules/index.md
@@ -131,6 +137,7 @@ nav:
     - Phasor Transformation: sims/phasor-transform/index.md
     - Power Triangle: sims/power-triangle/index.md
     - RC Charging: sims/rc-charging/index.md
+    - RC Discharging: sims/rc-discharging/index.md
     - RC/RL Applications: sims/rc-rl-applications/index.md
     - Reactance vs Frequency: sims/reactance-frequency/index.md
     - Real Capacitor Model: sims/real-capacitor-model/index.md
@@ -151,6 +158,8 @@ nav:
     - Simple DC Circuit: sims/dc-circuit/index.md
     - Square Wave Through an RC Filter: sims/square-wave-rc-filter/index.md
     - Thevenin Equivalent Circuit: sims/thevenin-concept/index.md
+    - Time Constant Explorer: sims/time-constant/index.md
+    - Time Domain to Frequency Domain: sims/time-to-frequency/index.md
     - Voltage Divider Calculator: sims/voltage-divider/index.md
     - Water Flow Analogy: sims/water-flow-analogy/index.md
     - Circuit Node & Branch Identifier: sims/node-branch-trainer/index.md

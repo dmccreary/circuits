@@ -1,0 +1,35 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "Harmonic Content Explorer",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Frequency Analysis"
+      ],
+      "description": "Build square, triangle and sawtooth waves from up to seven harmonics, and see the waveform and spectrum change together.",
+      "date": "2026-03-11",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/harmonic-explorer/",
+      "language": "en",
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Predict how adding or removing a harmonic changes the shape of a periodic waveform."
+      ]
+    }
+  }
+}

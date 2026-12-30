@@ -1,0 +1,35 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "Audio Amplifier Chain",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Audio Applications"
+      ],
+      "description": "Follow a microphone signal through a preamp, mixer and power amplifier, and find the gain at which the preamp clips.",
+      "date": "2026-03-16",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/audio-amp-chain/",
+      "language": "en",
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Calculate the level at each stage of an audio chain in dBV, and predict when a stage will clip."
+      ]
+    }
+  }
+}

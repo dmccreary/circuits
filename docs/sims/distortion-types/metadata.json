@@ -1,0 +1,35 @@
+{
+  "microsim": {
+    "dublinCore": {
+      "title": "Distortion Types Visualizer",
+      "creator": [
+        "Dan McCreary"
+      ],
+      "contributor": [
+        "Claude (Anthropic)"
+      ],
+      "subject": [
+        "Circuits",
+        "Frequency Analysis"
+      ],
+      "description": "Compare soft, hard and asymmetric clipping of a sine wave, and see how each one changes the harmonic spectrum and THD.",
+      "date": "2026-03-16",
+      "type": "Interactive Simulation",
+      "format": "text/html",
+      "identifier": "https://dmccreary.github.io/circuits/sims/distortion-types/",
+      "language": "en",
+      "rights": "CC BY-NC-SA 4.0"
+    },
+    "educational": {
+      "gradeLevel": [
+        "Undergraduate"
+      ],
+      "subjectArea": [
+        "Engineering"
+      ],
+      "learningObjectives": [
+        "Predict whether a type of clipping creates odd harmonics, even harmonics or both, and relate it to the symmetry of the waveform."
+      ]
+    }
+  }
+}
