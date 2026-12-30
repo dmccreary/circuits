@@ -143,10 +143,6 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
 
     Convert a three-terminal resistor network between delta and wye forms and compare the resistor values.
 
--   **[Diode](./diode/index.md)**
-
-    Demonstration of diode schematic symbol drawing in a circuit context.
-
 -   **[Distortion Types Visualizer](./distortion-types/index.md)**
 
     ![Distortion Types Visualizer](./distortion-types/distortion-types.png)
@@ -242,10 +238,6 @@ Interactive Micro Simulations to help students learn electronic circuits fundame
     ![KVL Loop Walkthrough](./kvl-loop-walkthrough/kvl-loop-walkthrough.png)
 
     Walk around a circuit loop one element at a time, adding voltage rises and drops until they sum to zero.
-
--   **[Learning Graph](./learning-graph/index.md)**
-
-    Interactive visualization of the Circuits 1 course learning graph showing concept dependencies.
 
 -   **[Learning Graph Viewer](./graph-viewer/index.md)**
 
