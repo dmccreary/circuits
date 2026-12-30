@@ -170,6 +170,36 @@ iframe[src*="/sims/"], iframe[src="main.html"] {
     margin: 1.2rem 0;
 }
 
+/* Static Chart.js figures in a lesson. No frame: blue frames mark MicroSims. */
+.md-typeset figure.chapter-chart {
+    width: 100%;
+    max-width: 100%;
+    margin: 1.2rem 0;
+}
+
+.md-typeset .chapter-chart figcaption {
+    max-width: none;
+    margin: .5rem 0 0;
+    font-style: normal;
+    text-align: left;
+}
+
+.chapter-chart-plot {
+    position: relative;
+    height: 340px;
+    min-width: 0;
+}
+
+.chapter-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.chapter-chart-grid .chapter-chart-plot {
+    height: 260px;
+}
+
 /* Keep display math flush with prose, including inside admonitions.
    Zensical centers the Arithmatex child with important auto margins.
    Raw HTML blocks can also contain KaTeX without that wrapper. */
