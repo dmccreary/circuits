@@ -120,7 +120,6 @@ nav:
     - Initial and Final Conditions: sims/initial-final-conditions/index.md
     - Intermodulation Distortion: sims/intermodulation-distortion/index.md
     - Kirchhoff's Laws: sims/kirchhoffs-law/index.md
-    - Learning Graph: sims/learning-graph/index.md
     - Learning Graph Viewer: sims/graph-viewer/index.md
     - Mesh Analysis: sims/mesh-analysis/index.md
     - Mutual Inductance: sims/mutual-inductance/index.md
@@ -242,7 +241,6 @@ nav:
       - Resistor: sims/resistor/index.md
       - Capacitor: sims/capacitor/index.md
       - Inductor: sims/inductor/index.md
-      - Diode: sims/diode/index.md
       - Animated Wire: sims/animated-wire/index.md
       - Wire: sims/wire/index.md
 
