@@ -202,16 +202,12 @@ The **Bode magnitude plot** graphs \(20\log_{10}\lvert H\rvert\), in dB, against
 
 For example, take \(H = 10/(1 + j\omega/1000)\), with \(\omega\) in rad/s. The plot is flat at \(+20\) dB, bends downward at 1000 rad/s, and falls 20 dB for each tenfold increase. It therefore crosses 0 dB (unity gain) at about 10,000 rad/s.
 
-```text
- dB
- +20 |------------.
-     |              \
-   0 |................\............  unity gain
-     |                  \
- -20 |                    \
-     +-------+-------+-------+-------  ω in rad/s (log scale)
-            100    1,000   10,000
-```
+<figure class="chapter-chart">
+<div class="chapter-chart-plot"><canvas id="bode-magnitude-chart" role="img" aria-label="Bode magnitude plot of H = 10/(1 + jω/1000). The curve is flat at +20 dB at low frequencies, passes +17 dB at the corner of 1,000 rad/s, then falls 20 dB per decade, crossing 0 dB at about 10,000 rad/s and reaching −20 dB at 100,000 rad/s.">Magnitude is flat at +20 dB, +17 dB at 1,000 rad/s, 0 dB at 10,000 rad/s and −20 dB at 100,000 rad/s.</canvas></div>
+<figcaption>Each decade has the same width. Above the corner, the curve falls 20 dB per decade.</figcaption>
+</figure>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script defer src="bode-charts.js"></script>
 
 ### Bode Phase Plot
 
@@ -471,13 +467,15 @@ The signal loses 0.5% of its amplitude, while the interference is cut to 2% (\(-
 
 The four basic filter types differ in which frequencies they pass:
 
-```text
- Low-pass           High-pass          Band-pass          Band-reject
- ‾‾‾‾\                   /‾‾‾‾             /‾‾\          ‾‾‾‾\    /‾‾‾‾
-      \                 /                 /    \              \  /
-       \___        ___ /             ___ /      \ ___          \/
- ---- frequency increases to the right in each sketch ----
-```
+<figure class="chapter-chart">
+<div class="chapter-chart-grid">
+<div class="chapter-chart-plot"><canvas id="filter-lowpass-chart" role="img" aria-label="Low-pass response: flat at 0 dB below the cutoff frequency, then falling 20 dB per decade above it.">Low-pass: passes frequencies below the cutoff.</canvas></div>
+<div class="chapter-chart-plot"><canvas id="filter-highpass-chart" role="img" aria-label="High-pass response: rising 20 dB per decade below the cutoff frequency, then flat at 0 dB above it.">High-pass: passes frequencies above the cutoff.</canvas></div>
+<div class="chapter-chart-plot"><canvas id="filter-bandpass-chart" role="img" aria-label="Band-pass response: 0 dB at the center frequency, falling on both sides.">Band-pass: passes a band around the center frequency.</canvas></div>
+<div class="chapter-chart-plot"><canvas id="filter-bandreject-chart" role="img" aria-label="Band-reject response: 0 dB far from the center frequency, with a deep notch at the center.">Band-reject: blocks a band around the center frequency.</canvas></div>
+</div>
+<figcaption>The shaded range is the passband, where the gain is within 3 dB of its maximum. The dashed line marks −3 dB. The band-reject notch continues below the bottom of the chart.</figcaption>
+</figure>
 
 ### Low-Pass Filter (LPF)
 
